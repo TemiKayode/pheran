@@ -20,3 +20,6 @@ mvp/uploads/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Local site settings (production stores them in Supabase storage)
+mvp/mock-server/site-settings.json

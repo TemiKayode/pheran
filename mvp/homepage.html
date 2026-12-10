@@ -57,7 +57,7 @@
 <body>
 
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="announcement-bar">Free delivery on orders over ₦100,000 &nbsp;·&nbsp; <a href="/custom">Bespoke orders now open</a></div>
+  <div class="announcement-bar"><span data-site="banner">Free delivery on orders over ₦100,000</span> &nbsp;·&nbsp; <a href="/custom">Bespoke orders now open</a></div>
 
   <div id="search-overlay" class="search-overlay" role="dialog" aria-modal="true" aria-label="Search">
     <div class="search-box">
@@ -113,7 +113,7 @@
         </div>
       </div>
       <div class="home-hero-media">
-        <picture>
+        <picture data-slot="home-hero">
           <source srcset="/media/hero-poster.avif" type="image/avif">
           <source srcset="/media/hero-poster.webp" type="image/webp">
           <img src="/media/hero-poster.jpg" alt="A hand-embellished PHERAN sequin dress on a studio mannequin" width="576" height="1024" fetchpriority="high">
@@ -157,7 +157,7 @@
         </div>
         <div class="collections-grid">
           <a class="collection-card reveal" href="/shop?category=Dresses">
-            <picture><source srcset="/img-red-gown-front.webp?v=20260802" type="image/webp"><img class="cc-img" src="/img-red-gown-front.jpg?v=20260802" alt="Red beaded off-shoulder evening gown" loading="lazy" width="720" height="1280"></picture>
+            <picture data-slot="home-collection-1"><source srcset="/img-red-gown-front.webp?v=20260802" type="image/webp"><img class="cc-img" src="/img-red-gown-front.jpg?v=20260802" alt="Red beaded off-shoulder evening gown" loading="lazy" width="720" height="1280"></picture>
             <div class="cc-bg"></div>
             <div class="cc-body">
               <p class="cc-label">Evening</p>
@@ -166,7 +166,7 @@
             </div>
           </a>
           <a class="collection-card reveal" href="/shop?category=Two-piece">
-            <picture><source srcset="/img-wine-pinstripe.webp?v=20260802" type="image/webp"><img class="cc-img" src="/img-wine-pinstripe.jpg?v=20260802" alt="Wine pinstripe wide-leg linen two-piece set" loading="lazy" width="720" height="1280"></picture>
+            <picture data-slot="home-collection-2"><source srcset="/img-wine-pinstripe.webp?v=20260802" type="image/webp"><img class="cc-img" src="/img-wine-pinstripe.jpg?v=20260802" alt="Wine pinstripe wide-leg linen two-piece set" loading="lazy" width="720" height="1280"></picture>
             <div class="cc-bg"></div>
             <div class="cc-body">
               <p class="cc-label">Ready-to-wear</p>
@@ -175,7 +175,7 @@
             </div>
           </a>
           <a class="collection-card reveal" href="/custom">
-            <picture><source srcset="/img-mono-print-peplum-set.webp?v=20260802" type="image/webp"><img class="cc-img" src="/img-mono-print-peplum-set.jpg?v=20260802" alt="Monochrome print peplum two-piece" loading="lazy" width="720" height="1280"></picture>
+            <picture data-slot="home-collection-3"><source srcset="/img-mono-print-peplum-set.webp?v=20260802" type="image/webp"><img class="cc-img" src="/img-mono-print-peplum-set.jpg?v=20260802" alt="Monochrome print peplum two-piece" loading="lazy" width="720" height="1280"></picture>
             <div class="cc-bg"></div>
             <div class="cc-body">
               <p class="cc-label">Bespoke</p>
@@ -199,7 +199,7 @@
         </div>
         <div class="panels" id="signature-panels">
           <a class="panel is-open" href="/product?id=evening-gown-005">
-            <img src="/img-red-gown-side.webp?v=20260802" alt="Red beaded off-shoulder gown, side view" loading="lazy" width="720" height="1280">
+            <img data-slot="home-signature-1" src="/img-red-gown-side.webp?v=20260802" alt="Red beaded off-shoulder gown, side view" loading="lazy" width="720" height="1280">
             <span class="panel-num">01</span>
             <span class="panel-v" aria-hidden="true">The Showpiece</span>
             <div class="panel-body">
@@ -210,7 +210,7 @@
             </div>
           </a>
           <a class="panel" href="/product?id=tailored-trousers-003">
-            <img src="/img-wine-pinstripe.webp?v=20260802" alt="Wine pinstripe two-piece set" loading="lazy" width="720" height="1280">
+            <img data-slot="home-signature-2" src="/img-wine-pinstripe.webp?v=20260802" alt="Wine pinstripe two-piece set" loading="lazy" width="720" height="1280">
             <span class="panel-num">02</span>
             <span class="panel-v" aria-hidden="true">The Power Set</span>
             <div class="panel-body">
@@ -221,7 +221,7 @@
             </div>
           </a>
           <a class="panel" href="/product?id=linen-dress-004">
-            <img src="/img-grey-linen-front.webp?v=20260802" alt="Slate linen co-ord set" loading="lazy" width="720" height="1280">
+            <img data-slot="home-signature-3" src="/img-grey-linen-front.webp?v=20260802" alt="Slate linen co-ord set" loading="lazy" width="720" height="1280">
             <span class="panel-num">03</span>
             <span class="panel-v" aria-hidden="true">The Everyday</span>
             <div class="panel-body">
@@ -250,7 +250,7 @@
     <!-- Bespoke -->
     <section class="bespoke-band on-dark" aria-labelledby="bespoke-title">
       <div class="bb-media">
-        <picture><source srcset="/img-brown-shirt-trouser-set.webp" type="image/webp"><img src="/img-brown-shirt-trouser-set.jpg" alt="Brown relaxed shirt and trouser set" loading="lazy" width="720" height="1280"></picture>
+        <picture data-slot="home-bespoke"><source srcset="/img-brown-shirt-trouser-set.webp" type="image/webp"><img src="/img-brown-shirt-trouser-set.jpg" alt="Brown relaxed shirt and trouser set" loading="lazy" width="720" height="1280"></picture>
       </div>
       <div class="bb-copy">
         <p class="section-label">Bespoke Service</p>
@@ -304,19 +304,19 @@
         </div>
         <div class="editorial-grid">
           <article class="editorial-card reveal">
-            <picture><source srcset="/img-red-gown-front.webp?v=20260802" type="image/webp"><img class="ec-img" src="/img-red-gown-front.jpg?v=20260802" alt="" loading="lazy" width="720" height="540"></picture>
+            <picture data-slot="home-journal-1"><source srcset="/img-red-gown-front.webp?v=20260802" type="image/webp"><img class="ec-img" src="/img-red-gown-front.jpg?v=20260802" alt="" loading="lazy" width="720" height="540"></picture>
             <p class="ec-tag">Style guide</p>
             <h3 class="ec-title"><a href="/guides/what-to-wear-to-an-owambe">What to wear to an owambe</a></h3>
             <p class="ec-desc">Dress codes, silhouettes, fabric, and when to go bespoke.</p>
           </article>
           <article class="editorial-card reveal">
-            <picture><source srcset="/img-mono-print-peplum-set.webp?v=20260802" type="image/webp"><img class="ec-img" src="/img-mono-print-peplum-set.jpg?v=20260802" alt="" loading="lazy" width="720" height="540"></picture>
+            <picture data-slot="home-journal-2"><source srcset="/img-mono-print-peplum-set.webp?v=20260802" type="image/webp"><img class="ec-img" src="/img-mono-print-peplum-set.jpg?v=20260802" alt="" loading="lazy" width="720" height="540"></picture>
             <p class="ec-tag">Fabric guide</p>
             <h3 class="ec-title"><a href="/guides/custom-aso-oke-dress-nigeria">Custom aso-oke dresses in Nigeria</a></h3>
             <p class="ec-desc">Weave types, why it calls for custom work, and how the process runs.</p>
           </article>
           <article class="editorial-card reveal">
-            <picture><source srcset="/img-red-gown-side.webp?v=20260802" type="image/webp"><img class="ec-img" src="/img-red-gown-side.jpg?v=20260802" alt="" loading="lazy" width="720" height="540"></picture>
+            <picture data-slot="home-journal-3"><source srcset="/img-red-gown-side.webp?v=20260802" type="image/webp"><img class="ec-img" src="/img-red-gown-side.jpg?v=20260802" alt="" loading="lazy" width="720" height="540"></picture>
             <p class="ec-tag">Pricing guide</p>
             <h3 class="ec-title"><a href="/guides/bespoke-evening-gown-cost-lagos">What a bespoke gown costs in Lagos</a></h3>
             <p class="ec-desc">A transparent breakdown of base pricing, fabric premiums and rush fees.</p>
@@ -342,7 +342,7 @@
   <section class="trust-bar" aria-label="Why shop with PHERAN">
     <div class="container">
       <div class="trust-items">
-        <div class="trust-item"><div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/></svg></div><div class="trust-label">Nationwide delivery</div><div class="trust-sub">Free over ₦100,000</div></div>
+        <div class="trust-item"><div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/></svg></div><div class="trust-label">Nationwide delivery</div><div class="trust-sub"><span data-site="free-short">Free over ₦100,000</span></div></div>
         <div class="trust-item"><div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"/></svg></div><div class="trust-label">Secure payment</div><div class="trust-sub">Verified bank transfer</div></div>
         <div class="trust-item"><div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.75 3.75h10.5a1.5 1.5 0 0 1 1.5 1.5v13.5a1.5 1.5 0 0 1-1.5 1.5H6.75a1.5 1.5 0 0 1-1.5-1.5V5.25a1.5 1.5 0 0 1 1.5-1.5ZM9 7.5h3M9 10.5h4.5M9 13.5h3M9 16.5h4.5"/></svg></div><div class="trust-label">Made to measure</div><div class="trust-sub">Bespoke in 10–14 days</div></div>
         <div class="trust-item"><div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.05 4.575a1.575 1.575 0 1 0-3.15 0v3m3.15-3v-1.5a1.575 1.575 0 0 1 3.15 0v1.5m-3.15 0 .075 5.925m3.075.75V4.575m0 0a1.575 1.575 0 0 1 3.15 0V15M6.9 7.575a1.575 1.575 0 1 0-3.15 0v8.175a6.75 6.75 0 0 0 6.75 6.75h2.018a5.25 5.25 0 0 0 3.712-1.538l1.732-1.732a5.25 5.25 0 0 0 1.538-3.712l.003-2.024a.668.668 0 0 1 .198-.471 1.575 1.575 0 1 0-2.228-2.228 3.818 3.818 0 0 0-1.12 2.687M6.9 7.575V12m6.27 4.318A4.49 4.49 0 0 1 16.35 15m.002 0h-.002"/></svg></div><div class="trust-label">Handcrafted</div><div class="trust-sub">By Nigerian artisans</div></div>
@@ -419,7 +419,7 @@
 
 
   <script src="/icons.js?v=20261211"></script>
-  <script src="/script.js?v=20261211"></script>
+  <script src="/script.js?v=20261212"></script>
 
   <script src="/mobile-menu.js?v=20261211"></script>
   <script>
@@ -440,10 +440,13 @@
              !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
              !c.saveData && !/(^|-)2g$|^3g$/.test(c.effectiveType || '')
     if (!ok || !video) return
-    ;[['/media/hero.webm', 'video/webm'], ['/media/hero.mp4', 'video/mp4']].forEach(function (s) {
+    // The hero video can be replaced in admin → Site content (served as window.PHERAN_SITE).
+    var SITE = window.PHERAN_SITE || {}
+    var sources = SITE.heroVideo ? [[SITE.heroVideo, /\.webm$/i.test(SITE.heroVideo) ? 'video/webm' : 'video/mp4']] : [['/media/hero.webm', 'video/webm'], ['/media/hero.mp4', 'video/mp4']]
+    sources.forEach(function (s) {
       var el = document.createElement('source'); el.src = s[0]; el.type = s[1]; video.appendChild(el)
     })
-    video.poster = '/media/hero-poster.webp'
+    video.poster = SITE.heroPoster || '/media/hero-poster.webp'
     video.addEventListener('playing', function () { video.hidden = false; hero.classList.add('has-video'); var p = hero.querySelector('.home-hero-media picture'); if (p) p.style.display = 'none' }, { once: true })
     video.load(); var pr = video.play(); if (pr && pr.catch) pr.catch(function () {})
     toggle.addEventListener('click', function () {
