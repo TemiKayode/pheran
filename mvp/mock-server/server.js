@@ -1170,7 +1170,23 @@ let cached = null
 const COO_PATH = path.join(__dirname, 'cooccurrence.json')
 let cooc = null
 
+// The catalogue is kept newest first, so a product added in the admin shows
+// first in the shop, the homepage and the admin list. Products without a date
+// keep their order after the dated ones. Products made in the admin have the
+// creation time in their id (product-<ms>), which stands in for the many rows
+// whose created_at an earlier version of the save below wiped to NULL.
+function productTime(p){
+  const t = Date.parse(p.created_at)
+  if(t) return t
+  const m = /^product-(\d{13})$/.exec(String(p.id || ''))
+  return m ? Number(m[1]) : 0
+}
+function newestFirst(list){
+  return list.map((p, i) => ({ p, i, t: productTime(p) }))
+    .sort((a, b) => (b.t - a.t) || (a.i - b.i)).map(x => x.p)
+}
 function saveProducts(products){
+  products = newestFirst(products)
   const payload = { products }
   fs.writeFileSync(DATA_PATH, JSON.stringify(payload, null, 2), 'utf8')
   cached = products
@@ -1192,7 +1208,7 @@ function loadData(){
   if(cached) return cached
   const raw = fs.readFileSync(DATA_PATH, 'utf8')
   const js = JSON.parse(raw)
-  cached = js.products || []
+  cached = newestFirst(js.products || [])
   return cached
 }
 async function ensureStorageBucket(){
@@ -1210,13 +1226,13 @@ async function syncFromSupabase(){
     const { data, error } = await supabase.from('products').select('*')
     if(error){ console.warn('[supabase] read error:', error.message); return }
     if(!data?.length){ console.log('[supabase] products table empty — using data.json'); return }
-    cached = data.map(p=>({
+    cached = newestFirst(data.map(p=>({
       ...p,
       oldPrice: p.old_price ?? undefined,
       images: toArr(p.images),
       sizes:  toArr(p.sizes),
       colors: toArr(p.colors),
-    }))
+    })))
     PRODUCT_CACHE.clear()
     console.log(`[supabase] loaded ${cached.length} products`)
   }catch(e){ console.warn('[supabase] sync failed:', e.message) }
@@ -1369,10 +1385,16 @@ app.post('/api/products/admin', requireAdminAuth, (req, res)=>{
       count: Math.max(0, Math.min(9999, Number(body.count) || 1)),
       video: body.video ? String(body.video).slice(0,500) : undefined,
     }
+    // Keep the original creation date on edits: the product object above is
+    // rebuilt from the form, and a row sent without created_at is written as
+    // NULL by the upsert, which would drop the product to the end of the list.
+    const nowIso = new Date().toISOString()
+    product.created_at = (existingIndex >= 0 && products[existingIndex].created_at) || nowIso
+    product.updated_at = nowIso
     if(existingIndex >= 0) {
       products[existingIndex] = product
     } else {
-      products.push(product)
+      products.unshift(product)
     }
     saveProducts(products)
     res.json({ ok:true, message: existingIndex >= 0 ? 'Product updated' : 'Product created', product })
