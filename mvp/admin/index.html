@@ -183,6 +183,31 @@
     .cfg-price{width:110px;flex-shrink:0}
     .cfg-row-del{background:#FEE2E2;color:var(--danger);border:1.5px solid #FECACA;width:32px;height:32px;border-radius:9px;cursor:pointer;flex-shrink:0;font-size:0.9rem;line-height:1}
     .cfg-row-del:hover{background:var(--danger);color:#fff}
+
+    /* TRAFFIC */
+    .tr-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+    .tr-tile{background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius);padding:14px 16px}
+    .tr-tile-label{font-size:.75rem;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.05em}
+    .tr-tile-val{font-size:1.6rem;font-weight:700;color:var(--p);margin-top:4px;font-variant-numeric:tabular-nums}
+    .tr-tile-hint{font-size:.75rem;color:var(--text-2);margin-top:2px}
+    .tr-card{background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius);padding:16px 18px;min-width:0}
+    .tr-card h2{font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:10px}
+    .tr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:12px}
+    .tr-chart svg{display:block;width:100%;height:auto}
+    .tr-chart .bar{fill:var(--pm)}
+    .tr-chart .bar:hover{fill:var(--p)}
+    .tr-chart text{font-size:11px;fill:var(--text-2);font-family:inherit}
+    .tr-chart .grid{stroke:var(--gray-200);stroke-width:1}
+    .tr-list{list-style:none;display:flex;flex-direction:column;gap:6px}
+    .tr-row{position:relative;display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;font-size:.85rem;overflow:hidden}
+    .tr-row-bar{position:absolute;inset:0 auto 0 0;background:var(--pl);border-radius:6px;z-index:0}
+    .tr-row > span:not(.tr-row-bar){position:relative;z-index:1}
+    .tr-row-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .tr-row-num{font-variant-numeric:tabular-nums;font-weight:600;color:var(--text)}
+    .tr-row-sub{font-variant-numeric:tabular-nums;color:var(--text-2);font-size:.75rem;min-width:56px;text-align:right}
+    .tr-empty{color:var(--text-2);font-size:.85rem;padding:6px 0}
+    .tr-note{background:#FFF8EC;border:1px solid #F3D9AE;color:#6B4A12;border-radius:var(--radius);padding:14px 16px;font-size:.85rem;line-height:1.5;margin-bottom:16px}
+    .tr-note code{background:#fff;padding:1px 5px;border-radius:4px;font-size:.8rem}
   </style>
 </head>
 <body>
@@ -208,6 +233,10 @@
     <button class="nav-item" id="nav-orders" onclick="showSection('orders')">
       <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25ZM6.75 12h.008v.008H6.75V12Zm0 3h.008v.008H6.75V15Zm0 3h.008v.008H6.75V18Z"/></svg>
       Orders <span id="orders-badge" style="margin-left:auto;background:var(--warn);color:#fff;font-size:.68rem;font-weight:700;padding:1px 6px;border-radius:99px;display:none"></span>
+    </button>
+    <button class="nav-item" id="nav-traffic" onclick="showSection('traffic')">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"/></svg>
+      Traffic
     </button>
     <div class="nav-divider"></div>
     <div class="sidebar-label">Configuration</div>
@@ -289,6 +318,42 @@
       </div>
 
       <div id="orders-list" style="display:flex;flex-direction:column;gap:12px"></div>
+    </div>
+
+    <!-- Traffic section -->
+    <div id="section-traffic" style="display:none">
+      <div class="page-header">
+        <h1 class="page-title">Traffic</h1>
+        <div class="header-actions">
+          <select id="traffic-days" class="status-select" onchange="loadTraffic()" aria-label="Date range" style="height:38px">
+            <option value="1">Today</option>
+            <option value="7">Last 7 days</option>
+            <option value="30" selected>Last 30 days</option>
+            <option value="90">Last 90 days</option>
+            <option value="365">Last 12 months</option>
+          </select>
+          <button class="btn btn-ghost" onclick="loadTraffic()">Refresh</button>
+        </div>
+      </div>
+      <div id="traffic-note"></div>
+      <div class="tr-tiles">
+        <div class="tr-tile"><div class="tr-tile-label">Visitors</div><div class="tr-tile-val" id="tr-visitors">…</div><div class="tr-tile-hint">each person counted once a day</div></div>
+        <div class="tr-tile"><div class="tr-tile-label">Page views</div><div class="tr-tile-val" id="tr-views">…</div><div class="tr-tile-hint" id="tr-ppv">&nbsp;</div></div>
+        <div class="tr-tile"><div class="tr-tile-label">On the site now</div><div class="tr-tile-val" id="tr-now">…</div><div class="tr-tile-hint">visitors in the last 30 minutes</div></div>
+        <div class="tr-tile"><div class="tr-tile-label">Top country</div><div class="tr-tile-val" id="tr-topc" style="font-size:1.15rem;padding-top:6px">…</div><div class="tr-tile-hint" id="tr-topc-hint">&nbsp;</div></div>
+      </div>
+      <div class="tr-card tr-chart">
+        <h2 id="tr-chart-title">Visitors per day</h2>
+        <div id="tr-chart"></div>
+      </div>
+      <div class="tr-grid">
+        <div class="tr-card"><h2>Countries</h2><ul class="tr-list" id="tr-countries"></ul></div>
+        <div class="tr-card"><h2>Cities</h2><ul class="tr-list" id="tr-cities"></ul></div>
+        <div class="tr-card"><h2>Where visitors came from</h2><ul class="tr-list" id="tr-sources"></ul></div>
+        <div class="tr-card"><h2>Most viewed pages</h2><ul class="tr-list" id="tr-pages"></ul></div>
+        <div class="tr-card"><h2>Most viewed products</h2><ul class="tr-list" id="tr-products"></ul></div>
+        <div class="tr-card"><h2>Devices</h2><ul class="tr-list" id="tr-devices"></ul></div>
+      </div>
     </div>
 
     <!-- Custom Orders config section -->
@@ -821,11 +886,112 @@ function showSection(name) {
   document.getElementById('section-products').style.display = name === 'products' ? '' : 'none'
   document.getElementById('section-orders').style.display   = name === 'orders'   ? '' : 'none'
   document.getElementById('section-custom').style.display   = name === 'custom'   ? '' : 'none'
+  document.getElementById('section-traffic').style.display  = name === 'traffic'  ? '' : 'none'
+  document.getElementById('nav-traffic').classList.toggle('active',  name === 'traffic')
+  if (name === 'traffic') loadTraffic()
   document.getElementById('nav-products').classList.toggle('active', name === 'products')
   document.getElementById('nav-orders').classList.toggle('active',   name === 'orders')
   document.getElementById('nav-custom').classList.toggle('active',   name === 'custom')
   if (name === 'orders') loadOrders()
   if (name === 'custom') loadCustomConfigAdmin()
+}
+
+/* ── Traffic ────────────────────────────────────────────────────────── */
+const _regionNames = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }) } catch (e) { return null } })()
+function countryLabel(code) {
+  if (!code || code === '??') return 'Unknown'
+  const flag = /^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map(c => 127397 + c.charCodeAt(0))) + ' ' : ''
+  let name = code
+  try { name = (_regionNames && _regionNames.of(code)) || code } catch (e) {}
+  return flag + name
+}
+const _PAGE_NAMES = { '/': 'Homepage', '/shop': 'Shop', '/product': 'Product pages', '/cart': 'Bag', '/checkout': 'Checkout',
+  '/order-confirmed': 'Order confirmed', '/account': 'Account', '/policies': 'Policies', '/support': 'Support',
+  '/gallery': 'Gallery', '/custom': 'Custom-made', '/about': 'About' }
+function pageLabel(p) {
+  if (_PAGE_NAMES[p]) return _PAGE_NAMES[p]
+  if (p.startsWith('/guides/')) return 'Guide: ' + p.slice(8).replace(/-/g, ' ')
+  return p
+}
+const fmtNum = n => Number(n || 0).toLocaleString('en-GB')
+function renderTrafficList(id, items, labelFn, emptyText) {
+  const el = document.getElementById(id)
+  if (!items || !items.length) { el.innerHTML = '<li class="tr-empty">' + esc(emptyText || 'Nothing yet.') + '</li>'; return }
+  const max = Math.max(...items.map(i => i.visitors)) || 1
+  el.innerHTML = items.map(i => {
+    const label = labelFn ? labelFn(i) : i.key
+    return '<li class="tr-row" title="' + esc(label) + ': ' + fmtNum(i.visitors) + ' visitors, ' + fmtNum(i.views) + ' page views">' +
+      '<span class="tr-row-bar" style="width:' + Math.max(2, Math.round(i.visitors / max * 100)) + '%"></span>' +
+      '<span class="tr-row-name">' + esc(label) + '</span>' +
+      '<span class="tr-row-num">' + fmtNum(i.visitors) + '</span>' +
+      '<span class="tr-row-sub">' + fmtNum(i.views) + ' views</span></li>'
+  }).join('')
+}
+function renderTrafficChart(daily) {
+  const box = document.getElementById('tr-chart')
+  const W = Math.max(300, Math.round(box.clientWidth || 760)), H = W < 500 ? 170 : 200, L = 34, B = 22, T = 8
+  const n = daily.length, max = Math.max(1, ...daily.map(d => d.visitors))
+  const nice = max <= 5 ? 5 : Math.ceil(max / (10 ** Math.floor(Math.log10(max))) ) * (10 ** Math.floor(Math.log10(max)))
+  const cw = (W - L) / n, bw = Math.max(1, cw * 0.72)
+  const y = v => T + (H - T - B) * (1 - v / nice)
+  const fmtDay = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Visitors per day">'
+  ;[0, nice / 2, nice].forEach(v => {
+    s += '<line class="grid" x1="' + L + '" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '"/>'
+    s += '<text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + fmtNum(v) + '</text>'
+  })
+  daily.forEach((d, i) => {
+    const x = L + i * cw + (cw - bw) / 2, h = Math.max(d.visitors ? 2 : 0, y(0) - y(d.visitors))
+    s += '<rect class="bar" x="' + x.toFixed(1) + '" y="' + (y(0) - h).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2"><title>' +
+      fmtDay(d.day) + ': ' + fmtNum(d.visitors) + ' visitors, ' + fmtNum(d.views) + ' page views</title></rect>'
+  })
+  const ticks = n === 1 ? [0] : [0, Math.floor((n - 1) / 2), n - 1]
+  ticks.forEach((i, k) => {
+    const x = L + i * cw + cw / 2
+    s += '<text x="' + x + '" y="' + (H - 6) + '" text-anchor="' + (n === 1 ? 'middle' : k === 0 ? 'start' : k === 2 ? 'end' : 'middle') + '">' + fmtDay(daily[i].day) + '</text>'
+  })
+  box.innerHTML = s + '</svg>'
+  box._daily = daily
+}
+window.addEventListener('resize', debounceTrafficChart)
+let _trChartTimer = null
+function debounceTrafficChart() {
+  clearTimeout(_trChartTimer)
+  _trChartTimer = setTimeout(() => { const b = document.getElementById('tr-chart'); if (b && b._daily && b.offsetParent) renderTrafficChart(b._daily) }, 200)
+}
+async function loadTraffic() {
+  const days = document.getElementById('traffic-days').value
+  const note = document.getElementById('traffic-note')
+  note.innerHTML = ''
+  let d
+  try {
+    const r = await fetch('/api/admin/traffic?days=' + encodeURIComponent(days), { credentials: 'include' })
+    if (r.status === 401) { toast('Session expired — refresh and log in again', 'error'); return }
+    d = await r.json()
+    if (!d.ok) {
+      note.innerHTML = d.setupNeeded
+        ? '<div class="tr-note"><strong>One setup step left.</strong> The table that stores visits doesn\'t exist yet. Open Supabase → SQL Editor, paste the contents of <code>mvp/mock-server/traffic-setup.sql</code> from the repository, and press Run. Visits are counted from then on.</div>'
+        : '<div class="tr-note">Couldn\'t load traffic: ' + esc(d.error || 'unknown error') + '</div>'
+      return
+    }
+  } catch (e) { note.innerHTML = '<div class="tr-note">Couldn\'t load traffic. Check your connection and press Refresh.</div>'; return }
+  const t = d.totals
+  document.getElementById('tr-visitors').textContent = fmtNum(t.visitors)
+  document.getElementById('tr-views').textContent = fmtNum(t.views)
+  document.getElementById('tr-ppv').textContent = t.visitors ? (t.views / t.visitors).toFixed(1) + ' pages per visitor' : '\u00a0'
+  document.getElementById('tr-now').textContent = fmtNum(t.activeNow)
+  const top = (d.countries || []).find(c => c.key !== '??')
+  document.getElementById('tr-topc').textContent = top ? countryLabel(top.key) : '—'
+  document.getElementById('tr-topc-hint').textContent = top && t.visitors ? Math.round(top.visitors / t.visitors * 100) + '% of visitors' : '\u00a0'
+  document.getElementById('tr-chart-title').textContent = d.days === 1 ? 'Visitors today' : 'Visitors per day'
+  renderTrafficChart(d.daily)
+  renderTrafficList('tr-countries', d.countries, i => countryLabel(i.key))
+  renderTrafficList('tr-cities', d.cities, null, 'City needs a Cloudflare setting: Rules → Transform Rules → Managed Transforms → "Add visitor location headers".')
+  renderTrafficList('tr-sources', d.sources)
+  renderTrafficList('tr-pages', d.pages, i => pageLabel(i.key))
+  renderTrafficList('tr-products', d.products, i => i.title || i.key)
+  renderTrafficList('tr-devices', d.devices)
+  if (!t.views) note.innerHTML = '<div class="tr-note">No visits recorded in this period yet. Visits are counted from when this feature went live; your own visits while logged in to the admin aren\'t counted.</div>'
 }
 
 /* ── Custom order config ───────────────────────────────────────────── */
