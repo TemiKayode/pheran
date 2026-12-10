@@ -477,7 +477,7 @@ function recordPageView(req) {
   if (/prefetch|prerender/i.test(purpose)) return
   const dest = req.headers['sec-fetch-dest']
   if (dest && dest !== 'document') return
-  if (req.cookies?.admin_auth && timingSafeEqual(req.cookies.admin_auth, ADMIN_TOKEN)) return
+  if (hasAdminCookie(req)) return
   let refHost = null
   try { if (req.headers.referer) refHost = new URL(req.headers.referer).hostname.toLowerCase() } catch (e) {}
   const ownHost = (req.headers.host || '').split(':')[0].toLowerCase()
@@ -791,7 +791,8 @@ app.get('/product', (req, res) => {
           availability: product.availability === 'Out of Stock' ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
         },
       }
-      if (product.rating) productLd.aggregateRating = { '@type': 'AggregateRating', ratingValue: product.rating, reviewCount: product.count || 1 }
+      // No aggregateRating: the catalogue rating/count fields are placeholders, not
+      // reviews from customers. Add it back only from a real, stored review system.
       const breadcrumbLd = {
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
@@ -1102,9 +1103,58 @@ if (!process.env.ADMIN_EMAIL) console.warn('[admin] ADMIN_EMAIL not set — usin
 // PIN, or updating the admin email in Railway) invalidates existing sessions.
 const ADMIN_TOKEN = crypto.createHash('sha256').update(ADMIN_PIN + ADMIN_EMAIL + 'pheran-admin-2026').digest('hex')
 
+// Admin sessions. The cookie used to be ADMIN_TOKEN itself: the same value for
+// every login, valid until the PIN changed, so a copied cookie never expired and
+// "Log out" only deleted the browser's copy. Now each login gets its own token,
+// "v1.<random id>.<expiry ms>.<signature>", checked on every request:
+// - the expiry is inside the signed part, so the server enforces it (8 hours);
+// - logout revokes that id (Redis, shared by both replicas, plus a local Map);
+// - the signing key comes from the PIN, email and JWT_SECRET, so changing the
+//   PIN in Railway signs every session out everywhere.
+// Stateless apart from revocation, so a Redis outage never locks the admin out.
+const ADMIN_SESSION_MS = 8 * 60 * 60 * 1000
+const ADMIN_SESSION_KEY = crypto.createHash('sha256').update(ADMIN_TOKEN + ':' + (process.env.JWT_SECRET || '') + ':admin-session-v1').digest()
+const _adminRevoked = new Map() // id -> expiry ms
+function adminSign(body) { return crypto.createHmac('sha256', ADMIN_SESSION_KEY).update(body).digest('base64url') }
+function newAdminSession() {
+  const body = `v1.${crypto.randomBytes(24).toString('base64url')}.${Date.now() + ADMIN_SESSION_MS}`
+  return `${body}.${adminSign(body)}`
+}
+// Signature and expiry only (sync). Returns { id, exp } or null.
+function parseAdminSession(token) {
+  if (typeof token !== 'string' || token.length > 200) return null
+  const parts = token.split('.')
+  if (parts.length !== 4 || parts[0] !== 'v1') return null
+  const body = parts.slice(0, 3).join('.')
+  if (!timingSafeEqual(parts[3], adminSign(body))) return null
+  const exp = Number(parts[2])
+  if (!Number.isFinite(exp) || exp <= Date.now()) return null
+  return { id: parts[1], exp }
+}
+async function adminSessionRevoked(id) {
+  const local = _adminRevoked.get(id)
+  if (local && local > Date.now()) return true
+  if (redis) { try { return (await redis.exists(`adm:rev:${id}`)) === 1 } catch (e) { /* fall back to local */ } }
+  return false
+}
+async function revokeAdminSession(token) {
+  const s = parseAdminSession(token)
+  if (!s) return
+  _adminRevoked.set(s.id, s.exp)
+  for (const [k, exp] of _adminRevoked) if (exp <= Date.now()) _adminRevoked.delete(k)
+  if (redis) { try { await redis.set(`adm:rev:${s.id}`, '1', 'PX', Math.max(1000, s.exp - Date.now())) } catch (e) { console.warn('[admin] revoke not shared:', e.message) } }
+}
+// Sync check for places that can't wait (traffic counting): ignores revocation.
+function hasAdminCookie(req) { return !!parseAdminSession(req.cookies?.admin_auth) }
+async function validAdminSession(req) {
+  const s = parseAdminSession(req.cookies?.admin_auth)
+  return !!s && !(await adminSessionRevoked(s.id))
+}
+
 function setAdminCookie(req, res) {
   const secure = req.headers['x-forwarded-proto'] === 'https' || req.secure
-  res.cookie('admin_auth', ADMIN_TOKEN, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 8 * 60 * 60 * 1000, secure })
+  // Strict: the admin never needs to arrive already signed in from another site.
+  res.cookie('admin_auth', newAdminSession(), { httpOnly: true, sameSite: 'strict', path: '/', maxAge: ADMIN_SESSION_MS, secure })
 }
 
 // ── Admin brute-force lockout ────────────────────────────────────────────────
@@ -1148,7 +1198,7 @@ function adminLockoutResponse(res) {
 async function requireAdminAuth(req, res, next) {
   // Valid session cookie wins before the lockout check, so a legitimate admin is
   // never collateral damage from someone else brute-forcing the same IP.
-  if (req.cookies?.admin_auth && timingSafeEqual(req.cookies.admin_auth, ADMIN_TOKEN)) return next()
+  if (await validAdminSession(req)) return next()
   // Counts this request as an attempt up front, before credentials are even
   // looked at — see adminFailCountAndCheck for why it can't be a separate
   // check-then-record-later pair. A correct PIN clears it again just below.
@@ -1189,16 +1239,17 @@ app.post('/api/admin/login', async (req, res) => {
 })
 
 // Admin logout — clears session cookie and redirects to login
-app.post('/api/admin/logout', (req, res) => {
+app.post('/api/admin/logout', async (req, res) => {
+  await revokeAdminSession(req.cookies?.admin_auth)
   res.clearCookie('admin_auth', { path: '/' })
   res.json({ ok: true })
 })
 
-app.use('/admin', (req, res, next) => {
+app.use('/admin', async (req, res, next) => {
   // Login page is public — skip auth check
   if (req.path === '/login' || req.path === '/login.html') return next()
   // Valid session cookie → allow through
-  if (req.cookies?.admin_auth && timingSafeEqual(req.cookies.admin_auth, ADMIN_TOKEN)) return next()
+  if (await validAdminSession(req)) return next()
   // HTML page request → redirect to login (no browser Basic Auth dialog)
   if (req.headers.accept?.includes('text/html')) return res.redirect(302, '/admin/login')
   // API / asset request → 401
