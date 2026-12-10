@@ -4,8 +4,8 @@
   "description": "Shop handcrafted Nigerian fashion or create your own bespoke piece.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#2D1B4E",
-  "theme_color": "#5B2D8E",
+  "background_color": "#140F1A",
+  "theme_color": "#140F1A",
   "orientation": "portrait-primary",
   "icons": [
     {

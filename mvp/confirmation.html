@@ -15,128 +15,193 @@
   <title>PHERAN — Order Confirmed</title>
   <meta name="description" content="Your PHERAN order has been placed. Thank you for choosing handcrafted Nigerian luxury fashion.">
   <meta name="robots" content="noindex,nofollow">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="apple-touch-icon" href="logo.jpeg">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/variables.css">
-  <link rel="stylesheet" href="styles.css?v=20260802">
-  <link rel="stylesheet" href="styles-upgrade.css?v=20260801">
+
+  <meta name="theme-color" content="#140F1A">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/css/tokens.css?v=20261211">
+  <link rel="stylesheet" href="/css/base.css?v=20261211">
+  <link rel="stylesheet" href="/css/components.css?v=20261211">
+  <link rel="stylesheet" href="/css/pages.css?v=20261211">
 </head>
 <body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="announcement-bar">Free delivery on orders over ₦100,000 &nbsp;·&nbsp; <a href="/custom">Bespoke orders now open</a></div>
+
+  <div id="search-overlay" class="search-overlay" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-box">
+      <div class="search-input-wrap">
+        <span aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg></span>
+        <label for="search-input" class="sr-only">Search products</label>
+        <input id="search-input" class="search-input" type="search" placeholder="Search gowns, sets, fabrics…" autocomplete="off">
+        <button class="search-close" id="search-close" type="button" aria-label="Close search">✕</button>
+      </div>
+      <div id="search-results" class="search-results" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="cart-overlay" id="cart-overlay"></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping bag">
+    <div class="cart-drawer-header">
+      <h2>Your bag (<span id="cart-drawer-count">0</span>)</h2>
+      <button class="cart-drawer-close" id="cart-drawer-close" type="button" aria-label="Close bag">✕</button>
+    </div>
+    <div class="cart-drawer-body" id="cart-drawer-body"></div>
+    <div class="cart-drawer-footer" id="cart-drawer-footer"></div>
+  </aside>
+
   <header class="site-header">
     <div class="container header-inner">
-      <button class="icon-btn" id="menu-btn" aria-label="Menu"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg></button>
-      <a class="logo" href="homepage.html"><img src="logo.jpeg" alt="PHERAN" width="1254" height="1254"></a>
-      <div></div>
+      <button class="icon-btn" id="menu-btn" type="button" aria-label="Open menu"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 7.5h16.5M3.75 12h16.5m-16.5 4.5h16.5"/></svg></button>
+      <nav aria-label="Main">
+        <a class="nav-link" href="/shop">Shop</a>
+        <a class="nav-link" href="/custom">Bespoke</a>
+        <a class="nav-link" href="/gallery">Gallery</a>
+        <a class="nav-link" href="/about">Our Story</a>
+      </nav>
+      <a class="logo" href="/" aria-label="PHERAN home"><img src="/logo-cream.svg" alt="PHERAN" width="354" height="160"></a>
+      <div class="header-actions">
+        <a class="icon-btn" id="search-btn" href="/shop" role="button" aria-label="Search"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg></a>
+        <a class="icon-btn" href="/account" aria-label="My account"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg></a>
+        <a class="icon-btn" id="cart-btn" href="/cart"><span class="sr-only">Shopping bag</span><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 10.5V6a3.75 3.75 0 0 0-7.5 0v4.5M3.375 7.5h17.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125H3.375A1.125 1.125 0 0 1 2.25 19.875V8.625c0-.621.504-1.125 1.125-1.125Z"/></svg><span class="cart-count" id="cart-count-badge"></span></a>
+      </div>
     </div>
   </header>
 
-  <main class="container">
+
+  <main id="main" class="container container-narrow confirmation-page">
     <div class="confirmation-hero">
-      <div class="conf-icon">🎉</div>
-      <h1>Order Confirmed!</h1>
-      <p id="conf-subtitle">Thank you! Your order has been placed and is being prepared with care.</p>
-      <p id="conf-order-id" style="font-size:0.9rem;color:var(--text-muted);margin-top:8px"></p>
+      <div class="conf-icon" aria-hidden="true">✓</div>
+      <p class="section-label">Order confirmed</p>
+      <h1>Thank you, it's <em>yours</em></h1>
+      <p id="conf-subtitle">Your order has been placed and is being prepared with care.</p>
+      <p id="conf-order-id" class="conf-order-id"></p>
     </div>
 
-    <!-- Tracking progress -->
-    <div style="background:#fff;border:1px solid var(--gray-200);border-radius:16px;padding:28px;margin-bottom:24px">
-      <h3 style="font-family:var(--font-display);margin:0 0 20px">Order Status</h3>
-      <div class="tracking-bar">
-        <div class="tracking-step done">
-          <div class="ts-dot">✓</div>
-          <div class="ts-label">Confirmed</div>
-        </div>
-        <div class="tracking-step active">
-          <div class="ts-dot">●</div>
-          <div class="ts-label">Processing</div>
-        </div>
-        <div class="tracking-step">
-          <div class="ts-dot">○</div>
-          <div class="ts-label">Dispatched</div>
-        </div>
-        <div class="tracking-step">
-          <div class="ts-dot">○</div>
-          <div class="ts-label">Delivered</div>
-        </div>
-      </div>
-      <p style="font-size:0.88rem;color:var(--text-secondary);margin:16px 0 0;text-align:center">Estimated delivery: <strong id="delivery-estimate"></strong></p>
-    </div>
+    <section class="panel-card" aria-labelledby="status-title">
+      <h3 id="status-title">Order status</h3>
+      <ol class="tracking-bar">
+        <li class="tracking-step done"><div class="ts-dot" aria-hidden="true">✓</div><div class="ts-label">Confirmed</div></li>
+        <li class="tracking-step active" aria-current="step"><div class="ts-dot" aria-hidden="true">●</div><div class="ts-label">Processing</div></li>
+        <li class="tracking-step"><div class="ts-dot" aria-hidden="true"></div><div class="ts-label">Dispatched</div></li>
+        <li class="tracking-step"><div class="ts-dot" aria-hidden="true"></div><div class="ts-label">Delivered</div></li>
+      </ol>
+      <p class="delivery-estimate">Estimated delivery: <strong id="delivery-estimate"></strong></p>
+    </section>
 
     <div class="confirmation-grid">
-      <!-- Order details -->
-      <div class="conf-card">
-        <h3>Order Details</h3>
+      <section class="conf-card">
+        <h3>Order details</h3>
         <div id="conf-order-items"></div>
-        <div class="conf-row" style="margin-top:12px;font-weight:700;border-top:1px solid var(--gray-200);padding-top:10px">
-          <span>Total paid</span><span id="conf-total" style="color:var(--purple-main)"></span>
-        </div>
-      </div>
-
-      <!-- Delivery info -->
-      <div class="conf-card">
-        <h3>Delivery Information</h3>
+        <div class="conf-row total"><span>Total paid</span><span id="conf-total"></span></div>
+      </section>
+      <section class="conf-card">
+        <h3>Delivery</h3>
         <div class="conf-row"><span>Recipient</span><span id="conf-name"></span></div>
-        <div class="conf-row"><span>Address</span><span id="conf-addr" style="text-align:right;max-width:55%"></span></div>
-        <div style="margin-top:16px;padding:14px;background:var(--gray-50);border-radius:10px">
-          <div style="font-size:0.82rem;font-weight:700;color:var(--text-muted);margin-bottom:6px">CARE NOTES</div>
-          <p style="font-size:0.85rem;color:var(--text-secondary);margin:0;line-height:1.6">Your PHERAN piece has been carefully packaged. Each garment comes with care instructions. Please store in a cool, dry place away from direct sunlight to maintain the fabric quality.</p>
+        <div class="conf-row"><span>Address</span><span id="conf-addr"></span></div>
+        <div class="care-note">
+          <p class="label">Care notes</p>
+          <p>Your PHERAN piece has been carefully packaged. Each garment comes with care instructions. Please store in a cool, dry place away from direct sunlight to maintain the fabric quality.</p>
         </div>
-      </div>
+      </section>
     </div>
 
-    <!-- What's next -->
-    <div style="background:var(--white-warm);border:1px solid var(--gray-200);border-radius:16px;padding:28px;margin-bottom:32px">
-      <h3 style="font-family:var(--font-display);margin:0 0 16px">What Happens Next?</h3>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px">
-        <div style="text-align:center">
-          <div style="font-size:2rem;margin-bottom:10px">📧</div>
-          <strong style="display:block;margin-bottom:6px;font-size:0.92rem">Confirmation Email</strong>
-          <p style="font-size:0.83rem;color:var(--text-secondary);margin:0">You'll receive an email with your order details within the next few minutes.</p>
-        </div>
-        <div style="text-align:center">
-          <div style="font-size:2rem;margin-bottom:10px">🧵</div>
-          <strong style="display:block;margin-bottom:6px;font-size:0.92rem">Crafting Your Order</strong>
-          <p style="font-size:0.83rem;color:var(--text-secondary);margin:0">Our team picks, packs, and quality-checks every item before it leaves our studio.</p>
-        </div>
-        <div style="text-align:center">
-          <div style="color:var(--purple-main);margin-bottom:10px"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/></svg></div>
-          <strong style="display:block;margin-bottom:6px;font-size:0.92rem">On Its Way to You</strong>
-          <p style="font-size:0.83rem;color:var(--text-secondary);margin:0">Once dispatched, you'll get a tracking link to follow your order in real time.</p>
-        </div>
+    <section class="panel-card" aria-labelledby="next-title">
+      <h3 id="next-title">What happens next</h3>
+      <div class="next-steps">
+        <div class="next-step"><p class="ns-num">01</p><strong>Confirmation email</strong><p>You'll receive an email with your order details within the next few minutes.</p></div>
+        <div class="next-step"><p class="ns-num">02</p><strong>Crafting your order</strong><p>Our team picks, packs, and quality-checks every item before it leaves our studio.</p></div>
+        <div class="next-step"><p class="ns-num">03</p><strong>On its way to you</strong><p>Once dispatched, you'll get a tracking link to follow your order in real time.</p></div>
       </div>
-    </div>
+    </section>
 
-    <!-- Referral / review CTA -->
-    <div style="text-align:center;margin-bottom:48px">
-      <div style="background:linear-gradient(135deg,var(--purple-deepest),#5B2D8E);border-radius:16px;padding:36px;color:#fff;display:inline-block;width:100%;max-width:580px">
-        <h3 style="font-family:var(--font-display);margin:0 0 10px;color:#fff;font-size:1.4rem">Love PHERAN? Share the Experience</h3>
-        <p style="color:rgba(255,255,255,0.8);margin:0 0 20px;font-size:0.9rem">Refer a friend and you both receive ₦2,000 off your next order.</p>
-        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-          <a class="btn" href="category.html" style="background:var(--gold);color:var(--purple-deepest);border:none">Continue Shopping</a>
-          <a class="btn" href="account.html#orders" style="background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.5)">View My Orders</a>
-        </div>
+    <section class="band-cta inset-cta" aria-labelledby="share-title">
+      <p class="section-label">Share the experience</p>
+      <h2 id="share-title">Love PHERAN? <em>Pass it on</em></h2>
+      <p>Refer a friend and you both receive ₦2,000 off your next order.</p>
+      <div class="actions">
+        <a class="btn gold" href="/shop">Continue shopping</a>
+        <a class="btn outline-light" href="/account#orders">View my orders</a>
       </div>
-    </div>
+    </section>
   </main>
 
-  <footer class="footer-full">
-    <div class="container" style="padding:16px 0 0;text-align:center">
-      <div class="footer-social" style="justify-content:center">
-        <a href="https://instagram.com/pheran_clothing" target="_blank" rel="noopener" aria-label="Instagram @pheran_clothing"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37Z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
-        <a href="https://tiktok.com/@pheran_clothing" target="_blank" rel="noopener" aria-label="TikTok @pheran_clothing"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></a>
-        <a href="https://wa.me/2347013046873" target="_blank" rel="noopener" aria-label="WhatsApp"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.52 3.48A11.93 11.93 0 0 0 12 0C5.37 0 0 5.37 0 12c0 2.11.55 4.16 1.6 5.97L0 24l6.19-1.62A11.94 11.94 0 0 0 12 24c6.63 0 12-5.37 12-12 0-3.2-1.25-6.21-3.48-8.52zm-8.52 18.4a9.9 9.9 0 0 1-5.05-1.38l-.36-.21-3.73.98.99-3.64-.24-.38A9.9 9.9 0 0 1 2.1 12C2.1 6.52 6.52 2.1 12 2.1c2.64 0 5.12 1.03 6.99 2.9A9.84 9.84 0 0 1 21.9 12c0 5.48-4.42 9.88-9.9 9.88z"/></svg></a>
+  <section class="trust-bar" aria-label="Why shop with PHERAN">
+    <div class="container">
+      <div class="trust-items">
+        <div class="trust-item"><div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/></svg></div><div class="trust-label">Nationwide delivery</div><div class="trust-sub">Free over ₦100,000</div></div>
+        <div class="trust-item"><div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"/></svg></div><div class="trust-label">Secure payment</div><div class="trust-sub">Verified bank transfer</div></div>
+        <div class="trust-item"><div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.75 3.75h10.5a1.5 1.5 0 0 1 1.5 1.5v13.5a1.5 1.5 0 0 1-1.5 1.5H6.75a1.5 1.5 0 0 1-1.5-1.5V5.25a1.5 1.5 0 0 1 1.5-1.5ZM9 7.5h3M9 10.5h4.5M9 13.5h3M9 16.5h4.5"/></svg></div><div class="trust-label">Made to measure</div><div class="trust-sub">Bespoke in 10–14 days</div></div>
+        <div class="trust-item"><div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.05 4.575a1.575 1.575 0 1 0-3.15 0v3m3.15-3v-1.5a1.575 1.575 0 0 1 3.15 0v1.5m-3.15 0 .075 5.925m3.075.75V4.575m0 0a1.575 1.575 0 0 1 3.15 0V15M6.9 7.575a1.575 1.575 0 1 0-3.15 0v8.175a6.75 6.75 0 0 0 6.75 6.75h2.018a5.25 5.25 0 0 0 3.712-1.538l1.732-1.732a5.25 5.25 0 0 0 1.538-3.712l.003-2.024a.668.668 0 0 1 .198-.471 1.575 1.575 0 1 0-2.228-2.228 3.818 3.818 0 0 0-1.12 2.687M6.9 7.575V12m6.27 4.318A4.49 4.49 0 0 1 16.35 15m.002 0h-.002"/></svg></div><div class="trust-label">Handcrafted</div><div class="trust-sub">By Nigerian artisans</div></div>
       </div>
     </div>
-    <div class="container footer-bottom" style="padding:16px 0 24px">
-      <p>© 2026 PHERAN. All rights reserved.</p>
-      <div class="footer-bottom-links">
-        <a href="support.html">Help &amp; FAQ</a>
-        <a href="policies.html#returns">Returns</a>
+  </section>
+
+  <footer class="footer-full">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="/" aria-label="PHERAN home"><img src="/logo-cream.svg" alt="PHERAN" width="354" height="160" loading="lazy"></a>
+          <p>Premium Nigerian fashion, crafted with intention, from everyday elegance to bespoke creations made for one woman only.</p>
+          <div class="footer-social">
+            <a href="https://instagram.com/pheran_clothing" target="_blank" rel="noopener" aria-label="Instagram @pheran_clothing"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37Z"/><path d="M17.5 6.5h.01"/></svg></a>
+            <a href="https://tiktok.com/@pheran_clothing" target="_blank" rel="noopener" aria-label="TikTok @pheran_clothing"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.3 4.6 5 5"/></svg></a>
+            <a href="https://wa.me/2347013046873" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Shop</h4>
+          <a href="/shop?category=Dresses">Dresses</a>
+          <a href="/shop?category=Two-piece">Two-piece sets</a>
+          <a href="/shop?category=Tops">Tops</a>
+          <a href="/shop?category=Bottoms">Bottoms</a>
+          <a href="/custom">Bespoke</a>
+          <a href="/gallery">Gallery</a>
+        </div>
+        <div class="footer-col">
+          <h4>The House</h4>
+          <a href="/about">Our story</a>
+          <a href="/about#values">Craft &amp; values</a>
+          <a href="/guides/what-to-wear-to-an-owambe">Owambe style guide</a>
+          <a href="/guides/custom-aso-oke-dress-nigeria">Aso-oke guide</a>
+          <a href="/guides/bespoke-evening-gown-cost-lagos">Bespoke gown pricing</a>
+        </div>
+        <div class="footer-col">
+          <h4>Client care</h4>
+          <a href="/account">My account</a>
+          <a href="/support">Help &amp; FAQ</a>
+          <a href="/support#contact">Contact us</a>
+          <a href="/policies">Delivery</a>
+          <a href="/policies#returns">Returns</a>
+          <a href="https://wa.me/2347013046873" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 PHERAN. Handcrafted in Nigeria.</p>
+        <div class="footer-bottom-links">
+          <a href="/policies">Privacy</a>
+          <a href="/policies#terms">Terms</a>
+        </div>
       </div>
     </div>
   </footer>
+
+  <nav class="mobile-nav" aria-label="Quick navigation">
+    <div class="mobile-nav-inner">
+      <a class="mobile-nav-item" href="/"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg></span>Home</a>
+      <a class="mobile-nav-item" href="/shop"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z"/></svg></span>Shop</a>
+      <a class="mobile-nav-item" href="/custom"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z"/></svg></span>Bespoke</a>
+      <a class="mobile-nav-item" href="/cart" id="mobile-cart-btn"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 10.5V6a3.75 3.75 0 0 0-7.5 0v4.5M3.375 7.5h17.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125H3.375A1.125 1.125 0 0 1 2.25 19.875V8.625c0-.621.504-1.125 1.125-1.125Z"/></svg></span>Bag</a>
+      <a class="mobile-nav-item" href="/account"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg></span>Account</a>
+    </div>
+  </nav>
+
+  <a class="wa-float" href="https://wa.me/2347013046873" target="_blank" rel="noopener" aria-label="Chat with PHERAN on WhatsApp"><svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+
 
   <script>
     function escapeHtml(str){return String(str??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -166,14 +231,9 @@
       document.getElementById('delivery-estimate').textContent = d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
     }
   </script>
-  <script src="icons.js?v=20260801"></script>
+  <script src="/icons.js?v=20261211"></script>
 
-  <script src="mobile-menu.js?v=20260801"></script>
-<!-- WhatsApp float button -->
-<a class="wa-float" href="https://wa.me/2347013046873" target="_blank" rel="noopener" aria-label="Chat with PHERAN on WhatsApp">
-  <svg width="28" height="28" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-</a>
-<style>.wa-float{position:fixed;bottom:24px;right:24px;z-index:998;width:56px;height:56px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(37,211,102,.4);transition:transform .15s,box-shadow .15s;text-decoration:none}.wa-float:hover{transform:scale(1.1);box-shadow:0 6px 22px rgba(37,211,102,.55)}@media(max-width:768px){.wa-float{bottom:80px;right:14px;width:50px;height:50px}}</style>
+  <script src="/mobile-menu.js?v=20261211"></script>
 </body>
 </html>
 

@@ -9,6 +9,24 @@ function escapeHtml(str){
 }
 const esc = escapeHtml
 
+// ─── Responsive images ────────────────────────────────────────────────────────
+// Supabase product photos go through the server's /img route, which resizes
+// them and returns AVIF/WebP. Other images (local files) are used as they are.
+// data-full keeps the original URL for zoom and for the broken-image fallback.
+const _SUPA_IMG_RE=/^https:\/\/[a-z0-9]{20}\.supabase\.co\/storage\/v1\/object\/public\//
+const _IMG_WIDTHS=[320,480,640,800,1200]
+function imgUrl(u,w){ return u&&_SUPA_IMG_RE.test(u) ? '/img?w='+w+'&u='+encodeURIComponent(u) : (u||'') }
+function imgSrcset(u){ return u&&_SUPA_IMG_RE.test(u) ? _IMG_WIDTHS.map(w=>imgUrl(u,w)+' '+w+'w').join(', ') : '' }
+function imgAttrs(u,sizes,w){
+  const ss=imgSrcset(u)
+  return 'src="'+esc(imgUrl(u,w||640))+'"'+(ss?' srcset="'+esc(ss)+'" sizes="'+esc(sizes)+'" data-full="'+esc(u)+'"':'')
+}
+function setImg(img,u,sizes,w){
+  const ss=imgSrcset(u)
+  if(ss){ img.srcset=ss; img.sizes=sizes; img.dataset.full=u } else { img.removeAttribute('srcset'); delete img.dataset.full }
+  img.src=imgUrl(u,w||640)
+}
+
 // ─── Data ──────────────────────────────────────────────────────────────────────
 // Fetch from the API first so IDs always match what the server/Supabase returns.
 // Falls back to the local data.json when the server is unreachable.
@@ -126,13 +144,13 @@ function renderCartDrawer(){
   const cart = getCart()
   if(!cart.length){
     const bagIcon = typeof ICONS!=='undefined'?ICONS.bag:'<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M15.75 10.5V6a3.75 3.75 0 0 0-7.5 0v4.5M3.375 7.5h17.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125H3.375A1.125 1.125 0 0 1 2.25 19.875V8.625c0-.621.504-1.125 1.125-1.125Z"/></svg>'
-    body.innerHTML = `<div class="cart-empty-msg"><div style="color:var(--purple-light);margin-bottom:12px">${bagIcon}</div><p>Your cart is empty</p><a href="category.html">Start shopping</a></div>`
+    body.innerHTML = `<div class="cart-empty-msg">${bagIcon}<p>Your bag is empty</p><a href="/shop">Start shopping</a></div>`
     if(footer) footer.innerHTML=''
     return
   }
   body.innerHTML = cart.map(item=>`
     <div class="cart-item" data-key="${esc(item.key)}">
-      <img src="${esc(item.image||'')}" alt="${esc(item.title)}" loading="lazy">
+      <img ${imgAttrs(item.image||'','96px',320)} alt="${esc(item.title)}" loading="lazy">
       <div class="cart-item-info">
         <div class="cart-item-title">${esc(item.title)}</div>
         <div class="cart-item-meta">${esc(item.color||'')} ${item.size?'· '+esc(item.size):''}</div>
@@ -159,17 +177,19 @@ function renderCartDrawer(){
   const shipping = total>=100000?0:1500
   if(footer) footer.innerHTML=`
     <div class="cart-summary-row"><span>Subtotal</span><span>${formatCurrency(total)}</span></div>
-    <div class="cart-summary-row"><span>Shipping</span><span>${shipping===0?'<span style="color:var(--success)">Free</span>':formatCurrency(shipping)}</span></div>
-    ${total<100000?`<div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px">Add ${formatCurrency(100000-total)} more for free shipping</div>`:''}
+    <div class="cart-summary-row"><span>Shipping</span><span>${shipping===0?'Free':formatCurrency(shipping)}</span></div>
+    ${total<100000?`<div class="cart-free-note">Add ${formatCurrency(100000-total)} more for free delivery</div>`:''}
     <div class="cart-summary-row total"><span>Total</span><span>${formatCurrency(total+shipping)}</span></div>
-    <a class="cart-checkout-btn" href="checkout.html">Checkout</a>
-    <a class="cart-view-full" href="cart.html">View full cart</a>
+    <a class="cart-checkout-btn" href="/checkout">Checkout</a>
+    <a class="cart-view-full" href="/cart">View full bag</a>
     <div class="cart-trust"><span>${typeof ICONS!=='undefined'?ICONS.shield:'🔒'} Secure</span><span>${typeof ICONS!=='undefined'?ICONS.refresh:'↩'} Returns</span><span>${typeof ICONS!=='undefined'?ICONS.truck:'🚚'} Delivery</span></div>`
 }
 function openCartDrawer(){
   document.getElementById('cart-overlay')?.classList.add('open')
   document.getElementById('cart-drawer')?.classList.add('open')
+  setTimeout(()=>document.getElementById('cart-drawer-close')?.focus(),60)
 }
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('cart-drawer')?.classList.contains('open')) closeCartDrawer()})
 function closeCartDrawer(){
   document.getElementById('cart-overlay')?.classList.remove('open')
   document.getElementById('cart-drawer')?.classList.remove('open')
@@ -177,8 +197,8 @@ function closeCartDrawer(){
 function initCartDrawer(){
   document.getElementById('cart-overlay')?.addEventListener('click',closeCartDrawer)
   document.getElementById('cart-drawer-close')?.addEventListener('click',closeCartDrawer)
-  document.getElementById('cart-btn')?.addEventListener('click',openCartDrawer)
-  document.getElementById('mobile-cart-btn')?.addEventListener('click',openCartDrawer)
+  document.getElementById('cart-btn')?.addEventListener('click',e=>{if(document.getElementById('cart-drawer')){e.preventDefault();openCartDrawer()}})
+  document.getElementById('mobile-cart-btn')?.addEventListener('click',e=>{if(document.getElementById('cart-drawer')&&!/\/cart$/.test(location.pathname)){e.preventDefault();openCartDrawer()}})
   renderCartDrawer()
   updateCartBadge()
 }
@@ -209,7 +229,7 @@ function initSearch(products){
   if(!overlay) return
   function openSearch(){overlay.classList.add('open');setTimeout(()=>input?.focus(),80)}
   function closeSearch(){overlay.classList.remove('open');if(input) input.value='';if(resultsEl) resultsEl.innerHTML=''}
-  openBtn?.addEventListener('click',openSearch)
+  openBtn?.addEventListener('click',e=>{e.preventDefault();openSearch()})
   closeBtn?.addEventListener('click',closeSearch)
   overlay.addEventListener('click',e=>{if(e.target===overlay) closeSearch()})
   document.addEventListener('keydown',e=>{if(e.key==='Escape') closeSearch()})
@@ -231,13 +251,13 @@ function initSearch(products){
       }
       resultsEl.innerHTML = hits.map(p=>`
         <div class="search-result-item" data-id="${esc(p.id)}" tabindex="0">
-          <img src="${esc(p.images[0]||'')}" alt="${esc(p.title)}" loading="lazy">
+          <img ${imgAttrs(p.images[0]||'','96px',320)} alt="${esc(p.title)}" loading="lazy">
           <div class="search-result-meta">
             <strong>${esc(p.title)}</strong>
             <span>${esc(p.category)} · ${formatCurrency(p.price)}</span>
           </div>
         </div>`).join('') +
-        `<a class="search-see-all" href="category.html">See all products →</a>`
+        `<a class="search-see-all" href="/shop">See all products →</a>`
       resultsEl.querySelectorAll('.search-result-item').forEach(el=>{
         const go=()=>{closeSearch();window.location.href='/product?id='+el.dataset.id}
         el.addEventListener('click',go)
@@ -261,7 +281,9 @@ function initPWA(){
     deferredPrompt = e
     const banner = document.getElementById('pwa-banner')
     if(banner && !localStorage.getItem('pwa_dismissed')){
-      setTimeout(()=>banner.classList.add('show'),3000)
+      // Wait until the visitor has scrolled past the hero so the banner never covers the main CTAs
+      const reveal=()=>{if(window.scrollY>window.innerHeight*0.9){banner.classList.add('show');window.removeEventListener('scroll',reveal)}}
+      window.addEventListener('scroll',reveal,{passive:true})
     }
   })
   document.getElementById('pwa-install-btn')?.addEventListener('click',async ()=>{
@@ -290,12 +312,14 @@ function renderBestsellers(products){
     const heartFilled = typeof ICONS!=='undefined'?ICONS.heartFilled:'♥'
     const heartOutline = typeof ICONS!=='undefined'?ICONS.heartOutline:'♡'
     card.innerHTML=`
-      <div style="position:relative;overflow:hidden">
-        <img src="${esc(p.images[0])}" alt="${esc(p.title)}" loading="lazy">
-        <button class="wishlist-btn${saved?' active':''}" data-id="${esc(p.id)}" aria-label="${saved?'Remove from':'Save to'} wishlist">${saved?heartFilled:heartOutline}</button>
+      <div class="card-media">
+        <img class="card-img-base" ${imgAttrs(p.images[0],'(min-width: 1280px) 22vw, (min-width: 1024px) 28vw, (min-width: 640px) 33vw, 50vw')} alt="${esc(p.title)}" loading="lazy" width="800" height="1000">
+        ${p.images[1] ? `<img class="card-img-alt" ${imgAttrs(p.images[1],'(min-width: 1280px) 22vw, (min-width: 1024px) 28vw, (min-width: 640px) 33vw, 50vw')} alt="" loading="lazy" width="800" height="1000">` : ''}
+        <button class="wishlist-btn${saved?' active':''}" data-id="${esc(p.id)}" aria-pressed="${saved}" aria-label="${saved?'Remove from':'Save to'} wishlist">${saved?heartFilled:heartOutline}</button>
       </div>
       <div class="card-body">
-        <div class="card-title">${esc(p.title)}</div>
+        ${p.category?`<div class="card-eyebrow">${esc(p.category)}</div>`:''}
+        <h3 class="card-title"><a href="/product?id=${encodeURIComponent(p.id)}">${esc(p.title)}</a></h3>
         <div class="card-price">${formatCurrency(p.price)}</div>
       </div>`
     card.querySelector('.wishlist-btn').addEventListener('click',e=>{
@@ -509,7 +533,7 @@ function renderProductDetail(products){
     thumbs.innerHTML=''
     product.images.forEach((img,index)=>{
       const t = document.createElement('img')
-      t.src=img; t.alt=product.title+' view '+(index+1)
+      setImg(t,img,'84px',320); t.loading='lazy'; t.alt=product.title+' view '+(index+1)
       t.addEventListener('click',()=>{switchToImage(img)})
       thumbs.appendChild(t)
     })
@@ -521,7 +545,7 @@ function renderProductDetail(products){
       vThumb.setAttribute('aria-label','Watch product video')
       vThumb.style.cssText='position:relative;overflow:hidden;border:2px solid transparent;border-radius:6px;padding:0;cursor:pointer;background:#1c1917;flex-shrink:0;width:64px;height:72px'
       const vImg = document.createElement('img')
-      vImg.src=product.images[0]; vImg.alt='Video preview'; vImg.style.cssText='width:100%;height:100%;object-fit:cover;opacity:0.7'
+      setImg(vImg,product.images[0],'84px',320); vImg.alt='Video preview'; vImg.style.cssText='width:100%;height:100%;object-fit:cover;opacity:0.7'
       const playBadge = document.createElement('span')
       playBadge.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;pointer-events:none'
       playBadge.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="M8 6.82v10.36c0 .79.87 1.27 1.54.84l8.14-5.18c.62-.39.62-1.29 0-1.69L9.54 5.98C8.87 5.55 8 6.03 8 6.82z"/></svg>'
@@ -550,7 +574,7 @@ function renderProductDetail(products){
       main.addEventListener('mouseleave', ()=>main.classList.remove('zoom-active'))
     }
     main.addEventListener('click', ()=>{
-      if(zoomImg) zoomImg.src = main.src
+      if(zoomImg){ zoomImg.src = main.dataset.full || main.src; zoomImg.alt = main.alt }
       zoomModal?.classList.add('open')
       zoomModal?.setAttribute('aria-hidden','false')
     })
@@ -564,10 +588,15 @@ function renderProductDetail(products){
   document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeZoomModal() })
 
   function switchToImage(src){
-    if(main){ main.src=src; main.style.display='block' }
+    if(main){
+      // The server already put the first photo in the HTML; don't reload it.
+      if(main.dataset.full!==src) setImg(main,src,'(min-width: 1024px) 45vw, 100vw',800)
+      main.alt=(title&&title.textContent)||main.alt
+      main.style.display='block'
+    }
     const vid = document.getElementById('product-vid')
     if(vid){ vid.style.display='none'; vid.pause(); vid.src='' }
-    thumbs?.querySelectorAll('img').forEach(img=>img.classList.toggle('active',img.src.endsWith(src.split('/').pop())))
+    thumbs?.querySelectorAll('img').forEach(img=>img.classList.toggle('active',(img.dataset.full||img.src)===src))
     thumbs?.querySelectorAll('.thumb-vid-btn').forEach(b=>b.style.borderColor='transparent')
   }
   function switchToVideo(src){
@@ -581,10 +610,10 @@ function renderProductDetail(products){
     if(main) main.style.display='none'
     vid.src=src; vid.style.display='block'; vid.play()
     thumbs?.querySelectorAll('img').forEach(img=>img.classList.remove('active'))
-    thumbs?.querySelectorAll('.thumb-vid-btn').forEach(b=>b.style.borderColor='var(--purple-main)')
+    thumbs?.querySelectorAll('.thumb-vid-btn').forEach(b=>b.style.borderColor='var(--plum-500)')
   }
   function updateMainImage(src){switchToImage(src)}
-  function setActiveThumb(selected){thumbs?.querySelectorAll('img').forEach(img=>img.classList.toggle('active',img.src.endsWith(selected.split('/').pop())))}
+  function setActiveThumb(selected){thumbs?.querySelectorAll('img').forEach(img=>img.classList.toggle('active',(img.dataset.full||img.src)===selected))}
 
   // Color swatches
   if(colorSwatches){
@@ -592,15 +621,15 @@ function renderProductDetail(products){
     product.colors?.forEach(color=>{
       const swatch = document.createElement('button')
       swatch.type='button'; swatch.className='swatch'
-      swatch.setAttribute('aria-label',color)
       const cv = colorMap[color]||'#E7E7E7'
-      swatch.style.cssText = `width:28px;height:28px;border-radius:50%;background:${cv};border:2px solid ${color===selectedColor?'var(--purple-main)':'transparent'};cursor:pointer;margin:0 4px 4px 0`
+      const dot=document.createElement('span');dot.className='swatch-dot';dot.style.background=cv;dot.setAttribute('aria-hidden','true')
+      swatch.appendChild(dot);swatch.appendChild(document.createTextNode(color))
       swatch.dataset.color=color
-      if(color===selectedColor) swatch.style.borderColor='var(--purple-main)'
+      swatch.setAttribute('aria-pressed',String(color===selectedColor))
       swatch.addEventListener('click',()=>{
         selectedColor=color
-        colorSwatches.querySelectorAll('button').forEach(b=>b.style.borderColor='transparent')
-        swatch.style.borderColor='var(--purple-main)'
+        colorSwatches.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'))
+        swatch.setAttribute('aria-pressed','true')
         if(stickyColor) stickyColor.value=color
         sendSessionEvent([{id:product.id,type:'color-select',value:color,ts:Date.now()}])
       })
@@ -614,7 +643,25 @@ function renderProductDetail(products){
     product.sizes?.forEach(size=>{
       const opt=document.createElement('option');opt.value=size;opt.textContent=size;sizeSelect.appendChild(opt)
     })
-    sizeSelect.addEventListener('change',()=>{selectedSize=sizeSelect.value;if(stickySize) stickySize.value=selectedSize})
+    sizeSelect.addEventListener('change',()=>{selectedSize=sizeSelect.value;if(stickySize) stickySize.value=selectedSize;syncSizeChips()})
+    // Size chips — the visible control. They drive the (visually hidden) select,
+    // so every existing listener keeps working unchanged.
+    let chipWrap=document.getElementById('size-chips')
+    if(!chipWrap){
+      chipWrap=document.createElement('div');chipWrap.id='size-chips';chipWrap.className='size-chips'
+      chipWrap.setAttribute('role','group');chipWrap.setAttribute('aria-label','Size')
+      sizeSelect.parentNode.insertBefore(chipWrap,sizeSelect)
+    }
+    sizeSelect.classList.add('sr-only');sizeSelect.setAttribute('tabindex','-1');sizeSelect.setAttribute('aria-hidden','true')
+    chipWrap.innerHTML=''
+    ;(product.sizes||[]).forEach(size=>{
+      const b=document.createElement('button');b.type='button';b.className='size-chip';b.textContent=size;b.dataset.size=size
+      b.addEventListener('click',()=>{sizeSelect.value=size;sizeSelect.dispatchEvent(new Event('change'))})
+      chipWrap.appendChild(b)
+    })
+    function syncSizeChips(){chipWrap.querySelectorAll('.size-chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.size===sizeSelect.value)))}
+    syncSizeChips()
+    stickySize?.addEventListener('change',()=>{sizeSelect.value=stickySize.value;syncSizeChips()})
   }
 
   // Sticky bar selectors
@@ -643,13 +690,13 @@ function renderProductDetail(products){
   addToCartBtn?.addEventListener('click',()=>{
     const qty = Number(qtyInput?.value)||1
     doAddToCart(qty)
-    addToCartBtn.textContent='Added ✓'
-    setTimeout(()=>addToCartBtn.textContent='Add to Cart',1200)
+    addToCartBtn.textContent='Added to bag'
+    setTimeout(()=>addToCartBtn.textContent='Add to bag',1400)
   })
   stickyAdd?.addEventListener('click',()=>{
     doAddToCart(1)
-    stickyAdd.textContent='Added ✓'
-    setTimeout(()=>stickyAdd.textContent='Add to Cart',1200)
+    stickyAdd.textContent='Added'
+    setTimeout(()=>stickyAdd.textContent='Add to bag',1400)
   })
   buyNowBtn?.addEventListener('click',()=>{
     doAddToCart(Number(qtyInput?.value)||1)
@@ -673,7 +720,9 @@ function renderProductDetail(products){
   const mainActions = document.getElementById('main-actions')
   if(stickyBar&&mainActions){
     const observer = new IntersectionObserver(entries=>{
-      stickyBar.classList.toggle('visible',!entries[0].isIntersecting)
+      const show=!entries[0].isIntersecting&&entries[0].boundingClientRect.top<0
+      stickyBar.classList.toggle('visible',show)
+      document.body.classList.toggle('has-sticky-bar',show)
     },{threshold:0.1})
     observer.observe(mainActions)
   }
@@ -688,11 +737,13 @@ function renderProductDetail(products){
   accordionToggles.forEach(toggle=>{
     const targetId=toggle.dataset.target; const panel=document.getElementById(targetId)
     if(!panel) return
+    toggle.setAttribute('aria-controls',targetId)
+    toggle.setAttribute('aria-expanded',String(panel.classList.contains('open')))
     toggle.addEventListener('click',()=>{
       const open=panel.classList.contains('open')
-      document.querySelectorAll('.accordion-toggle').forEach(b=>b.classList.remove('active'))
+      document.querySelectorAll('.accordion-toggle').forEach(b=>{b.classList.remove('active');b.setAttribute('aria-expanded','false')})
       document.querySelectorAll('.accordion-panel').forEach(p=>p.classList.remove('open'))
-      if(!open){panel.classList.add('open');toggle.classList.add('active')}
+      if(!open){panel.classList.add('open');toggle.classList.add('active');toggle.setAttribute('aria-expanded','true')}
     })
   })
 
@@ -721,8 +772,8 @@ function renderProductDetail(products){
     picks.forEach(p=>{
       const card=document.createElement('article');card.className='recommendation-card'
       card.innerHTML=`
-        <img src="${esc(p.images[0])}" alt="${esc(p.title)}" loading="lazy">
-        <h3>${esc(p.title)}</h3>
+        <div class="card-media"><img ${imgAttrs(p.images[0],'(min-width: 1024px) 25vw, 50vw')} alt="${esc(p.title)}" loading="lazy" width="800" height="1000"></div>
+        <h3><a href="/product?id=${encodeURIComponent(p.id)}">${esc(p.title)}</a></h3>
         <div class="price">${formatCurrency(p.price)}</div>`
       card.addEventListener('click',()=>{
         sendSessionEvent([{id:p.id,type:'recommendation-click',ts:Date.now()}])
@@ -892,7 +943,7 @@ function renderCategory(products){
     if(!recent.length){recentlyViewedWrap.innerHTML='<h3>Recently viewed</h3><p class="text-muted">Your recent style previews will appear here.</p>';return}
     const cards=recent.map(id=>{
       const p=products.find(x=>x.id===id);if(!p) return''
-      return`<button type="button" class="recent-item" data-id="${esc(p.id)}"><img src="${esc(p.images[0])}" alt="${esc(p.title)}" loading="lazy"><div class="meta"><strong>${esc(p.title)}</strong><div>${formatCurrency(p.price)}</div></div></button>`
+      return`<button type="button" class="recent-item" data-id="${esc(p.id)}"><img ${imgAttrs(p.images[0],'96px',320)} alt="${esc(p.title)}" loading="lazy"><div class="meta"><strong>${esc(p.title)}</strong><div>${formatCurrency(p.price)}</div></div></button>`
     }).join('')
     recentlyViewedWrap.innerHTML=`<h3>Recently viewed</h3><div class="recent-list">${cards}</div>`
     recentlyViewedWrap.querySelectorAll('.recent-item').forEach(btn=>btn.addEventListener('click',()=>window.location.href='/product?id='+btn.dataset.id))
@@ -907,7 +958,7 @@ function renderCategory(products){
         <p>Try adjusting your filters or browsing our full collection below.</p>
         <div class="ef-actions">
           <button class="btn primary" id="clear-empty-btn">Clear all filters</button>
-          <a class="btn secondary" href="category.html">Browse all</a>
+          <a class="btn secondary" href="/shop">Browse all</a>
         </div>
       </div>`
       document.getElementById('clear-empty-btn')?.addEventListener('click',()=>{
@@ -917,22 +968,24 @@ function renderCategory(products){
       return
     }
     const wishlist = getWishlist()
-    list.forEach(p=>{
+    list.forEach((p,i)=>{
       const card=document.createElement('article');card.className='product-card'
+      const load=i<4?'eager':'lazy', prio=i<2?' fetchpriority="high"':''
       const saved = wishlist.includes(p.id)
       card.innerHTML=`
         <div class="card-media">
-          <img class="card-img-base" src="${esc(p.images[0])}" alt="${esc(p.title)}" loading="lazy">
-          ${p.images[1] ? `<img class="card-img-alt" src="${esc(p.images[1])}" alt="" loading="lazy">` : ''}
+          <img class="card-img-base" ${imgAttrs(p.images[0],'(min-width: 1280px) 22vw, (min-width: 1024px) 28vw, (min-width: 640px) 33vw, 50vw')} alt="${esc(p.title)}" loading="${load}"${prio} width="800" height="1000">
+          ${p.images[1] ? `<img class="card-img-alt" ${imgAttrs(p.images[1],'(min-width: 1280px) 22vw, (min-width: 1024px) 28vw, (min-width: 640px) 33vw, 50vw')} alt="" loading="lazy" width="800" height="1000">` : ''}
+          <div class="card-actions">
+            <button type="button" class="quick-add">Quick Add</button>
+            <button type="button" class="wishlist-btn${saved?' active':''}" data-id="${esc(p.id)}" aria-pressed="${saved}" aria-label="${saved?'Remove from':'Save to'} wishlist">${saved?'♥':'♡'}</button>
+          </div>
         </div>
-        <h3>${esc(p.title)}</h3>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+        ${p.category?`<div class="card-eyebrow">${esc(p.category)}</div>`:''}
+        <h3><a href="/product?id=${encodeURIComponent(p.id)}">${esc(p.title)}</a></h3>
+        <div class="card-meta">
           <div class="price">${formatCurrency(p.price)}</div>
-          <span style="font-size:0.82rem;color:var(--gold)">${p.rating?p.rating+'★':''}</span>
-        </div>
-        <div class="card-actions">
-          <button type="button" class="quick-add">Quick Add</button>
-          <button type="button" class="wishlist-btn${saved?' active':''}" data-id="${esc(p.id)}" aria-label="Save to wishlist">${saved?'♥':'♡'}</button>
+          ${p.rating?`<span class="card-rating" aria-label="Rated ${esc(p.rating)} out of 5">${esc(p.rating)} ★</span>`:''}
         </div>`
       card.querySelector('.quick-add').addEventListener('click',e=>{
         e.stopPropagation()
@@ -1129,8 +1182,43 @@ function initStaggerGrids(){
   })
 }
 
+// ─── Scroll reveal (respects prefers-reduced-motion) ──────────────────────────
+function initReveal(){
+  if(!('IntersectionObserver' in window)) return
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const els=document.querySelectorAll('.reveal')
+  if(!els.length) return
+  document.documentElement.classList.add('reveal-ready')
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-visible');io.unobserve(e.target)}})
+  },{rootMargin:'0px 0px -8% 0px',threshold:0.08})
+  els.forEach(el=>io.observe(el))
+}
+
+// ─── Broken image fallback — show the PHERAN mark instead of a broken icon ─────
+function initImageFallback(){
+  const FALLBACK='/logo-gold.svg'
+  document.addEventListener('error',e=>{
+    const img=e.target
+    if(!(img instanceof HTMLImageElement)||img.dataset.fallback) return
+    if(img.dataset.full&&!img.dataset.triedFull){
+      img.dataset.triedFull='1';img.removeAttribute('srcset');img.src=img.dataset.full;return
+    }
+    img.dataset.fallback='1';img.classList.add('img-fallback');img.removeAttribute('srcset')
+    img.src=FALLBACK
+  },true)
+}
+initImageFallback()
+
+// ─── Wishlist buttons: keep aria-pressed in step with the visual state ────────
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('.wishlist-btn')
+  if(b) setTimeout(()=>b.setAttribute('aria-pressed',String(b.classList.contains('active'))),0)
+})
+
 // ─── DOMContentLoaded ──────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded',async ()=>{
+  initReveal()
   const products = await loadData()
   initCartDrawer()
   initSearch(products)

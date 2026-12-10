@@ -25,97 +25,132 @@
   <meta name="twitter:title" content="Help & Support — PHERAN">
   <meta name="twitter:description" content="Get help with your PHERAN order — sizing guides, delivery information, returns, and care instructions. We respond within 24 hours.">
   <meta name="twitter:image" content="https://pheran.ng/img-grey-linen-front.jpg?v=20260802">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="apple-touch-icon" href="logo.jpeg">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="canonical" href="https://pheran.ng/support">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/variables.css">
-  <link rel="stylesheet" href="styles.css?v=20260802">
-  <link rel="stylesheet" href="styles-upgrade.css?v=20260801">
+
+  <meta name="theme-color" content="#140F1A">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/css/tokens.css?v=20261211">
+  <link rel="stylesheet" href="/css/base.css?v=20261211">
+  <link rel="stylesheet" href="/css/components.css?v=20261211">
+  <link rel="stylesheet" href="/css/pages.css?v=20261211">
 </head>
 <body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="announcement-bar">Free delivery on orders over ₦100,000 &nbsp;·&nbsp; <a href="/custom">Bespoke orders now open</a></div>
+
+  <div id="search-overlay" class="search-overlay" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-box">
+      <div class="search-input-wrap">
+        <span aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg></span>
+        <label for="search-input" class="sr-only">Search products</label>
+        <input id="search-input" class="search-input" type="search" placeholder="Search gowns, sets, fabrics…" autocomplete="off">
+        <button class="search-close" id="search-close" type="button" aria-label="Close search">✕</button>
+      </div>
+      <div id="search-results" class="search-results" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="cart-overlay" id="cart-overlay"></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping bag">
+    <div class="cart-drawer-header">
+      <h2>Your bag (<span id="cart-drawer-count">0</span>)</h2>
+      <button class="cart-drawer-close" id="cart-drawer-close" type="button" aria-label="Close bag">✕</button>
+    </div>
+    <div class="cart-drawer-body" id="cart-drawer-body"></div>
+    <div class="cart-drawer-footer" id="cart-drawer-footer"></div>
+  </aside>
+
   <header class="site-header">
     <div class="container header-inner">
-      <button class="icon-btn" id="menu-btn" aria-label="Menu"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg></button>
-      <a class="logo" href="homepage.html"><img src="logo.jpeg" alt="PHERAN" width="1254" height="1254"></a>
-      <nav>
-        <a class="nav-link" href="category.html">Shop</a>
-        <a class="nav-link" href="custom.html">Custom</a>
-        <a class="nav-link" href="/about">About</a>
+      <button class="icon-btn" id="menu-btn" type="button" aria-label="Open menu"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 7.5h16.5M3.75 12h16.5m-16.5 4.5h16.5"/></svg></button>
+      <nav aria-label="Main">
+        <a class="nav-link" href="/shop">Shop</a>
+        <a class="nav-link" href="/custom">Bespoke</a>
+        <a class="nav-link" href="/gallery">Gallery</a>
+        <a class="nav-link" href="/about">Our Story</a>
       </nav>
+      <a class="logo" href="/" aria-label="PHERAN home"><img src="/logo-cream.svg" alt="PHERAN" width="354" height="160"></a>
       <div class="header-actions">
-        <a class="icon-btn" href="account.html" aria-label="My account"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg></a>
-        <a class="icon-btn" href="cart.html"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 10.5V6a3.75 3.75 0 0 0-7.5 0v4.5M3.375 7.5h17.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125H3.375A1.125 1.125 0 0 1 2.25 19.875V8.625c0-.621.504-1.125 1.125-1.125Z"/></svg><span id="cart-count-badge" class="cart-count">0</span></a>
+        <a class="icon-btn" id="search-btn" href="/shop" role="button" aria-label="Search"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg></a>
+        <a class="icon-btn" href="/account" aria-label="My account"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg></a>
+        <a class="icon-btn" id="cart-btn" href="/cart"><span class="sr-only">Shopping bag</span><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 10.5V6a3.75 3.75 0 0 0-7.5 0v4.5M3.375 7.5h17.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125H3.375A1.125 1.125 0 0 1 2.25 19.875V8.625c0-.621.504-1.125 1.125-1.125Z"/></svg><span class="cart-count" id="cart-count-badge"></span></a>
       </div>
     </div>
   </header>
 
+
   <!-- Support hero -->
-  <div class="support-hero">
+  <section class="support-hero">
     <div class="container">
-      <h1>How Can We Help?</h1>
+      <p class="section-label">Client care</p>
+      <h1>How can we <em>help?</em></h1>
       <p>Search our help centre or browse common questions below</p>
       <div class="support-search">
-        <input type="text" id="support-search-input" placeholder="Search for sizing, shipping, returns…">
-        <button id="support-search-btn">Search</button>
+        <label for="support-search-input" class="sr-only">Search help articles</label>
+        <input type="search" id="support-search-input" placeholder="Search sizing, delivery, returns…">
+        <button id="support-search-btn" type="button">Search</button>
       </div>
     </div>
-  </div>
+  </section>
 
-  <main class="container">
+  <main id="main" class="container support-page">
 
     <!-- Quick links -->
     <div class="support-grid">
-      <div class="support-card" onclick="scrollToSection('faq-orders')">
+      <a class="support-card" href="#faq-orders">
         <div class="sc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.25 7.5l-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z"/></svg></div>
         <h3>Orders &amp; Delivery</h3>
         <p>Track your order, delivery times, and what to do if something goes wrong.</p>
-      </div>
-      <div class="support-card" onclick="scrollToSection('faq-returns')">
-        <div class="sc-icon">↩</div>
+      </a>
+      <a class="support-card" href="#faq-returns">
+        <div class="sc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3"/></svg></div>
         <h3>Returns &amp; Exchanges</h3>
         <p>Our 24-hour return policy explained step by step.</p>
-      </div>
-      <div class="support-card" onclick="scrollToSection('faq-sizing')">
+      </a>
+      <a class="support-card" href="#faq-sizing">
         <div class="sc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17.25m0 0c-1.472 0-2.882.265-4.185.75M12 20.25c1.472 0 2.882.265 4.185.75M18.75 4.97A48.416 48.416 0 0 0 12 4.5c-2.291 0-4.545.16-6.75.47m13.5 0c1.01.143 2.01.317 3 .52m-3-.52 2.62 10.726c.122.499-.106 1.028-.589 1.202a5.988 5.988 0 0 1-2.031.352 5.988 5.988 0 0 1-2.031-.352c-.483-.174-.711-.703-.59-1.202L18.75 4.971Zm-16.5.52c-.99.143-1.99.317-2.98.52m2.98-.52-2.62 10.726c-.122.499.106 1.028.589 1.202a5.989 5.989 0 0 0 2.031.352 5.989 5.989 0 0 0 2.031-.352c.483-.174.711-.703.59-1.202L5.25 4.971Z"/></svg></div>
         <h3>Sizing Guide</h3>
         <p>Find your perfect fit with our comprehensive measurement guide.</p>
-      </div>
-      <div class="support-card" onclick="scrollToSection('faq-custom')">
+      </a>
+      <a class="support-card" href="#faq-custom">
         <div class="sc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg></div>
         <h3>Custom-Made</h3>
         <p>Everything you need to know about our bespoke service.</p>
-      </div>
-      <div class="support-card" onclick="scrollToSection('faq-payment')">
+      </a>
+      <a class="support-card" href="#faq-payment">
         <div class="sc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z"/></svg></div>
         <h3>Payment</h3>
         <p>Accepted payment methods, security, and billing questions.</p>
-      </div>
-      <div class="support-card" onclick="scrollToSection('contact')">
+      </a>
+      <a class="support-card" href="#contact">
         <div class="sc-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.625 9.75a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 0 1 .778-.332 48.294 48.294 0 0 0 5.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z"/></svg></div>
         <h3>Contact Us</h3>
         <p>Speak to our team via WhatsApp, email, or our contact form.</p>
-      </div>
+      </a>
     </div>
 
     <!-- FAQ sections -->
     <div class="faq-section" id="faq-orders">
       <h2>Orders &amp; Delivery</h2>
       <div class="faq-item open">
-        <div class="faq-q" onclick="toggleFaq(this)">How long does delivery take? <span class="faq-arrow">▼</span></div>
+        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">How long does delivery take? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">Standard delivery takes 3–5 business days. Express delivery takes 1–2 business days. Custom-made pieces take 10–14 business days (or 5–7 with rush processing). Delivery is available across all states in Nigeria. International shipping is also available — contact us on WhatsApp for a delivery quote. Business days are Monday to Saturday.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q" onclick="toggleFaq(this)">How do I track my order? <span class="faq-arrow">▼</span></div>
-        <div class="faq-a">Once your order is dispatched, you'll receive an SMS and email with a tracking link. You can also view your order status in your <a href="account.html#orders">account dashboard</a>.</div>
+        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">How do I track my order? <span class="faq-arrow" aria-hidden="true"></span></button>
+        <div class="faq-a">Once your order is dispatched, you'll receive an SMS and email with a tracking link. You can also view your order status in your <a href="/account#orders">account dashboard</a>.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q" onclick="toggleFaq(this)">What if my order arrives damaged? <span class="faq-arrow">▼</span></div>
+        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">What if my order arrives damaged? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">We're so sorry if this happens. Please take photos of the damage and contact our team within 48 hours of delivery at support@pheran.ng or on WhatsApp. We'll arrange a replacement or full refund immediately.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q" onclick="toggleFaq(this)">Is there free delivery? <span class="faq-arrow">▼</span></div>
+        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">Is there free delivery? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">Yes! Orders over ₦100,000 qualify for free standard delivery. Express delivery is always ₦3,500 regardless of order value.</div>
       </div>
     </div>
@@ -123,19 +158,19 @@
     <div class="faq-section" id="faq-returns">
       <h2>Returns &amp; Exchanges</h2>
       <div class="faq-item open">
-        <div class="faq-q" onclick="toggleFaq(this)">What is your return policy? <span class="faq-arrow">▼</span></div>
+        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">What is your return policy? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">We accept returns within 24 hours of delivery for ready-to-wear items that are unworn, unwashed, and in their original packaging with tags attached. Simply initiate your return through your account or contact our team.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q" onclick="toggleFaq(this)">Can I return a custom-made piece? <span class="faq-arrow">▼</span></div>
+        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">Can I return a custom-made piece? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">Custom-made pieces are made specifically to your measurements and specifications, so we cannot offer returns unless there is a quality issue on our part. If you receive a garment that doesn't match your specifications, we will remake it at no charge.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q" onclick="toggleFaq(this)">How do I start a return? <span class="faq-arrow">▼</span></div>
-        <div class="faq-a">Go to your <a href="account.html#orders">Orders page</a> and select the order you'd like to return. Click "Request Return" and follow the steps. You'll receive a return label within 24 hours. Once we receive your item, we'll process your refund within 5 business days.</div>
+        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">How do I start a return? <span class="faq-arrow" aria-hidden="true"></span></button>
+        <div class="faq-a">Go to your <a href="/account#orders">Orders page</a> and select the order you'd like to return. Click "Request Return" and follow the steps. You'll receive a return label within 24 hours. Once we receive your item, we'll process your refund within 5 business days.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q" onclick="toggleFaq(this)">How long do refunds take? <span class="faq-arrow">▼</span></div>
+        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">How long do refunds take? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">Refunds are processed within 5 business days of receiving your return. Funds typically appear in your account within 3–7 additional business days depending on your bank.</div>
       </div>
     </div>
@@ -143,14 +178,14 @@
     <div class="faq-section" id="faq-sizing">
       <h2>Sizing Guide</h2>
       <div class="faq-item open">
-        <div class="faq-q" onclick="toggleFaq(this)">How do PHERAN sizes run? <span class="faq-arrow">▼</span></div>
+        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">How do PHERAN sizes run? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">PHERAN sizing is true to standard UK/European sizing. If you are between sizes, we recommend sizing up for a more relaxed fit or sizing down for a more fitted silhouette.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q" onclick="toggleFaq(this)">How do I measure myself? <span class="faq-arrow">▼</span></div>
+        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">How do I measure myself? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">Use a soft measuring tape. Measure your bust at its fullest point, your waist at the narrowest point (usually 2 inches above your belly button), and your hips at their widest point. For custom pieces, we also need your shoulder width and desired garment length.</div>
       </div>
-      <p style="background:var(--gray-50);border:1px solid var(--gray-200);border-radius:12px;padding:20px;font-size:0.9rem;line-height:1.7">
+      <p class="size-chart-note">
         <strong>Size chart (cm/inch):</strong><br>
         XS — Bust 79–84cm (31–33"), Waist 61–66cm (24–26"), Hip 86–91cm (34–36")<br>
         S — Bust 84–89cm (33–35"), Waist 66–71cm (26–28"), Hip 91–97cm (36–38")<br>
@@ -163,15 +198,15 @@
     <div class="faq-section" id="faq-custom">
       <h2>Custom-Made Service</h2>
       <div class="faq-item open">
-        <div class="faq-q" onclick="toggleFaq(this)">How does the custom-made process work? <span class="faq-arrow">▼</span></div>
-        <div class="faq-a">You configure your piece (garment type, fabric, style details, measurements) using our <a href="custom.html">Custom Designer</a>. After placing your order, our team contacts you within 24 hours to confirm all details. Your piece is then handcrafted and delivered within 10–14 business days.</div>
+        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">How does the custom-made process work? <span class="faq-arrow" aria-hidden="true"></span></button>
+        <div class="faq-a">You configure your piece (garment type, fabric, style details, measurements) using our <a href="/custom">Custom Designer</a>. After placing your order, our team contacts you within 24 hours to confirm all details. Your piece is then handcrafted and delivered within 10–14 business days.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q" onclick="toggleFaq(this)">Can I see fabric samples before ordering? <span class="faq-arrow">▼</span></div>
+        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">Can I see fabric samples before ordering? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">Yes! We can send fabric swatches to your address for a small fee of ₦1,500 (refunded if you proceed with a custom order). Contact us to request swatches for any fabric shown in our configurator.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q" onclick="toggleFaq(this)">What if the custom piece doesn't fit? <span class="faq-arrow">▼</span></div>
+        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">What if the custom piece doesn't fit? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">We include one free alteration consultation with every custom piece. If the fit isn't right due to an error on our part, we'll fix it at no charge. For measurement errors on your end, we offer alterations at a nominal fee.</div>
       </div>
     </div>
@@ -179,37 +214,29 @@
     <div class="faq-section" id="faq-payment">
       <h2>Payment</h2>
       <div class="faq-item open">
-        <div class="faq-q" onclick="toggleFaq(this)">What payment methods do you accept? <span class="faq-arrow">▼</span></div>
+        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">What payment methods do you accept? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">We accept Visa, Mastercard, bank transfers, Paystack, and Flutterwave. All card payments are processed securely and your card details are never stored on our servers.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q" onclick="toggleFaq(this)">Is it safe to pay on PHERAN? <span class="faq-arrow">▼</span></div>
+        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">Is it safe to pay on PHERAN? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">Absolutely. All transactions are encrypted using industry-standard SSL/TLS. We partner with Paystack and Flutterwave — two of Nigeria's most trusted payment processors.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q" onclick="toggleFaq(this)">Do you offer instalment payments? <span class="faq-arrow">▼</span></div>
+        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">Do you offer instalment payments? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">We offer payment in two instalments for orders above ₦50,000. Pay 50% upfront and the remainder before delivery. Contact our team to set this up for your order.</div>
       </div>
     </div>
 
     <!-- Contact section -->
-    <div class="contact-section" id="contact">
-      <h2>Still Need Help?</h2>
-      <p style="color:var(--text-secondary);margin:0 0 6px;font-size:0.9rem">Our customer care team is available Monday–Saturday, 9am–6pm WAT.</p>
-      <p style="color:var(--text-secondary);margin:0 0 24px;font-size:0.83rem">📍 Anifalaje, Akobo, Ibadan, Nigeria</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:24px">
-        <a href="https://wa.me/2347013046873" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;padding:14px;background:#fff;border:1px solid var(--gray-200);border-radius:12px;text-decoration:none;color:var(--text-primary)">
-          <span style="display:inline-flex"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.625 9.75a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 0 1 .778-.332 48.294 48.294 0 0 0 5.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z"/></svg></span>
-          <div><strong style="display:block;margin-bottom:2px">WhatsApp</strong><span style="font-size:0.83rem;color:var(--text-secondary)">+234 701 304 6873 · Fastest response</span></div>
-        </a>
-        <a href="mailto:support@pheran.ng" style="display:flex;align-items:center;gap:10px;padding:14px;background:#fff;border:1px solid var(--gray-200);border-radius:12px;text-decoration:none;color:var(--text-primary)">
-          <span style="font-size:1.5rem">📧</span>
-          <div><strong style="display:block;margin-bottom:2px">Email</strong><span style="font-size:0.83rem;color:var(--text-secondary)">support@pheran.ng</span></div>
-        </a>
-        <a href="https://g.page/r/CXT4uvIepBYIEBI/review" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;padding:14px;background:#fff;border:1px solid var(--gray-200);border-radius:12px;text-decoration:none;color:var(--text-primary)">
-          <span style="font-size:1.5rem">★</span>
-          <div><strong style="display:block;margin-bottom:2px">Leave a Review</strong><span style="font-size:0.83rem;color:var(--text-secondary)">Tell us how we did on Google</span></div>
-        </a>
+    <section class="contact-section on-dark" id="contact" aria-labelledby="contact-title">
+      <p class="section-label">Contact</p>
+      <h2 id="contact-title">Still need <em>help?</em></h2>
+      <p>Our customer care team is available Monday–Saturday, 9am–6pm WAT.</p>
+      <p>Anifalaje, Akobo, Ibadan, Nigeria</p>
+      <div class="contact-grid">
+        <div class="contact-item"><p class="label">WhatsApp</p><strong><a href="https://wa.me/2347013046873" target="_blank" rel="noopener">+234 701 304 6873</a></strong><p>Fastest response</p></div>
+        <div class="contact-item"><p class="label">Email</p><strong><a href="mailto:support@pheran.ng">support@pheran.ng</a></strong><p>For orders, returns and sizing</p></div>
+        <div class="contact-item"><p class="label">Review</p><strong><a href="https://g.page/r/CXT4uvIepBYIEBI/review" target="_blank" rel="noopener">Leave a review</a></strong><p>Tell us how we did on Google</p></div>
       </div>
       <form id="contact-form">
         <div class="field-row">
@@ -222,9 +249,9 @@
             <input id="c-email" type="email" placeholder="adaeze@email.com">
           </div>
         </div>
-        <div class="field-group" style="margin-bottom:14px">
+        <div class="field-group">
           <label for="c-subject">Subject</label>
-          <select id="c-subject" style="padding:12px 14px;border:1px solid var(--gray-200);border-radius:10px;font-family:var(--font-body);font-size:0.95rem">
+          <select id="c-subject">
             <option>Order issue</option>
             <option>Returns &amp; refunds</option>
             <option>Custom-made enquiry</option>
@@ -233,48 +260,103 @@
             <option>Other</option>
           </select>
         </div>
-        <div class="field-group" style="margin-bottom:16px">
+        <div class="field-group">
           <label for="c-message">Message</label>
-          <textarea id="c-message" rows="4" placeholder="Tell us how we can help…" style="width:100%;padding:12px 14px;border:1px solid var(--gray-200);border-radius:10px;font-family:var(--font-body);font-size:0.95rem;resize:vertical"></textarea>
+          <textarea id="c-message" rows="4" placeholder="Tell us how we can help…"></textarea>
         </div>
-        <button class="btn primary" type="submit" style="padding:14px 28px">Send Message</button>
-        <div id="contact-success" style="display:none;margin-top:14px;padding:12px;background:#E6F9F0;border-radius:10px;color:var(--success);font-weight:600">
+        <button class="btn primary" type="submit">Send message</button>
+        <div id="contact-success" class="notice success" role="status" style="display:none">
           ✓ Message sent! We'll get back to you within 4 hours.
         </div>
       </form>
-    </div>
+    </section>
 
   </main>
 
-  <footer class="footer-full">
-    <div class="container" style="padding:16px 0 0;text-align:center">
-      <div class="footer-social" style="justify-content:center">
-        <a href="https://instagram.com/pheran_clothing" target="_blank" rel="noopener" aria-label="Instagram @pheran_clothing"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37Z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
-        <a href="https://tiktok.com/@pheran_clothing" target="_blank" rel="noopener" aria-label="TikTok @pheran_clothing"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></a>
-        <a href="https://wa.me/2347013046873" target="_blank" rel="noopener" aria-label="WhatsApp"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.52 3.48A11.93 11.93 0 0 0 12 0C5.37 0 0 5.37 0 12c0 2.11.55 4.16 1.6 5.97L0 24l6.19-1.62A11.94 11.94 0 0 0 12 24c6.63 0 12-5.37 12-12 0-3.2-1.25-6.21-3.48-8.52zm-8.52 18.4a9.9 9.9 0 0 1-5.05-1.38l-.36-.21-3.73.98.99-3.64-.24-.38A9.9 9.9 0 0 1 2.1 12C2.1 6.52 6.52 2.1 12 2.1c2.64 0 5.12 1.03 6.99 2.9A9.84 9.84 0 0 1 21.9 12c0 5.48-4.42 9.88-9.9 9.88z"/></svg></a>
+  <section class="trust-bar" aria-label="Why shop with PHERAN">
+    <div class="container">
+      <div class="trust-items">
+        <div class="trust-item"><div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/></svg></div><div class="trust-label">Nationwide delivery</div><div class="trust-sub">Free over ₦100,000</div></div>
+        <div class="trust-item"><div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"/></svg></div><div class="trust-label">Secure payment</div><div class="trust-sub">Verified bank transfer</div></div>
+        <div class="trust-item"><div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.75 3.75h10.5a1.5 1.5 0 0 1 1.5 1.5v13.5a1.5 1.5 0 0 1-1.5 1.5H6.75a1.5 1.5 0 0 1-1.5-1.5V5.25a1.5 1.5 0 0 1 1.5-1.5ZM9 7.5h3M9 10.5h4.5M9 13.5h3M9 16.5h4.5"/></svg></div><div class="trust-label">Made to measure</div><div class="trust-sub">Bespoke in 10–14 days</div></div>
+        <div class="trust-item"><div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.05 4.575a1.575 1.575 0 1 0-3.15 0v3m3.15-3v-1.5a1.575 1.575 0 0 1 3.15 0v1.5m-3.15 0 .075 5.925m3.075.75V4.575m0 0a1.575 1.575 0 0 1 3.15 0V15M6.9 7.575a1.575 1.575 0 1 0-3.15 0v8.175a6.75 6.75 0 0 0 6.75 6.75h2.018a5.25 5.25 0 0 0 3.712-1.538l1.732-1.732a5.25 5.25 0 0 0 1.538-3.712l.003-2.024a.668.668 0 0 1 .198-.471 1.575 1.575 0 1 0-2.228-2.228 3.818 3.818 0 0 0-1.12 2.687M6.9 7.575V12m6.27 4.318A4.49 4.49 0 0 1 16.35 15m.002 0h-.002"/></svg></div><div class="trust-label">Handcrafted</div><div class="trust-sub">By Nigerian artisans</div></div>
       </div>
     </div>
-    <div class="container footer-bottom" style="padding:16px 0 24px">
-      <p>© 2026 PHERAN. All rights reserved.</p>
+  </section>
+
+  <footer class="footer-full">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="/" aria-label="PHERAN home"><img src="/logo-cream.svg" alt="PHERAN" width="354" height="160" loading="lazy"></a>
+          <p>Premium Nigerian fashion, crafted with intention, from everyday elegance to bespoke creations made for one woman only.</p>
+          <div class="footer-social">
+            <a href="https://instagram.com/pheran_clothing" target="_blank" rel="noopener" aria-label="Instagram @pheran_clothing"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37Z"/><path d="M17.5 6.5h.01"/></svg></a>
+            <a href="https://tiktok.com/@pheran_clothing" target="_blank" rel="noopener" aria-label="TikTok @pheran_clothing"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.3 4.6 5 5"/></svg></a>
+            <a href="https://wa.me/2347013046873" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Shop</h4>
+          <a href="/shop?category=Dresses">Dresses</a>
+          <a href="/shop?category=Two-piece">Two-piece sets</a>
+          <a href="/shop?category=Tops">Tops</a>
+          <a href="/shop?category=Bottoms">Bottoms</a>
+          <a href="/custom">Bespoke</a>
+          <a href="/gallery">Gallery</a>
+        </div>
+        <div class="footer-col">
+          <h4>The House</h4>
+          <a href="/about">Our story</a>
+          <a href="/about#values">Craft &amp; values</a>
+          <a href="/guides/what-to-wear-to-an-owambe">Owambe style guide</a>
+          <a href="/guides/custom-aso-oke-dress-nigeria">Aso-oke guide</a>
+          <a href="/guides/bespoke-evening-gown-cost-lagos">Bespoke gown pricing</a>
+        </div>
+        <div class="footer-col">
+          <h4>Client care</h4>
+          <a href="/account">My account</a>
+          <a href="/support">Help &amp; FAQ</a>
+          <a href="/support#contact">Contact us</a>
+          <a href="/policies">Delivery</a>
+          <a href="/policies#returns">Returns</a>
+          <a href="https://wa.me/2347013046873" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 PHERAN. Handcrafted in Nigeria.</p>
+        <div class="footer-bottom-links">
+          <a href="/policies">Privacy</a>
+          <a href="/policies#terms">Terms</a>
+        </div>
+      </div>
     </div>
   </footer>
 
-  <nav class="mobile-nav"><div class="mobile-nav-inner">
-    <a class="mobile-nav-item" href="homepage.html"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg></span>Home</a>
-    <a class="mobile-nav-item" href="category.html"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z"/></svg></span>Shop</a>
-    <a class="mobile-nav-item" href="cart.html"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 10.5V6a3.75 3.75 0 0 0-7.5 0v4.5M3.375 7.5h17.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125H3.375A1.125 1.125 0 0 1 2.25 19.875V8.625c0-.621.504-1.125 1.125-1.125Z"/></svg></span>Cart</a>
-    <a class="mobile-nav-item" href="account.html"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg></span>Account</a>
-  </div></nav>
+  <nav class="mobile-nav" aria-label="Quick navigation">
+    <div class="mobile-nav-inner">
+      <a class="mobile-nav-item" href="/"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg></span>Home</a>
+      <a class="mobile-nav-item" href="/shop"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z"/></svg></span>Shop</a>
+      <a class="mobile-nav-item" href="/custom"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z"/></svg></span>Bespoke</a>
+      <a class="mobile-nav-item" href="/cart" id="mobile-cart-btn"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 10.5V6a3.75 3.75 0 0 0-7.5 0v4.5M3.375 7.5h17.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125H3.375A1.125 1.125 0 0 1 2.25 19.875V8.625c0-.621.504-1.125 1.125-1.125Z"/></svg></span>Bag</a>
+      <a class="mobile-nav-item" href="/account"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg></span>Account</a>
+    </div>
+  </nav>
+
+  <a class="wa-float" href="https://wa.me/2347013046873" target="_blank" rel="noopener" aria-label="Chat with PHERAN on WhatsApp"><svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+
 
   <script>
     const badge=document.getElementById('cart-count-badge')
-    if(badge){const c=JSON.parse(localStorage.getItem('pheran_cart')||'[]').reduce((s,i)=>s+i.qty,0);badge.textContent=c}
+    if(badge){const c=JSON.parse(localStorage.getItem('pheran_cart')||'[]').reduce((s,i)=>s+i.qty,0);badge.textContent=c||''}
 
     function toggleFaq(el){
       const item=el.parentElement
       item.classList.toggle('open')
+      el.setAttribute('aria-expanded',String(item.classList.contains('open')))
     }
     function scrollToSection(id){document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'})}
+    document.querySelectorAll('.faq-item').forEach(i=>i.querySelector('.faq-q')?.setAttribute('aria-expanded',String(i.classList.contains('open'))))
 
     document.getElementById('support-search-btn')?.addEventListener('click',()=>{
       const q=(document.getElementById('support-search-input')?.value||'').toLowerCase()
@@ -296,14 +378,10 @@
       e.target.reset()
     })
   </script>
-  <script src="icons.js?v=20260801"></script>
+  <script src="/icons.js?v=20261211"></script>
 
-  <script src="mobile-menu.js?v=20260801"></script>
-<!-- WhatsApp float button -->
-<a class="wa-float" href="https://wa.me/2347013046873" target="_blank" rel="noopener" aria-label="Chat with PHERAN on WhatsApp">
-  <svg width="28" height="28" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-</a>
-<style>.wa-float{position:fixed;bottom:24px;right:24px;z-index:998;width:56px;height:56px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(37,211,102,.4);transition:transform .15s,box-shadow .15s;text-decoration:none}.wa-float:hover{transform:scale(1.1);box-shadow:0 6px 22px rgba(37,211,102,.55)}@media(max-width:768px){.wa-float{bottom:80px;right:14px;width:50px;height:50px}}</style>
+  <script src="/mobile-menu.js?v=20261211"></script>
+  <script src="/script.js?v=20261211"></script>
 </body>
 </html>
 

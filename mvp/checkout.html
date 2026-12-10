@@ -15,272 +15,267 @@
   <title>PHERAN — Checkout</title>
   <meta name="description" content="Complete your PHERAN order securely. Bank transfer accepted.">
   <meta name="robots" content="noindex,nofollow">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="apple-touch-icon" href="logo.jpeg">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/variables.css">
-  <link rel="stylesheet" href="styles.css?v=20260802">
-  <link rel="stylesheet" href="styles-upgrade.css?v=20260801">
-  <style>
-    .co-wrap{display:grid;grid-template-columns:1fr 380px;gap:48px;align-items:start;padding:40px 0 80px;max-width:1080px;margin:0 auto}
-    @media(max-width:860px){.co-wrap{grid-template-columns:1fr;gap:0}}
-    /* Steps */
-    .co-steps{display:flex;align-items:center;gap:0;margin-bottom:36px}
-    .co-step{display:flex;align-items:center;gap:8px;font-size:.82rem;font-weight:600;color:var(--text-muted);letter-spacing:.04em;text-transform:uppercase}
-    .co-step .num{width:26px;height:26px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0;transition:all .2s}
-    .co-step.active{color:var(--purple-main)}.co-step.active .num{background:var(--purple-main);color:#fff;border-color:var(--purple-main)}
-    .co-step.done{color:var(--purple-main)}.co-step.done .num{background:var(--purple-main);color:#fff;border-color:var(--purple-main)}
-    .co-step.done .num::after{content:'✓'}
-    .co-step.done .num span{display:none}
-    .co-divider{flex:1;height:1px;background:var(--gray-200);margin:0 12px;max-width:60px}
-    /* Form sections */
-    .co-section{background:#fff;border:1px solid var(--gray-100);border-radius:16px;padding:28px;margin-bottom:20px}
-    .co-section h3{font-family:var(--font-display);font-size:1.1rem;color:var(--purple-deepest);margin:0 0 20px;font-weight:700}
-    .co-fields{display:grid;gap:16px}
-    .co-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-    @media(max-width:500px){.co-row{grid-template-columns:1fr}}
-    .co-field{display:flex;flex-direction:column;gap:6px}
-    .co-field label{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted)}
-    .co-field input,.co-field select{padding:12px 14px;border:1.5px solid var(--gray-200);border-radius:10px;font-size:.92rem;font-family:var(--font-body);color:var(--text-primary);outline:none;transition:border-color .15s;background:#fff}
-    .co-field input:focus,.co-field select:focus{border-color:var(--purple-main)}
-    .co-field input.prefilled{background:var(--purple-05);border-color:var(--purple-light)}
-    /* Delivery options */
-    .delivery-option{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1.5px solid var(--gray-200);border-radius:12px;cursor:pointer;transition:all .15s}
-    .delivery-option:has(input:checked){border-color:var(--purple-main);background:var(--purple-05)}
-    .delivery-option input{accent-color:var(--purple-main)}
-    .delivery-option .info{flex:1}
-    .delivery-option strong{display:block;font-size:.92rem}
-    .delivery-option small{color:var(--text-secondary);font-size:.82rem}
-    /* Review panel */
-    .review-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--gray-100);font-size:.9rem}
-    .review-row:last-child{border-bottom:none}
-    .review-row span:last-child{text-align:right;word-break:break-word;overflow-wrap:anywhere;min-width:0;flex:1}
-    .review-label{flex-shrink:0;color:var(--text-muted);font-size:.78rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px}
-    /* Bank details card */
-    .bank-card{background:linear-gradient(135deg,#2D1B4E 0%,#4a2a7a 100%);border-radius:16px;padding:24px;color:#fff;margin-bottom:20px}
-    .bank-card .bc-label{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(212,169,106,.8);margin-bottom:4px}
-    .bank-card .bc-value{font-size:1.05rem;font-weight:700;letter-spacing:.02em;margin-bottom:14px}
-    .bank-card .bc-value.big{font-size:1.35rem;letter-spacing:.04em;color:#D4A96A}
-    .copy-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:8px;padding:6px 14px;font-size:.78rem;font-weight:600;cursor:pointer;transition:background .15s;font-family:var(--font-body)}
-    .copy-btn:hover{background:rgba(255,255,255,.25)}
-    .copy-btn.copied{background:#16a34a;border-color:#16a34a}
-    /* Success state */
-    .co-success{display:none;text-align:center;padding:60px 24px}
-    .co-success .check{width:64px;height:64px;background:#f0faf4;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:1.8rem}
-    .co-success h2{font-family:var(--font-display);color:var(--purple-deepest);margin-bottom:8px}
-    .co-success p{color:var(--text-secondary);font-size:.9rem;margin-bottom:32px}
-    /* Summary sidebar */
-    .co-summary{background:#fff;border:1px solid var(--gray-100);border-radius:16px;padding:24px;position:sticky;top:80px}
-    .co-summary h3{font-family:var(--font-display);font-size:1rem;margin:0 0 16px;color:var(--purple-deepest)}
-    .sum-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--gray-100)}
-    .sum-item:last-child{border-bottom:none}
-    .sum-item img{width:52px;height:65px;object-fit:cover;border-radius:8px;background:var(--gray-100)}
-    .sum-item .si-info{flex:1;min-width:0}
-    .si-title{font-size:.88rem;font-weight:700;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .si-meta{font-size:.78rem;color:var(--text-secondary);margin-top:2px}
-    .si-price{font-size:.92rem;font-weight:700;color:var(--purple-deepest);white-space:nowrap}
-    .sum-totals{margin-top:14px;padding-top:14px;border-top:1.5px solid var(--gray-200)}
-    .sum-row{display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:8px;color:var(--text-secondary)}
-    .sum-total{display:flex;justify-content:space-between;font-size:1.05rem;font-weight:800;color:var(--purple-deepest);margin-top:10px;padding-top:10px;border-top:1.5px solid var(--gray-200)}
-    .trust-note{margin-top:14px;padding:10px 14px;background:var(--purple-05);border-radius:10px;font-size:.8rem;color:var(--purple-deepest);display:flex;align-items:center;gap:8px}
-  </style>
+
+  <meta name="theme-color" content="#140F1A">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/css/tokens.css?v=20261211">
+  <link rel="stylesheet" href="/css/base.css?v=20261211">
+  <link rel="stylesheet" href="/css/components.css?v=20261211">
+  <link rel="stylesheet" href="/css/pages.css?v=20261211">
 </head>
 <body>
-  <header class="site-header" style="border-bottom:1px solid var(--gray-100)">
-    <div class="container header-inner">
-      <a class="logo" href="/"><img src="logo.jpeg" alt="PHERAN" width="1254" height="1254"></a>
-      <div style="font-size:.82rem;color:var(--text-muted);display:flex;align-items:center;gap:6px;font-weight:500">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"/></svg>
-        Secure Checkout
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="announcement-bar">Free delivery on orders over ₦100,000 &nbsp;·&nbsp; <a href="/custom">Bespoke orders now open</a></div>
+
+  <div id="search-overlay" class="search-overlay" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-box">
+      <div class="search-input-wrap">
+        <span aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg></span>
+        <label for="search-input" class="sr-only">Search products</label>
+        <input id="search-input" class="search-input" type="search" placeholder="Search gowns, sets, fabrics…" autocomplete="off">
+        <button class="search-close" id="search-close" type="button" aria-label="Close search">✕</button>
       </div>
-      <a href="/cart" style="font-size:.85rem;color:var(--purple-main);text-decoration:none;font-weight:500">← Back to cart</a>
+      <div id="search-results" class="search-results" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="cart-overlay" id="cart-overlay"></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping bag">
+    <div class="cart-drawer-header">
+      <h2>Your bag (<span id="cart-drawer-count">0</span>)</h2>
+      <button class="cart-drawer-close" id="cart-drawer-close" type="button" aria-label="Close bag">✕</button>
+    </div>
+    <div class="cart-drawer-body" id="cart-drawer-body"></div>
+    <div class="cart-drawer-footer" id="cart-drawer-footer"></div>
+  </aside>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <button class="icon-btn" id="menu-btn" type="button" aria-label="Open menu"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 7.5h16.5M3.75 12h16.5m-16.5 4.5h16.5"/></svg></button>
+      <nav aria-label="Main">
+        <a class="nav-link" href="/shop">Shop</a>
+        <a class="nav-link" href="/custom">Bespoke</a>
+        <a class="nav-link" href="/gallery">Gallery</a>
+        <a class="nav-link" href="/about">Our Story</a>
+      </nav>
+      <a class="logo" href="/" aria-label="PHERAN home"><img src="/logo-cream.svg" alt="PHERAN" width="354" height="160"></a>
+      <div class="header-actions">
+        <a class="icon-btn" id="search-btn" href="/shop" role="button" aria-label="Search"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg></a>
+        <a class="icon-btn" href="/account" aria-label="My account"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg></a>
+        <a class="icon-btn" id="cart-btn" href="/cart"><span class="sr-only">Shopping bag</span><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 10.5V6a3.75 3.75 0 0 0-7.5 0v4.5M3.375 7.5h17.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125H3.375A1.125 1.125 0 0 1 2.25 19.875V8.625c0-.621.504-1.125 1.125-1.125Z"/></svg><span class="cart-count" id="cart-count-badge"></span></a>
+      </div>
     </div>
   </header>
 
-  <main class="container co-wrap" id="co-main">
-    <!-- Left: form -->
+
+  <main id="main" class="container co-wrap">
     <div>
-      <!-- Step indicator -->
-      <div class="co-steps" id="co-steps">
+      <div class="co-steps" id="co-steps" aria-label="Checkout progress">
         <div class="co-step active" data-step="1"><div class="num"><span>1</span></div>Delivery</div>
         <div class="co-divider"></div>
-        <div class="co-step" data-step="2"><div class="num"><span>2</span></div>Review & Pay</div>
+        <div class="co-step" data-step="2"><div class="num"><span>2</span></div>Review &amp; pay</div>
       </div>
 
-      <!-- Step 1: Shipping -->
+      <!-- Step 1: Delivery -->
       <div id="step-1">
-        <div class="co-section">
-          <h3>Contact Information</h3>
+        <section class="co-section">
+          <h3>Contact information</h3>
           <div class="co-fields">
             <div class="co-row">
-              <div class="co-field"><label for="first-name">First name</label><input id="first-name" type="text" placeholder="Adaeze" autocomplete="given-name"></div>
-              <div class="co-field"><label for="last-name">Last name</label><input id="last-name" type="text" placeholder="Okafor" autocomplete="family-name"></div>
+              <div class="co-field"><label for="first-name">First name</label><input id="first-name" type="text" placeholder="Adaeze" autocomplete="given-name" required></div>
+              <div class="co-field"><label for="last-name">Last name</label><input id="last-name" type="text" placeholder="Okafor" autocomplete="family-name" required></div>
             </div>
-            <div class="co-field"><label for="email">Email address</label><input id="email" type="email" placeholder="adaeze@email.com" autocomplete="email"></div>
+            <div class="co-field"><label for="email">Email address</label><input id="email" type="email" placeholder="adaeze@email.com" autocomplete="email" required></div>
             <div class="co-field"><label for="phone">Phone number</label><input id="phone" type="tel" placeholder="+234 801 234 5678" autocomplete="tel"></div>
           </div>
-        </div>
-
-        <div class="co-section">
-          <h3>Delivery Address</h3>
+        </section>
+        <section class="co-section">
+          <h3>Delivery address</h3>
           <div class="co-fields">
-            <div class="co-field"><label for="address">Street address</label><input id="address" type="text" placeholder="15 Admiralty Way" autocomplete="street-address"></div>
+            <div class="co-field"><label for="address">Street address</label><input id="address" type="text" placeholder="15 Admiralty Way" autocomplete="street-address" required></div>
             <div class="co-field"><label for="address2">Apartment, suite, etc. (optional)</label><input id="address2" type="text" placeholder="Flat 3B"></div>
             <div class="co-row">
-              <div class="co-field"><label for="city">City</label><input id="city" type="text" placeholder="Lagos" autocomplete="address-level2"></div>
+              <div class="co-field"><label for="city">City</label><input id="city" type="text" placeholder="Lagos" autocomplete="address-level2" required></div>
               <div class="co-field"><label for="state">State</label>
-                <select id="state" autocomplete="address-level1">
-                  <option value="">Select state</option>
-                  <option>Abia</option><option>Adamawa</option><option>Akwa Ibom</option>
-                  <option>Anambra</option><option>Bauchi</option><option>Bayelsa</option>
-                  <option>Benue</option><option>Borno</option><option>Cross River</option>
-                  <option>Delta</option><option>Ebonyi</option><option>Edo</option>
-                  <option>Ekiti</option><option>Enugu</option><option>FCT</option>
-                  <option>Gombe</option><option>Imo</option><option>Jigawa</option>
-                  <option>Kaduna</option><option>Kano</option><option>Katsina</option>
-                  <option>Kebbi</option><option>Kogi</option><option>Kwara</option>
-                  <option selected>Lagos</option><option>Nasarawa</option><option>Niger</option>
-                  <option>Ogun</option><option>Ondo</option><option>Osun</option>
-                  <option>Oyo</option><option>Plateau</option><option>Rivers</option>
-                  <option>Sokoto</option><option>Taraba</option><option>Yobe</option><option>Zamfara</option>
-                </select>
+                <select id="state" autocomplete="address-level1"><option value="">Select state</option><option>Abia</option><option>Adamawa</option><option>Akwa Ibom</option><option>Anambra</option><option>Bauchi</option><option>Bayelsa</option><option>Benue</option><option>Borno</option><option>Cross River</option><option>Delta</option><option>Ebonyi</option><option>Edo</option><option>Ekiti</option><option>Enugu</option><option>FCT</option><option>Gombe</option><option>Imo</option><option>Jigawa</option><option>Kaduna</option><option>Kano</option><option>Katsina</option><option>Kebbi</option><option>Kogi</option><option>Kwara</option><option selected>Lagos</option><option>Nasarawa</option><option>Niger</option><option>Ogun</option><option>Ondo</option><option>Osun</option><option>Oyo</option><option>Plateau</option><option>Rivers</option><option>Sokoto</option><option>Taraba</option><option>Yobe</option><option>Zamfara</option></select>
               </div>
             </div>
           </div>
-        </div>
-
-        <div class="co-section">
-          <h3>Delivery Method</h3>
-          <div style="display:flex;flex-direction:column;gap:10px">
+        </section>
+        <section class="co-section">
+          <h3>Delivery method</h3>
+          <div class="choice-list" role="radiogroup" aria-label="Delivery method">
             <label class="delivery-option">
               <input type="radio" name="delivery" value="standard" checked>
-              <div class="info"><strong>Standard Delivery</strong><small>3–5 business days</small></div>
-              <span id="std-price" style="font-weight:700;color:var(--purple-main)">₦1,500</span>
+              <div class="info"><strong>Standard delivery</strong><small>3–5 business days</small></div>
+              <span id="std-price" class="choice-price">₦1,500</span>
             </label>
             <label class="delivery-option">
               <input type="radio" name="delivery" value="express">
-              <div class="info"><strong>Express Delivery</strong><small>1–2 business days</small></div>
-              <span style="font-weight:700">₦3,500</span>
+              <div class="info"><strong>Express delivery</strong><small>1–2 business days</small></div>
+              <span class="choice-price">₦3,500</span>
             </label>
             <label class="delivery-option">
               <input type="radio" name="delivery" value="international">
-              <div class="info"><strong>International Delivery</strong><small>Contact us for timeline</small></div>
-              <span style="font-weight:700;font-size:.82rem;color:var(--text-muted)">Quote</span>
+              <div class="info"><strong>International delivery</strong><small>Contact us for timeline</small></div>
+              <span class="choice-price">Quote</span>
             </label>
           </div>
-          <div id="intl-notice" style="display:none;margin-top:10px;padding:12px 14px;background:#FFF8E7;border:1px solid #F59E0B;border-radius:10px;font-size:.83rem;color:#92400E;line-height:1.5">
+          <div id="intl-notice" class="notice warning" style="display:none">
             <strong>International order?</strong> Place your order and our team will contact you on WhatsApp within 24 hours with your delivery quote. The international shipping fee will be invoiced separately before dispatch.
           </div>
-        </div>
-
-        <button class="btn primary" style="width:100%;padding:16px;font-size:1rem" id="next-btn">Continue to Review →</button>
+        </section>
+        <button class="btn primary block lg" id="next-btn" type="button">Continue to review →</button>
       </div>
 
-      <!-- Step 2: Review + Bank Transfer -->
+      <!-- Step 2: Review + bank transfer -->
       <div id="step-2" style="display:none">
-        <div class="co-section">
-          <h3>Order Review</h3>
+        <section class="co-section">
+          <h3>Order review</h3>
           <div id="review-details"></div>
-        </div>
-
-        <div class="co-section" style="margin-bottom:0">
-          <h3>Payment — Bank Transfer</h3>
-          <p style="font-size:.88rem;color:var(--text-secondary);margin-bottom:20px;line-height:1.6">Place your order below. We will show you our bank account details to complete the transfer. Your order is reserved for <strong>24 hours</strong> while we await your payment.</p>
-
+        </section>
+        <section class="co-section">
+          <h3>Payment by bank transfer</h3>
+          <p class="note">Place your order below. We will show you our bank account details to complete the transfer. Your order is reserved for <strong>24 hours</strong>.</p>
           <div id="bank-details-card" class="bank-card">
-            <div class="bc-label">Bank Name</div>
-            <div class="bc-value" id="bd-bank">Loading…</div>
-            <div class="bc-label">Account Number</div>
-            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
-              <div class="bc-value big" id="bd-account" style="margin:0">—</div>
-              <button class="copy-btn" id="copy-account">Copy</button>
-            </div>
-            <div class="bc-label">Account Name</div>
-            <div class="bc-value" id="bd-name">—</div>
-            <div style="height:1px;background:rgba(255,255,255,.15);margin:8px 0 16px"></div>
-            <div class="bc-label">Amount to Transfer</div>
-            <div class="bc-value big" id="bd-amount">—</div>
-            <div class="bc-label" style="margin-top:8px">Payment Reference (use as transfer remark)</div>
-            <div style="display:flex;align-items:center;gap:12px">
-              <div class="bc-value" id="bd-ref" style="margin:0;font-family:monospace;letter-spacing:.05em">—</div>
-              <button class="copy-btn" id="copy-ref">Copy</button>
-            </div>
+          <div class="bc-label">Bank name</div>
+          <div class="bc-value" id="bd-bank">Loading…</div>
+          <div class="bc-label">Account number</div>
+          <div class="bc-row"><div class="bc-value big" id="bd-account">—</div><button class="copy-btn" id="copy-account" type="button">Copy</button></div>
+          <div class="bc-label">Account name</div>
+          <div class="bc-value" id="bd-name">—</div>
+          <div class="bc-sep"></div>
+          <div class="bc-label">Amount to transfer</div>
+          <div class="bc-value big" id="bd-amount">—</div>
+          <div class="bc-label">Payment reference (use as transfer remark)</div>
+          <div class="bc-row"><div class="bc-value bc-mono" id="bd-ref">—</div><button class="copy-btn" id="copy-ref" type="button">Copy</button></div>
           </div>
-
-          <p style="font-size:.82rem;color:var(--text-secondary);line-height:1.6;margin-top:16px">
-            After transferring, your order will be confirmed within <strong>1–4 hours</strong> on business days. You will receive a WhatsApp notification once confirmed.
-          </p>
+          <p class="note">After transferring, your order will be confirmed within <strong>1–4 hours</strong> on business days. You will receive a WhatsApp notification once confirmed.</p>
+        </section>
+        <div class="co-actions">
+          <button class="btn secondary" id="back-btn" type="button">← Back</button>
+          <button class="btn primary lg" id="place-order" type="button">Place order &amp; see transfer details</button>
         </div>
-
-        <div style="display:flex;gap:12px;margin-top:20px">
-          <button class="btn secondary" style="padding:14px 20px" id="back-btn">← Back</button>
-          <button class="btn primary" style="flex:1;padding:16px;font-size:1rem" id="place-order">Place Order & See Transfer Details</button>
-        </div>
-        <p style="text-align:center;font-size:.78rem;color:var(--text-muted);margin-top:12px">By placing your order you agree to our <a href="/policies" style="color:var(--purple-main)">Terms & Policies</a>.</p>
+        <p class="co-legal">By placing your order you agree to our <a href="/policies">Terms &amp; Policies</a>.</p>
       </div>
 
-      <!-- Success state -->
-      <div class="co-success" id="co-success">
-        <div class="check">✓</div>
-        <h2>Thank You for Shopping with PHERAN!</h2>
-        <p>Your order <strong id="success-ref">—</strong> has been reserved.<br>Transfer the exact amount below and use your Order ID as the payment reference.</p>
-
-        <div class="bank-card" style="text-align:left;margin-bottom:24px">
-          <div class="bc-label">Bank Name</div>
+      <!-- Success -->
+      <div class="co-success" id="co-success" role="status">
+        <div class="check" aria-hidden="true">✓</div>
+        <h2>Thank you for shopping with <em>PHERAN</em></h2>
+        <p>Your order <strong id="success-ref">—</strong> has been reserved. Transfer the exact amount below and use your Order ID as the payment reference.</p>
+        <div class="bank-card">
+          <div class="bc-label">Bank name</div>
           <div class="bc-value" id="s-bank">—</div>
-          <div class="bc-label">Account Number</div>
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
-            <div class="bc-value big" id="s-account" style="margin:0">—</div>
-            <button class="copy-btn" id="s-copy-account">Copy</button>
-          </div>
-          <div class="bc-label">Account Name</div>
+          <div class="bc-label">Account number</div>
+          <div class="bc-row"><div class="bc-value big" id="s-account">—</div><button class="copy-btn" id="s-copy-account" type="button">Copy</button></div>
+          <div class="bc-label">Account name</div>
           <div class="bc-value" id="s-name">—</div>
-          <div style="height:1px;background:rgba(255,255,255,.15);margin:8px 0 16px"></div>
+          <div class="bc-sep"></div>
           <div class="bc-label">Amount</div>
           <div class="bc-value big" id="s-amount">—</div>
-          <div class="bc-label" style="margin-top:8px">Transfer Reference</div>
-          <div style="display:flex;align-items:center;gap:12px">
-            <div class="bc-value" id="s-ref" style="margin:0;font-family:monospace;letter-spacing:.05em">—</div>
-            <button class="copy-btn" id="s-copy-ref">Copy</button>
-          </div>
+          <div class="bc-label">Transfer reference</div>
+          <div class="bc-row"><div class="bc-value bc-mono" id="s-ref">—</div><button class="copy-btn" id="s-copy-ref" type="button">Copy</button></div>
         </div>
-
-        <div style="background:#fff8ed;border:1px solid #f6d87c;border-radius:12px;padding:16px;text-align:left;margin-bottom:28px;font-size:.85rem;line-height:1.7">
-          <strong style="display:block;margin-bottom:4px">⚠ Important</strong>
-          Always use your Order ID as the transfer remark. Orders without a reference may be delayed.
+        <div class="notice warning"><strong>Important:</strong> always use your Order ID as the transfer remark. Orders without a reference may be delayed.</div>
+        <div class="success-actions">
+          <a href="/account" class="btn secondary">View my orders</a>
+          <a href="/shop" class="btn primary">Continue shopping</a>
         </div>
-
-        <a href="/account" class="btn secondary" style="display:inline-block;margin-right:12px">View My Orders</a>
-        <a href="/shop" class="btn primary" style="display:inline-block">Continue Shopping</a>
-
-        <div style="margin-top:28px;padding:24px;border-radius:14px;background:linear-gradient(135deg,var(--purple-deepest,#2D1B4E),#5B2D8E);text-align:center">
-          <div style="color:#D4A96A;font-size:1.3rem;letter-spacing:.15em;margin-bottom:10px">★ ★ ★ ★ ★</div>
-          <h3 style="color:#fff;font-family:var(--font-display);font-size:1.15rem;margin-bottom:6px">How was your experience?</h3>
-          <p style="font-size:.85rem;color:rgba(255,255,255,.8);margin-bottom:18px;max-width:380px;margin-left:auto;margin-right:auto">A quick review helps other Nigerian women discover PHERAN — it takes less than a minute.</p>
-          <a href="https://g.page/r/CXT4uvIepBYIEBI/review" target="_blank" rel="noopener" class="btn primary" style="display:inline-block;background:#fff;color:var(--purple-deepest,#2D1B4E)">★ Leave us a Google review</a>
+        <div class="review-cta">
+          <div class="stars" aria-hidden="true">★ ★ ★ ★ ★</div>
+          <h3>How was your experience?</h3>
+          <p>A quick review helps other Nigerian women discover PHERAN. It takes less than a minute.</p>
+          <a href="https://g.page/r/CXT4uvIepBYIEBI/review" target="_blank" rel="noopener" class="btn gold">Leave us a Google review</a>
         </div>
       </div>
     </div>
 
-    <!-- Right: order summary -->
-    <div class="co-summary" id="co-sidebar">
-      <h3>Order Summary</h3>
+    <aside class="co-summary" id="co-sidebar" aria-label="Order summary">
+      <h3>Order summary</h3>
       <div id="sum-items"></div>
       <div class="sum-totals" id="sum-totals"></div>
-      <div class="trust-note">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"/></svg>
-        Secure & encrypted checkout
-      </div>
-    </div>
+      <div class="trust-note"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/></svg> Secure &amp; encrypted checkout</div>
+    </aside>
   </main>
 
-  <footer class="footer-full" style="margin-top:0">
-    <div class="container footer-bottom" style="padding:16px 0 24px">
-      <p>© 2026 PHERAN. All rights reserved.</p>
-      <div class="footer-bottom-links"><a href="/policies">Privacy</a><a href="/support">Help</a></div>
+  <section class="trust-bar" aria-label="Why shop with PHERAN">
+    <div class="container">
+      <div class="trust-items">
+        <div class="trust-item"><div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/></svg></div><div class="trust-label">Nationwide delivery</div><div class="trust-sub">Free over ₦100,000</div></div>
+        <div class="trust-item"><div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"/></svg></div><div class="trust-label">Secure payment</div><div class="trust-sub">Verified bank transfer</div></div>
+        <div class="trust-item"><div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.75 3.75h10.5a1.5 1.5 0 0 1 1.5 1.5v13.5a1.5 1.5 0 0 1-1.5 1.5H6.75a1.5 1.5 0 0 1-1.5-1.5V5.25a1.5 1.5 0 0 1 1.5-1.5ZM9 7.5h3M9 10.5h4.5M9 13.5h3M9 16.5h4.5"/></svg></div><div class="trust-label">Made to measure</div><div class="trust-sub">Bespoke in 10–14 days</div></div>
+        <div class="trust-item"><div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.05 4.575a1.575 1.575 0 1 0-3.15 0v3m3.15-3v-1.5a1.575 1.575 0 0 1 3.15 0v1.5m-3.15 0 .075 5.925m3.075.75V4.575m0 0a1.575 1.575 0 0 1 3.15 0V15M6.9 7.575a1.575 1.575 0 1 0-3.15 0v8.175a6.75 6.75 0 0 0 6.75 6.75h2.018a5.25 5.25 0 0 0 3.712-1.538l1.732-1.732a5.25 5.25 0 0 0 1.538-3.712l.003-2.024a.668.668 0 0 1 .198-.471 1.575 1.575 0 1 0-2.228-2.228 3.818 3.818 0 0 0-1.12 2.687M6.9 7.575V12m6.27 4.318A4.49 4.49 0 0 1 16.35 15m.002 0h-.002"/></svg></div><div class="trust-label">Handcrafted</div><div class="trust-sub">By Nigerian artisans</div></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer-full">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="/" aria-label="PHERAN home"><img src="/logo-cream.svg" alt="PHERAN" width="354" height="160" loading="lazy"></a>
+          <p>Premium Nigerian fashion, crafted with intention, from everyday elegance to bespoke creations made for one woman only.</p>
+          <div class="footer-social">
+            <a href="https://instagram.com/pheran_clothing" target="_blank" rel="noopener" aria-label="Instagram @pheran_clothing"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37Z"/><path d="M17.5 6.5h.01"/></svg></a>
+            <a href="https://tiktok.com/@pheran_clothing" target="_blank" rel="noopener" aria-label="TikTok @pheran_clothing"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.3 4.6 5 5"/></svg></a>
+            <a href="https://wa.me/2347013046873" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Shop</h4>
+          <a href="/shop?category=Dresses">Dresses</a>
+          <a href="/shop?category=Two-piece">Two-piece sets</a>
+          <a href="/shop?category=Tops">Tops</a>
+          <a href="/shop?category=Bottoms">Bottoms</a>
+          <a href="/custom">Bespoke</a>
+          <a href="/gallery">Gallery</a>
+        </div>
+        <div class="footer-col">
+          <h4>The House</h4>
+          <a href="/about">Our story</a>
+          <a href="/about#values">Craft &amp; values</a>
+          <a href="/guides/what-to-wear-to-an-owambe">Owambe style guide</a>
+          <a href="/guides/custom-aso-oke-dress-nigeria">Aso-oke guide</a>
+          <a href="/guides/bespoke-evening-gown-cost-lagos">Bespoke gown pricing</a>
+        </div>
+        <div class="footer-col">
+          <h4>Client care</h4>
+          <a href="/account">My account</a>
+          <a href="/support">Help &amp; FAQ</a>
+          <a href="/support#contact">Contact us</a>
+          <a href="/policies">Delivery</a>
+          <a href="/policies#returns">Returns</a>
+          <a href="https://wa.me/2347013046873" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 PHERAN. Handcrafted in Nigeria.</p>
+        <div class="footer-bottom-links">
+          <a href="/policies">Privacy</a>
+          <a href="/policies#terms">Terms</a>
+        </div>
+      </div>
     </div>
   </footer>
+
+  <nav class="mobile-nav" aria-label="Quick navigation">
+    <div class="mobile-nav-inner">
+      <a class="mobile-nav-item" href="/"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg></span>Home</a>
+      <a class="mobile-nav-item" href="/shop"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z"/></svg></span>Shop</a>
+      <a class="mobile-nav-item" href="/custom"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z"/></svg></span>Bespoke</a>
+      <a class="mobile-nav-item active" href="/cart" aria-current="page" id="mobile-cart-btn"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 10.5V6a3.75 3.75 0 0 0-7.5 0v4.5M3.375 7.5h17.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125H3.375A1.125 1.125 0 0 1 2.25 19.875V8.625c0-.621.504-1.125 1.125-1.125Z"/></svg></span>Bag</a>
+      <a class="mobile-nav-item" href="/account"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg></span>Account</a>
+    </div>
+  </nav>
+
+  <a class="wa-float" href="https://wa.me/2347013046873" target="_blank" rel="noopener" aria-label="Chat with PHERAN on WhatsApp"><svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+
 
   <script>
     const fmt = v => new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(Number(v||0))
@@ -299,10 +294,10 @@
     function renderSummary(){
       const cart=getCart(), {sub,fee,total,method}=calcTotals(cart)
       const el=document.getElementById('sum-items')
-      if(!cart.length){el.innerHTML='<p style="color:var(--text-muted);font-size:.88rem">Your cart is empty.</p>';return}
+      if(!cart.length){el.innerHTML='<p class="text-muted">Your bag is empty.</p>';return}
       el.innerHTML=cart.map(i=>`
         <div class="sum-item">
-          <img src="${esc(i.image||'')}" alt="${esc(i.title)}" onerror="this.style.display='none'">
+          <img src="${esc(i.image||'')}" alt="${esc(i.title)}" width="56" height="70">
           <div class="si-info"><div class="si-title">${esc(i.title)}</div><div class="si-meta">${esc(i.color||'')} · ${esc(i.size||'')} · Qty ${Number(i.qty)||1}</div></div>
           <div class="si-price">${fmt(Number(i.price||0)*Number(i.qty||1))}</div>
         </div>`).join('')
@@ -310,11 +305,11 @@
       if(stdEl) stdEl.textContent=sub>=100000?'Free':'₦1,500'
       const intlNotice=document.getElementById('intl-notice')
       if(intlNotice) intlNotice.style.display=method==='international'?'block':'none'
-      const feeLabel=method==='international'?'<span style="font-size:.82rem;color:#92400E;font-weight:700">Quoted separately</span>':fee===0?'<span style="color:var(--success)">Free</span>':fmt(fee)
+      const feeLabel=method==='international'?'Quoted separately':fee===0?'Free':fmt(fee)
       document.getElementById('sum-totals').innerHTML=`
         <div class="sum-row"><span>Subtotal</span><span>${fmt(sub)}</span></div>
         <div class="sum-row"><span>Delivery</span><span>${feeLabel}</span></div>
-        <div class="sum-total"><span>Total</span><span>${fmt(total)}${method==='international'?'<span style="font-size:.72rem;font-weight:400;color:var(--text-muted);display:block">+ intl. delivery</span>':''}</span></div>`
+        <div class="sum-total"><span>Total</span><span>${fmt(total)}${method==='international'?'<small class="si-meta">+ intl. delivery</small>':''}</span></div>`
       // Update bank card amount
       document.getElementById('bd-amount').textContent=fmt(total)
       document.getElementById('s-amount').textContent=fmt(total)
@@ -398,7 +393,7 @@
         ${ph?`<div class="review-row"><span class="review-label">Phone</span><span>${esc(ph)}</span></div>`:''}
         <div class="review-row"><span class="review-label">Deliver to</span><span>${esc(ad)}, ${esc(ct)}, ${esc(st)}</span></div>
         <div class="review-row"><span class="review-label">Delivery</span><span>${dm==='express'?'Express (1–2 days)':'Standard (3–5 days)'}</span></div>
-        <div class="review-row" style="border:none;padding-top:12px"><span style="font-size:.82rem;color:var(--purple-main);font-weight:700;cursor:pointer" onclick="goStep(1)">← Edit details</span></div>`
+        <div class="review-row"><button type="button" class="link-btn" onclick="goStep(1)">← Edit details</button></div>`
       // Set order reference placeholder in bank card
       document.getElementById('bd-ref').textContent='(Generated on order placement)'
       renderSummary()
@@ -499,12 +494,7 @@
     })()
   </script>
 
-  <script src="icons.js?v=20260801"></script>
-  <script src="mobile-menu.js?v=20260801"></script>
-<!-- WhatsApp float button -->
-<a class="wa-float" href="https://wa.me/2347013046873" target="_blank" rel="noopener" aria-label="Chat with PHERAN on WhatsApp">
-  <svg width="28" height="28" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-</a>
-<style>.wa-float{position:fixed;bottom:24px;right:24px;z-index:998;width:56px;height:56px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(37,211,102,.4);transition:transform .15s,box-shadow .15s;text-decoration:none}.wa-float:hover{transform:scale(1.1);box-shadow:0 6px 22px rgba(37,211,102,.55)}@media(max-width:768px){.wa-float{bottom:80px;right:14px;width:50px;height:50px}}</style>
+  <script src="/icons.js?v=20261211"></script>
+  <script src="/mobile-menu.js?v=20261211"></script>
 </body>
 </html>

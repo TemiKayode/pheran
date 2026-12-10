@@ -25,16 +25,12 @@
   <meta name="twitter:title" content="PHERAN — Premium Nigerian Fashion">
   <meta name="twitter:description" content="PHERAN is Nigeria's premier luxury fashion house. Shop handcrafted gowns, co-ord sets, and bespoke pieces made for the modern African woman.">
   <meta name="twitter:image" content="https://pheran.ng/img-red-gown-front.jpg?v=20260802">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="apple-touch-icon" href="logo.jpeg">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="canonical" href="https://pheran.ng/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/variables.css">
-  <link rel="stylesheet" href="styles.css?v=20260802">
-  <link rel="stylesheet" href="styles-upgrade.css?v=20260801">
-  <link rel="manifest" href="../manifest.json">
+  <link rel="manifest" href="/manifest.json">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -49,69 +45,37 @@
     ]
   }
   </script>
-  <style>
-    /* ── Video Carousel ── */
-    .hero-carousel{position:relative;overflow:hidden;height:100vh;min-height:640px}
-    .vid-slide{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;pointer-events:none;z-index:1}
-    .vid-slide.active{opacity:1;pointer-events:auto;z-index:2}
-    .vid-slide .hero-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-    .vid-slide .hero-vid-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(20,5,40,.18) 0%,rgba(20,5,40,.52) 55%,rgba(20,5,40,.76) 100%)}
-    .vid-slide .hero-inner{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding-top:80px;padding-bottom:130px}
-    /* Per-slide overlay tints */
-    .vid-slide[data-slide="1"] .hero-vid-overlay{background:linear-gradient(to bottom,rgba(50,0,0,.18) 0%,rgba(50,0,0,.56) 55%,rgba(50,0,0,.78) 100%)}
-    .vid-slide[data-slide="2"] .hero-vid-overlay{background:linear-gradient(to bottom,rgba(30,10,0,.18) 0%,rgba(60,20,10,.54) 55%,rgba(60,20,10,.78) 100%)}
-    /* Slide-in text animation */
-    .vid-slide .hero-eyebrow,.vid-slide h1,.vid-slide h2,.vid-slide .lead,.vid-slide .hero-ctas{opacity:0;transform:translateY(20px)}
-    /* Only slide 1's headline is a real h1 (page topic); slides 2/3 use h2 for
-       one-H1-per-page SEO, pinned to the same size h1's UA default was giving them. */
-    .vid-slide h1,.vid-slide h2{font-size:2em;font-weight:700;margin:0 0 .5em}
-    .vid-slide.active .hero-eyebrow{animation:heroUp .7s cubic-bezier(.22,1,.36,1) .15s both}
-    .vid-slide.active h1,.vid-slide.active h2{animation:heroUp .7s cubic-bezier(.22,1,.36,1) .3s both}
-    .vid-slide.active .lead{animation:heroUp .7s cubic-bezier(.22,1,.36,1) .45s both}
-    .vid-slide.active .hero-ctas{animation:heroUp .7s cubic-bezier(.22,1,.36,1) .6s both}
-    @keyframes heroUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
-    /* Progress dots */
-    .carousel-dots{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:10;align-items:center}
-    .carousel-dot{background:none;border:none;cursor:pointer;padding:8px 0;display:flex;align-items:center}
-    .dot-bar{display:block;width:44px;height:3px;background:rgba(255,255,255,.28);border-radius:2px;overflow:hidden;position:relative}
-    .dot-progress{display:block;position:absolute;top:0;left:0;height:100%;width:0;background:#fff;border-radius:2px}
-    .carousel-dot.active .dot-progress{animation:dotFill 10s linear forwards}
-    @keyframes dotFill{from{width:0}to{width:100%}}
-    /* Trust row */
-    .carousel-trust{position:absolute;bottom:66px;left:0;right:0;display:flex;justify-content:center;gap:20px;z-index:10;color:rgba(255,255,255,.7);font-size:.76rem;letter-spacing:.03em;pointer-events:none}
-    /* Arrows */
-    .carousel-arrow{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;width:48px;height:48px;border-radius:50%;cursor:pointer;z-index:10;display:flex;align-items:center;justify-content:center;transition:background .2s,border-color .2s;backdrop-filter:blur(6px)}
-    .carousel-arrow:hover{background:rgba(255,255,255,.26);border-color:rgba(255,255,255,.55)}
-    .carousel-prev{left:22px}
-    .carousel-next{right:22px}
-    @media(max-width:640px){.carousel-arrow{display:none}.carousel-trust{display:none}.vid-slide .hero-inner{padding-bottom:100px}}
-  </style>
+
+  <meta name="theme-color" content="#140F1A">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/css/tokens.css?v=20261211">
+  <link rel="stylesheet" href="/css/base.css?v=20261211">
+  <link rel="stylesheet" href="/css/components.css?v=20261211">
+  <link rel="stylesheet" href="/css/pages.css?v=20261211">
 </head>
 <body>
 
-  <!-- Announcement bar -->
-  <div class="announcement-bar" role="banner">
-    Free shipping on orders over ₦100,000 &nbsp;·&nbsp; <a href="/custom">Bespoke orders open now</a> &nbsp;·&nbsp; Handcrafted in Nigeria
-  </div>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="announcement-bar">Free delivery on orders over ₦100,000 &nbsp;·&nbsp; <a href="/custom">Bespoke orders now open</a></div>
 
-  <!-- Search overlay -->
-  <div id="search-overlay" class="search-overlay" role="dialog" aria-label="Search">
+  <div id="search-overlay" class="search-overlay" role="dialog" aria-modal="true" aria-label="Search">
     <div class="search-box">
       <div class="search-input-wrap">
-        <span style="display:flex;align-items:center;color:var(--gray-400)"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg></span>
-        <input id="search-input" class="search-input" type="text" placeholder="Search for dresses, tops, fabric…" autocomplete="off" />
-        <button class="search-close" id="search-close" aria-label="Close search">✕</button>
+        <span aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg></span>
+        <label for="search-input" class="sr-only">Search products</label>
+        <input id="search-input" class="search-input" type="search" placeholder="Search gowns, sets, fabrics…" autocomplete="off">
+        <button class="search-close" id="search-close" type="button" aria-label="Close search">✕</button>
       </div>
-      <div id="search-results" class="search-results"></div>
+      <div id="search-results" class="search-results" aria-live="polite"></div>
     </div>
   </div>
 
-  <!-- Cart drawer -->
   <div class="cart-overlay" id="cart-overlay"></div>
-  <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping cart">
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping bag">
     <div class="cart-drawer-header">
-      <h2>Your Cart (<span id="cart-drawer-count">0</span>)</h2>
-      <button class="cart-drawer-close" id="cart-drawer-close" aria-label="Close cart">✕</button>
+      <h2>Your bag (<span id="cart-drawer-count">0</span>)</h2>
+      <button class="cart-drawer-close" id="cart-drawer-close" type="button" aria-label="Close bag">✕</button>
     </div>
     <div class="cart-drawer-body" id="cart-drawer-body"></div>
     <div class="cart-drawer-footer" id="cart-drawer-footer"></div>
@@ -119,441 +83,383 @@
 
   <header class="site-header">
     <div class="container header-inner">
-      <button class="icon-btn" id="menu-btn" aria-label="Menu"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg></button>
-      <a class="logo" href="homepage.html"><img src="logo.jpeg" alt="PHERAN" width="1254" height="1254"></a>
-      <nav>
-        <a class="nav-link" href="category.html">Shop</a>
-        <a class="nav-link" href="custom.html">Custom</a>
-        <a class="nav-link" href="gallery.html">Gallery</a>
-        <a class="nav-link" href="/about">About</a>
+      <button class="icon-btn" id="menu-btn" type="button" aria-label="Open menu"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 7.5h16.5M3.75 12h16.5m-16.5 4.5h16.5"/></svg></button>
+      <nav aria-label="Main">
+        <a class="nav-link" href="/shop">Shop</a>
+        <a class="nav-link" href="/custom">Bespoke</a>
+        <a class="nav-link" href="/gallery">Gallery</a>
+        <a class="nav-link" href="/about">Our Story</a>
       </nav>
+      <a class="logo" href="/" aria-label="PHERAN home"><img src="/logo-cream.svg" alt="PHERAN" width="354" height="160"></a>
       <div class="header-actions">
-        <button class="icon-btn" id="search-btn" aria-label="Search"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg></button>
-        <a class="icon-btn" href="account.html" aria-label="My account"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg></a>
-        <button class="icon-btn" id="cart-btn" aria-label="Open cart"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 10.5V6a3.75 3.75 0 0 0-7.5 0v4.5M3.375 7.5h17.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125H3.375A1.125 1.125 0 0 1 2.25 19.875V8.625c0-.621.504-1.125 1.125-1.125Z"/></svg><span class="cart-count" id="cart-count-badge">0</span></button>
+        <a class="icon-btn" id="search-btn" href="/shop" role="button" aria-label="Search"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg></a>
+        <a class="icon-btn" href="/account" aria-label="My account"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg></a>
+        <a class="icon-btn" id="cart-btn" href="/cart"><span class="sr-only">Shopping bag</span><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 10.5V6a3.75 3.75 0 0 0-7.5 0v4.5M3.375 7.5h17.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125H3.375A1.125 1.125 0 0 1 2.25 19.875V8.625c0-.621.504-1.125 1.125-1.125Z"/></svg><span class="cart-count" id="cart-count-badge"></span></a>
       </div>
     </div>
   </header>
 
-  <main>
-    <!-- Hero Carousel -->
-    <section class="hero hero-carousel" id="hero-carousel">
 
-      <!-- Slide 1 — Linen Co-ord -->
-      <div class="vid-slide active" data-slide="0">
-        <video class="hero-vid" autoplay muted playsinline preload="auto">
-          <source src="../videos/04351cfe-f9c7-4fd2-aaad-e9dbd19cc3a8.mp4" type="video/mp4">
-        </video>
-        <div class="hero-vid-overlay"></div>
-        <div class="hero-inner container">
-          <div class="hero-eyebrow">New Season · Handcrafted in Nigeria</div>
-          <h1>Create Your Signature —<br>Ready or Custom</h1>
-          <p class="lead">Elevated everyday pieces and made-for-you exclusives crafted with the finest fabrics from across West Africa.</p>
-          <div class="hero-ctas">
-            <a class="btn primary" href="category.html">Shop Ready-to-Wear</a>
-            <a class="btn secondary" style="background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.6);color:#fff" href="custom.html">Design Custom</a>
-          </div>
+  <main id="main">
+    <!-- Hero: copy + portrait video (desktop) / poster (mobile) -->
+    <section class="home-hero on-dark" id="home-hero" aria-label="PHERAN new season">
+      <div class="home-hero-copy">
+        <p class="hero-eyebrow">Handcrafted in Nigeria · Since 2019</p>
+        <h1>Crafted to be <em>remembered</em></h1>
+        <p class="lead">Elevated ready-to-wear and made-for-you exclusives, cut from the finest fabrics across West Africa and finished by hand.</p>
+        <div class="hero-ctas">
+          <a class="btn primary btn-arrow" href="/shop">Shop the collection</a>
+          <a class="btn secondary" href="/custom">Design bespoke</a>
         </div>
       </div>
-
-      <!-- Slide 2 — Red Beaded Gown -->
-      <div class="vid-slide" data-slide="1">
-        <video class="hero-vid" muted playsinline preload="none">
-          <source src="../videos/157429e1-509d-4512-b99a-e32e2ca5bcf5.mp4" type="video/mp4">
-        </video>
-        <div class="hero-vid-overlay"></div>
-        <div class="hero-inner container">
-          <div class="hero-eyebrow">The Showpiece Collection</div>
-          <h2>Wear the Moment.<br>Own the Room.</h2>
-          <p class="lead">Hand-embellished couture gowns for the woman who commands every entrance. Made to order across Nigeria.</p>
-          <div class="hero-ctas">
-            <a class="btn primary" href="product.html?id=evening-gown-005">Shop The Gown</a>
-            <a class="btn secondary" style="background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.6);color:#fff" href="custom.html">Make It Yours</a>
-          </div>
-        </div>
+      <div class="home-hero-media">
+        <picture>
+          <source srcset="/media/hero-poster.avif" type="image/avif">
+          <source srcset="/media/hero-poster.webp" type="image/webp">
+          <img src="/media/hero-poster.jpg" alt="A hand-embellished PHERAN sequin dress on a studio mannequin" width="576" height="1024" fetchpriority="high">
+        </picture>
+        <video class="hero-video" muted loop playsinline preload="none" aria-hidden="true" hidden></video>
       </div>
-
-      <!-- Slide 3 — Pinstripe Power Set -->
-      <div class="vid-slide" data-slide="2">
-        <video class="hero-vid" muted playsinline preload="none">
-          <source src="../videos/103456c2-e4d0-4963-a132-c2fe6e2d7b81.mp4" type="video/mp4">
-        </video>
-        <div class="hero-vid-overlay"></div>
-        <div class="hero-inner container">
-          <div class="hero-eyebrow">The Harmattan Edit</div>
-          <h2>Power Dressing,<br>Nigerianly.</h2>
-          <p class="lead">Structured silhouettes in rich Harmattan tones — crafted for the woman who leads every room she enters.</p>
-          <div class="hero-ctas">
-            <a class="btn primary" href="category.html">Shop the Edit</a>
-            <a class="btn secondary" style="background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.6);color:#fff" href="custom.html">Design Custom</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Trust bar -->
-      <div class="carousel-trust" aria-hidden="true">
-        <span>Free shipping on orders over ₦100,000</span>
-        <span>·</span>
-        <span>24-hour returns</span>
-        <span>·</span>
-        <span>Handcrafted in Nigeria</span>
-      </div>
-
-      <!-- Progress dots -->
-      <div class="carousel-dots" role="tablist" aria-label="Hero slides">
-        <button class="carousel-dot active" data-idx="0" role="tab" aria-selected="true" aria-label="Slide 1"><span class="dot-bar"><span class="dot-progress"></span></span></button>
-        <button class="carousel-dot" data-idx="1" role="tab" aria-selected="false" aria-label="Slide 2"><span class="dot-bar"><span class="dot-progress"></span></span></button>
-        <button class="carousel-dot" data-idx="2" role="tab" aria-selected="false" aria-label="Slide 3"><span class="dot-bar"><span class="dot-progress"></span></span></button>
-      </div>
-
-      <!-- Prev / Next arrows -->
-      <button class="carousel-arrow carousel-prev" aria-label="Previous slide">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      <button class="hero-video-toggle" id="hero-video-toggle" type="button" aria-label="Pause background video" aria-pressed="false">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="2.4" height="10"/><rect x="9.6" y="3" width="2.4" height="10"/></svg>
       </button>
-      <button class="carousel-arrow carousel-next" aria-label="Next slide">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
-      </button>
+      <span class="hero-scroll" aria-hidden="true">Scroll to discover</span>
     </section>
 
-    <!-- Press strip -->
+    <!-- Press -->
     <div class="press-strip">
-      <div class="container">
-        <div class="press-inner">
-          <span class="press-label">As seen in</span>
-          <span class="press-name">Vogue Africa</span>
-          <span class="press-name">TW Magazine</span>
-          <span class="press-name">This Day Style</span>
-          <span class="press-name">Guardian Life</span>
-          <span class="press-name">Glam Africa</span>
-        </div>
+      <div class="container press-inner">
+        <span class="press-label">As seen in</span>
+        <span class="press-name">Vogue Africa</span>
+        <span class="press-name">TW Magazine</span>
+        <span class="press-name">This Day Style</span>
+        <span class="press-name">Guardian Life</span>
+        <span class="press-name">Glam Africa</span>
       </div>
     </div>
 
-    <!-- Trust bar -->
-    <div class="trust-bar">
-      <div class="container">
-        <div class="trust-items">
-          <div class="trust-item">
-            <div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/></svg></div>
-            <div class="trust-label">Free Delivery</div>
-            <div class="trust-sub">On orders over ₦100,000</div>
-          </div>
-          <div class="trust-item">
-            <div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"/></svg></div>
-            <div class="trust-label">Secure Payment</div>
-            <div class="trust-sub">256-bit SSL encryption</div>
-          </div>
-          <div class="trust-item">
-            <div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/></svg></div>
-            <div class="trust-label">Easy Returns</div>
-            <div class="trust-sub">24-hour hassle-free policy</div>
-          </div>
-          <div class="trust-item">
-            <div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 18.75h-9m9 0a3 3 0 0 1 3 3h-15a3 3 0 0 1 3-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 0 1-.982-3.172M9.497 14.25a7.454 7.454 0 0 0 .981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 0 0 7.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 0 0 2.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 0 1 2.916.52 6.003 6.003 0 0 1-5.395 4.972m0 0a6.726 6.726 0 0 1-2.749 1.35m0 0a6.772 6.772 0 0 1-3.044 0"/></svg></div>
-            <div class="trust-label">Handcrafted</div>
-            <div class="trust-sub">Made by Nigerian artisans</div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <!-- Manifesto -->
+    <section class="manifesto container">
+      <p class="section-label reveal">The House of PHERAN</p>
+      <p class="manifesto-text reveal">Every piece begins with one question: who is she, and where is she going? We answer it in <em>fabric, fit and hand-finished detail</em>, so you walk in already dressed for the moment.</p>
+      <p class="manifesto-sign reveal">Designed and made across Nigeria</p>
+    </section>
 
-    <!-- Featured Collections -->
-    <section class="featured-collections container">
-      <div class="section-label">Collections</div>
-      <h2>Shop the Edit</h2>
-      <p class="featured-subtitle">Curated looks for every occasion, every woman.</p>
-      <div class="collections-grid">
-        <a class="collection-card" href="category.html?category=Dresses" style="text-decoration:none">
-          <div class="cc-bg"></div>
-          <img class="cc-img" src="img-red-gown-front.jpg?v=20260802" alt="Evening gown collection" loading="lazy">
-          <div class="cc-body">
-            <div class="cc-label">Collection</div>
-            <h3 class="cc-title">Evening Gowns</h3>
-            <span class="cc-link">Explore →</span>
+    <!-- Collections -->
+    <section class="collections" aria-labelledby="collections-title">
+      <div class="container">
+        <div class="collections-head">
+          <div>
+            <p class="section-label">The Collections</p>
+            <h2 id="collections-title">Dressed for every <em>occasion</em></h2>
           </div>
-        </a>
-        <a class="collection-card" href="custom.html" style="text-decoration:none">
-          <div class="cc-bg"></div>
-          <img class="cc-img" src="img-wine-pinstripe.jpg?v=20260802" alt="Custom made" loading="lazy">
-          <div class="cc-body">
-            <div class="cc-label">Bespoke</div>
-            <h3 class="cc-title">Custom-Made</h3>
-            <span class="cc-link">Configure →</span>
-          </div>
-        </a>
-        <a class="collection-card" href="category.html?category=Tops" style="text-decoration:none">
-          <div class="cc-bg"></div>
-          <img class="cc-img" src="img-purple-floral-cami.jpg?v=20260802" alt="Tops & Blouses collection" loading="lazy">
-          <div class="cc-body">
-            <div class="cc-label">New Arrivals</div>
-            <h3 class="cc-title">Tops & Blouses</h3>
-            <span class="cc-link">Shop now →</span>
-          </div>
-        </a>
+          <a class="text-cta" href="/shop">View all pieces</a>
+        </div>
+        <div class="collections-grid">
+          <a class="collection-card reveal" href="/shop?category=Dresses">
+            <picture><source srcset="/img-red-gown-front.webp?v=20260802" type="image/webp"><img class="cc-img" src="/img-red-gown-front.jpg?v=20260802" alt="Red beaded off-shoulder evening gown" loading="lazy" width="720" height="1280"></picture>
+            <div class="cc-bg"></div>
+            <div class="cc-body">
+              <p class="cc-label">Evening</p>
+              <h3 class="cc-title">Gowns &amp; Dresses</h3>
+              <div class="cc-meta"><span>Made to order</span><span class="cc-link">Discover →</span></div>
+            </div>
+          </a>
+          <a class="collection-card reveal" href="/shop?category=Two-piece">
+            <picture><source srcset="/img-wine-pinstripe.webp?v=20260802" type="image/webp"><img class="cc-img" src="/img-wine-pinstripe.jpg?v=20260802" alt="Wine pinstripe wide-leg linen two-piece set" loading="lazy" width="720" height="1280"></picture>
+            <div class="cc-bg"></div>
+            <div class="cc-body">
+              <p class="cc-label">Ready-to-wear</p>
+              <h3 class="cc-title">Two-piece Sets</h3>
+              <div class="cc-meta"><span>Linen &amp; adire</span><span class="cc-link">Discover →</span></div>
+            </div>
+          </a>
+          <a class="collection-card reveal" href="/custom">
+            <picture><source srcset="/img-mono-print-peplum-set.webp?v=20260802" type="image/webp"><img class="cc-img" src="/img-mono-print-peplum-set.jpg?v=20260802" alt="Monochrome print peplum two-piece" loading="lazy" width="720" height="1280"></picture>
+            <div class="cc-bg"></div>
+            <div class="cc-body">
+              <p class="cc-label">Bespoke</p>
+              <h3 class="cc-title">Made for You</h3>
+              <div class="cc-meta"><span>Your fabric, your fit</span><span class="cc-link">Begin →</span></div>
+            </div>
+          </a>
+        </div>
       </div>
     </section>
 
-    <!-- Bestsellers -->
-    <section class="bestsellers container">
-      <div class="section-label">Most Loved</div>
-      <h2>Bestsellers</h2>
+    <!-- Signature pieces -->
+    <section class="signature" aria-labelledby="signature-title">
+      <div class="container">
+        <div class="signature-head">
+          <div>
+            <p class="section-label">Signature Pieces</p>
+            <h2 id="signature-title">Three ways to <em>arrive</em></h2>
+          </div>
+          <a class="text-cta" href="/gallery">See the lookbook</a>
+        </div>
+        <div class="panels" id="signature-panels">
+          <a class="panel is-open" href="/product?id=evening-gown-005">
+            <img src="/img-red-gown-side.webp?v=20260802" alt="Red beaded off-shoulder gown, side view" loading="lazy" width="720" height="1280">
+            <span class="panel-num">01</span>
+            <span class="panel-v" aria-hidden="true">The Showpiece</span>
+            <div class="panel-body">
+              <p class="eyebrow">Couture · Made to order</p>
+              <h3>Red Beaded Gown</h3>
+              <p>Over 800 hand-set micro-beads and a cathedral train, for the woman who commands every entrance.</p>
+              <span class="text-cta">Discover the gown</span>
+            </div>
+          </a>
+          <a class="panel" href="/product?id=tailored-trousers-003">
+            <img src="/img-wine-pinstripe.webp?v=20260802" alt="Wine pinstripe two-piece set" loading="lazy" width="720" height="1280">
+            <span class="panel-num">02</span>
+            <span class="panel-v" aria-hidden="true">The Power Set</span>
+            <div class="panel-body">
+              <p class="eyebrow">Linen blend · Two-piece</p>
+              <h3>Pinstripe Wide-Leg Set</h3>
+              <p>An unstructured shirt-jacket and high-waist trousers in deep burgundy. Confident, easy, unmistakably PHERAN.</p>
+              <span class="text-cta">Discover the set</span>
+            </div>
+          </a>
+          <a class="panel" href="/product?id=linen-dress-004">
+            <img src="/img-grey-linen-front.webp?v=20260802" alt="Slate linen co-ord set" loading="lazy" width="720" height="1280">
+            <span class="panel-num">03</span>
+            <span class="panel-v" aria-hidden="true">The Everyday</span>
+            <div class="panel-body">
+              <p class="eyebrow">Linen · Co-ord</p>
+              <h3>Linen Co-ord, Slate</h3>
+              <p>Our signature silhouette in its most versatile wash, from a Lagos brunch to an evening event.</p>
+              <span class="text-cta">Discover the co-ord</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bestsellers (rendered by script.js) -->
+    <section class="bestsellers container" aria-labelledby="bestsellers-title">
+      <div class="bestsellers-head">
+        <div>
+          <p class="section-label">Most Loved</p>
+          <h2 id="bestsellers-title">The <em>bestsellers</em></h2>
+        </div>
+        <a class="text-cta" href="/shop">Shop all</a>
+      </div>
       <div id="bestsellers" class="horizontal-scroll"></div>
     </section>
 
-    <!-- Editorial strip -->
-    <section class="editorial-strip">
-      <div class="container">
-        <div class="section-label">Journal</div>
-        <h2>Style Stories</h2>
-        <p>Inspiration, styling guides, and behind-the-scenes from the PHERAN studio.</p>
-        <div class="editorial-grid">
-          <div class="editorial-card">
-            <img class="ec-img" src="img-grey-linen-front.jpg?v=20260802" alt="Linen co-ord style guide" loading="lazy">
-            <div class="ec-body">
-              <div class="ec-tag">Style Guide</div>
-              <h3 class="ec-title">How to Wear the Linen Co-ord Set Three Ways</h3>
-              <p class="ec-desc">From a Lagos brunch to an evening event — one co-ord, three unforgettable looks curated by our in-house stylist.</p>
-              <a class="ec-link" href="/about">Read more →</a>
-            </div>
-          </div>
-          <div class="editorial-card">
-            <img class="ec-img" src="img-red-gown-side.jpg?v=20260802" alt="Behind the seams at PHERAN studio" loading="lazy" style="object-position:top">
-            <div class="ec-body">
-              <div class="ec-tag">Behind the Seams</div>
-              <h3 class="ec-title">The Artisans Behind Every PHERAN Piece</h3>
-              <p class="ec-desc">Meet the master tailors and fabric specialists across Nigeria who bring every PHERAN design to life.</p>
-              <a class="ec-link" href="/about">Read more →</a>
-            </div>
-          </div>
+    <!-- Bespoke -->
+    <section class="bespoke-band on-dark" aria-labelledby="bespoke-title">
+      <div class="bb-media">
+        <picture><source srcset="/img-brown-shirt-trouser-set.webp" type="image/webp"><img src="/img-brown-shirt-trouser-set.jpg" alt="Brown relaxed shirt and trouser set" loading="lazy" width="720" height="1280"></picture>
+      </div>
+      <div class="bb-copy">
+        <p class="section-label">Bespoke Service</p>
+        <h2 id="bespoke-title">Your vision. Your fabric. <em>Your fit.</em></h2>
+        <p>Design a one-of-a-kind piece from scratch. Choose the garment and fabric, share your measurements, and our master tailors take it from there.</p>
+        <ol class="bb-steps">
+          <li><span><strong>Configure</strong> your garment, fabric and details online</span></li>
+          <li><span><strong>Confirm</strong> with our team on WhatsApp within 24 hours</span></li>
+          <li><span><strong>Receive</strong> your piece, hand-finished, in 10–14 days</span></li>
+        </ol>
+        <div class="hero-ctas">
+          <a class="btn primary btn-arrow" href="/custom">Start designing</a>
+          <a class="btn secondary" href="https://wa.me/2347013046873" target="_blank" rel="noopener">Book a fitting</a>
         </div>
       </div>
     </section>
 
-    <!-- Social proof / Testimonials -->
-    <section class="social-proof container">
-      <div class="section-label">Reviews</div>
-      <h2>What Our Customers Say</h2>
+    <!-- Reviews -->
+    <section class="social-proof container" aria-labelledby="reviews-title">
+      <div class="section-head">
+        <p class="section-label">Reviews</p>
+        <h2 id="reviews-title">In their <em>words</em></h2>
+      </div>
       <div class="testimonial-grid">
-        <div class="testimonial-card">
-          <div class="t-stars">★★★★★</div>
-          <p class="t-body">"The Silk Wrap Dress is everything. The quality is exceptional and it fits like it was made for me — because the custom size option is incredible."</p>
-          <div class="t-author">
-            <span class="t-avatar">A</span>
-            <div>
-              <div class="t-name">Adaeze O.</div>
-              <div class="t-meta">Lagos, Nigeria</div>
-              <span class="t-verified">✓ Verified purchase</span>
-            </div>
-          </div>
-        </div>
-        <div class="testimonial-card">
-          <div class="t-stars">★★★★★</div>
-          <p class="t-body">"I ordered three pieces and they all arrived beautifully packaged. The Tailored Trousers are so flattering. PHERAN is my go-to for elevated Nigerian fashion."</p>
-          <div class="t-author">
-            <span class="t-avatar">F</span>
-            <div>
-              <div class="t-name">Fatima B.</div>
-              <div class="t-meta">Abuja, Nigeria</div>
-              <span class="t-verified">✓ Verified purchase</span>
-            </div>
-          </div>
-        </div>
-        <div class="testimonial-card">
-          <div class="t-stars">★★★★★</div>
-          <p class="t-body">"The custom-made experience was seamless. I sent my measurements, chose my fabric, and received a perfectly fitted Evening Gown within two weeks. Unbelievable."</p>
-          <div class="t-author">
-            <span class="t-avatar">C</span>
-            <div>
-              <div class="t-name">Chisom E.</div>
-              <div class="t-meta">Port Harcourt, Nigeria</div>
-              <span class="t-verified">✓ Verified purchase</span>
-            </div>
-          </div>
-        </div>
+        <figure class="testimonial-card reveal">
+          <div class="t-stars" aria-label="5 out of 5 stars">★★★★★</div>
+          <blockquote class="t-body">“The quality is exceptional and it fits like it was made for me, because the custom size option is incredible.”</blockquote>
+          <figcaption class="t-author"><span class="t-avatar" aria-hidden="true">A</span><div><div class="t-name">Adaeze O.</div><div class="t-meta">Lagos · <span class="t-verified">Verified purchase</span></div></div></figcaption>
+        </figure>
+        <figure class="testimonial-card reveal">
+          <div class="t-stars" aria-label="5 out of 5 stars">★★★★★</div>
+          <blockquote class="t-body">“Three pieces, all beautifully packaged. The tailored trousers are so flattering. PHERAN is my go-to for elevated Nigerian fashion.”</blockquote>
+          <figcaption class="t-author"><span class="t-avatar" aria-hidden="true">F</span><div><div class="t-name">Fatima B.</div><div class="t-meta">Abuja · <span class="t-verified">Verified purchase</span></div></div></figcaption>
+        </figure>
+        <figure class="testimonial-card reveal">
+          <div class="t-stars" aria-label="5 out of 5 stars">★★★★★</div>
+          <blockquote class="t-body">“I sent my measurements, chose my fabric, and received a perfectly fitted evening gown within two weeks. Unbelievable.”</blockquote>
+          <figcaption class="t-author"><span class="t-avatar" aria-hidden="true">C</span><div><div class="t-name">Chisom E.</div><div class="t-meta">Port Harcourt · <span class="t-verified">Verified purchase</span></div></div></figcaption>
+        </figure>
       </div>
     </section>
 
-    <!-- Custom CTA -->
-    <section class="container" style="padding:48px 0">
-      <div style="background:linear-gradient(135deg,var(--purple-deepest,#2D1B4E),#5B2D8E);border-radius:20px;padding:52px 40px;text-align:center;color:#fff">
-        <div class="section-label" style="color:rgba(255,255,255,0.6)">Bespoke Service</div>
-        <h2 style="font-family:var(--font-display);font-size:2rem;margin:0 0 12px">Your Vision. Your Fabric. Your Fit.</h2>
-        <p style="color:rgba(255,255,255,0.8);max-width:480px;margin:0 auto 28px;line-height:1.7">Design a one-of-a-kind piece from scratch. Choose your fabric, provide your measurements, and our artisans will craft it to perfection.</p>
-        <a class="btn" href="custom.html" style="background:var(--gold,#D4A96A);color:var(--purple-deepest,#2D1B4E);border:none;font-size:1rem;padding:16px 32px">Start Designing</a>
+    <!-- Journal -->
+    <section class="editorial-strip" aria-labelledby="journal-title">
+      <div class="container">
+        <div class="bestsellers-head">
+          <div>
+            <p class="section-label">The Journal</p>
+            <h2 id="journal-title">Style, <em>answered</em></h2>
+          </div>
+        </div>
+        <div class="editorial-grid">
+          <article class="editorial-card reveal">
+            <picture><source srcset="/img-red-gown-front.webp?v=20260802" type="image/webp"><img class="ec-img" src="/img-red-gown-front.jpg?v=20260802" alt="" loading="lazy" width="720" height="540"></picture>
+            <p class="ec-tag">Style guide</p>
+            <h3 class="ec-title"><a href="/guides/what-to-wear-to-an-owambe">What to wear to an owambe</a></h3>
+            <p class="ec-desc">Dress codes, silhouettes, fabric, and when to go bespoke.</p>
+          </article>
+          <article class="editorial-card reveal">
+            <picture><source srcset="/img-mono-print-peplum-set.webp?v=20260802" type="image/webp"><img class="ec-img" src="/img-mono-print-peplum-set.jpg?v=20260802" alt="" loading="lazy" width="720" height="540"></picture>
+            <p class="ec-tag">Fabric guide</p>
+            <h3 class="ec-title"><a href="/guides/custom-aso-oke-dress-nigeria">Custom aso-oke dresses in Nigeria</a></h3>
+            <p class="ec-desc">Weave types, why it calls for custom work, and how the process runs.</p>
+          </article>
+          <article class="editorial-card reveal">
+            <picture><source srcset="/img-red-gown-side.webp?v=20260802" type="image/webp"><img class="ec-img" src="/img-red-gown-side.jpg?v=20260802" alt="" loading="lazy" width="720" height="540"></picture>
+            <p class="ec-tag">Pricing guide</p>
+            <h3 class="ec-title"><a href="/guides/bespoke-evening-gown-cost-lagos">What a bespoke gown costs in Lagos</a></h3>
+            <p class="ec-desc">A transparent breakdown of base pricing, fabric premiums and rush fees.</p>
+          </article>
+        </div>
       </div>
     </section>
 
     <!-- Newsletter -->
-    <section class="newsletter container">
-      <div class="section-label">Stay in the Loop</div>
-      <h2>New arrivals, exclusive offers, and custom previews.</h2>
-      <p style="color:var(--text-secondary);margin:0 0 20px">Join 12,000+ women who receive our weekly style edit.</p>
+    <section class="newsletter container" aria-labelledby="newsletter-title">
+      <p class="section-label">The PHERAN List</p>
+      <h2 id="newsletter-title">New arrivals, private previews and <em>first access</em></h2>
+      <p>Join 12,000+ women who receive our style edit.</p>
       <form class="newsletter-form" id="newsletter-form">
-        <input type="email" placeholder="Enter your email" aria-label="Email">
-        <button class="btn primary" type="submit">Subscribe</button>
+        <label for="newsletter-email" class="sr-only">Email address</label>
+        <input id="newsletter-email" type="email" placeholder="Your email address" autocomplete="email" required>
+        <button class="btn" type="submit">Subscribe →</button>
       </form>
-      <p style="font-size:0.78rem;color:var(--text-muted);margin-top:10px">No spam. Unsubscribe anytime.</p>
+      <p class="newsletter-note" id="newsletter-note" aria-live="polite">No spam. Unsubscribe anytime.</p>
     </section>
   </main>
+
+  <section class="trust-bar" aria-label="Why shop with PHERAN">
+    <div class="container">
+      <div class="trust-items">
+        <div class="trust-item"><div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/></svg></div><div class="trust-label">Nationwide delivery</div><div class="trust-sub">Free over ₦100,000</div></div>
+        <div class="trust-item"><div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"/></svg></div><div class="trust-label">Secure payment</div><div class="trust-sub">Verified bank transfer</div></div>
+        <div class="trust-item"><div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.75 3.75h10.5a1.5 1.5 0 0 1 1.5 1.5v13.5a1.5 1.5 0 0 1-1.5 1.5H6.75a1.5 1.5 0 0 1-1.5-1.5V5.25a1.5 1.5 0 0 1 1.5-1.5ZM9 7.5h3M9 10.5h4.5M9 13.5h3M9 16.5h4.5"/></svg></div><div class="trust-label">Made to measure</div><div class="trust-sub">Bespoke in 10–14 days</div></div>
+        <div class="trust-item"><div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.05 4.575a1.575 1.575 0 1 0-3.15 0v3m3.15-3v-1.5a1.575 1.575 0 0 1 3.15 0v1.5m-3.15 0 .075 5.925m3.075.75V4.575m0 0a1.575 1.575 0 0 1 3.15 0V15M6.9 7.575a1.575 1.575 0 1 0-3.15 0v8.175a6.75 6.75 0 0 0 6.75 6.75h2.018a5.25 5.25 0 0 0 3.712-1.538l1.732-1.732a5.25 5.25 0 0 0 1.538-3.712l.003-2.024a.668.668 0 0 1 .198-.471 1.575 1.575 0 1 0-2.228-2.228 3.818 3.818 0 0 0-1.12 2.687M6.9 7.575V12m6.27 4.318A4.49 4.49 0 0 1 16.35 15m.002 0h-.002"/></svg></div><div class="trust-label">Handcrafted</div><div class="trust-sub">By Nigerian artisans</div></div>
+      </div>
+    </div>
+  </section>
 
   <footer class="footer-full">
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <span class="logo">PHERAN</span>
-          <p>Premium Nigerian fashion crafted with intention. From everyday elegance to bespoke creations, every piece tells your story.</p>
+          <a class="logo" href="/" aria-label="PHERAN home"><img src="/logo-cream.svg" alt="PHERAN" width="354" height="160" loading="lazy"></a>
+          <p>Premium Nigerian fashion, crafted with intention, from everyday elegance to bespoke creations made for one woman only.</p>
           <div class="footer-social">
-            <a href="https://instagram.com/pheran_clothing" target="_blank" rel="noopener" aria-label="Instagram @pheran_clothing"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37Z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
-            <a href="https://tiktok.com/@pheran_clothing" target="_blank" rel="noopener" aria-label="TikTok @pheran_clothing"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></a>
-            <a href="https://wa.me/2347013046873" target="_blank" rel="noopener" aria-label="WhatsApp"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.52 3.48A11.93 11.93 0 0 0 12 0C5.37 0 0 5.37 0 12c0 2.11.55 4.16 1.6 5.97L0 24l6.19-1.62A11.94 11.94 0 0 0 12 24c6.63 0 12-5.37 12-12 0-3.2-1.25-6.21-3.48-8.52zm-8.52 18.4a9.9 9.9 0 0 1-5.05-1.38l-.36-.21-3.73.98.99-3.64-.24-.38A9.9 9.9 0 0 1 2.1 12C2.1 6.52 6.52 2.1 12 2.1c2.64 0 5.12 1.03 6.99 2.9A9.84 9.84 0 0 1 21.9 12c0 5.48-4.42 9.88-9.9 9.88z"/></svg></a>
+            <a href="https://instagram.com/pheran_clothing" target="_blank" rel="noopener" aria-label="Instagram @pheran_clothing"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37Z"/><path d="M17.5 6.5h.01"/></svg></a>
+            <a href="https://tiktok.com/@pheran_clothing" target="_blank" rel="noopener" aria-label="TikTok @pheran_clothing"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.3 4.6 5 5"/></svg></a>
+            <a href="https://wa.me/2347013046873" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
           </div>
         </div>
         <div class="footer-col">
           <h4>Shop</h4>
-          <a href="category.html?category=Dresses">Dresses</a>
-          <a href="category.html?category=Tops">Tops & Blouses</a>
-          <a href="category.html?category=Bottoms">Bottoms</a>
-          <a href="category.html?category=Two-piece">Two-piece</a>
-          <a href="custom.html">Custom-Made</a>
-          <a href="gallery.html">Gallery</a>
+          <a href="/shop?category=Dresses">Dresses</a>
+          <a href="/shop?category=Two-piece">Two-piece sets</a>
+          <a href="/shop?category=Tops">Tops</a>
+          <a href="/shop?category=Bottoms">Bottoms</a>
+          <a href="/custom">Bespoke</a>
+          <a href="/gallery">Gallery</a>
         </div>
         <div class="footer-col">
-          <h4>Company</h4>
-          <a href="/about">Our Story</a>
-          <a href="about.html#values">Sustainability</a>
-          <a href="support.html">Help & FAQ</a>
-          <a href="support.html#contact">Contact Us</a>
+          <h4>The House</h4>
+          <a href="/about">Our story</a>
+          <a href="/about#values">Craft &amp; values</a>
+          <a href="/guides/what-to-wear-to-an-owambe">Owambe style guide</a>
+          <a href="/guides/custom-aso-oke-dress-nigeria">Aso-oke guide</a>
+          <a href="/guides/bespoke-evening-gown-cost-lagos">Bespoke gown pricing</a>
         </div>
         <div class="footer-col">
-          <h4>Account</h4>
-          <a href="account.html">My Account</a>
-          <a href="account.html#orders">Order History</a>
-          <a href="account.html#saved">Saved Items</a>
-          <a href="policies.html">Shipping Policy</a>
-          <a href="policies.html#returns">Returns</a>
+          <h4>Client care</h4>
+          <a href="/account">My account</a>
+          <a href="/support">Help &amp; FAQ</a>
+          <a href="/support#contact">Contact us</a>
+          <a href="/policies">Delivery</a>
+          <a href="/policies#returns">Returns</a>
+          <a href="https://wa.me/2347013046873" target="_blank" rel="noopener">WhatsApp</a>
         </div>
       </div>
       <div class="footer-bottom">
-        <p>© 2026 PHERAN. All rights reserved. Made with love in Nigeria.</p>
+        <p>© 2026 PHERAN. Handcrafted in Nigeria.</p>
         <div class="footer-bottom-links">
-          <a href="policies.html">Privacy Policy</a>
-          <a href="policies.html#terms">Terms of Service</a>
+          <a href="/policies">Privacy</a>
+          <a href="/policies#terms">Terms</a>
         </div>
       </div>
     </div>
   </footer>
 
-  <!-- Mobile navigation -->
-  <nav class="mobile-nav" aria-label="Mobile navigation">
+  <nav class="mobile-nav" aria-label="Quick navigation">
     <div class="mobile-nav-inner">
-      <a class="mobile-nav-item active" href="homepage.html">
-        <span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg></span>Home
-      </a>
-      <a class="mobile-nav-item" href="category.html">
-        <span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z"/></svg></span>Shop
-      </a>
-      <a class="mobile-nav-item" href="gallery.html">
-        <span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"/></svg></span>Gallery
-      </a>
-      <button class="mobile-nav-item" id="mobile-cart-btn">
-        <span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 10.5V6a3.75 3.75 0 0 0-7.5 0v4.5M3.375 7.5h17.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125H3.375A1.125 1.125 0 0 1 2.25 19.875V8.625c0-.621.504-1.125 1.125-1.125Z"/></svg></span>Cart
-      </button>
-      <a class="mobile-nav-item" href="account.html">
-        <span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg></span>Account
-      </a>
+      <a class="mobile-nav-item active" href="/" aria-current="page"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg></span>Home</a>
+      <a class="mobile-nav-item" href="/shop"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z"/></svg></span>Shop</a>
+      <a class="mobile-nav-item" href="/custom"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z"/></svg></span>Bespoke</a>
+      <a class="mobile-nav-item" href="/cart" id="mobile-cart-btn"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 10.5V6a3.75 3.75 0 0 0-7.5 0v4.5M3.375 7.5h17.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125H3.375A1.125 1.125 0 0 1 2.25 19.875V8.625c0-.621.504-1.125 1.125-1.125Z"/></svg></span>Bag</a>
+      <a class="mobile-nav-item" href="/account"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg></span>Account</a>
     </div>
   </nav>
 
-  <!-- PWA install banner -->
-  <div class="pwa-banner" id="pwa-banner">
-    <div class="pwa-banner-text">
-      <strong>Add PHERAN to Home Screen</strong>
-      Shop faster with our app experience
-    </div>
-    <button class="pwa-install-btn" id="pwa-install-btn">Install</button>
-    <button class="pwa-dismiss" id="pwa-dismiss" aria-label="Dismiss">✕</button>
+  <a class="wa-float" href="https://wa.me/2347013046873" target="_blank" rel="noopener" aria-label="Chat with PHERAN on WhatsApp"><svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+
+  <div class="pwa-banner" id="pwa-banner" role="region" aria-label="Install app">
+    <div class="pwa-banner-text"><strong>Add PHERAN to your home screen</strong>Shop faster with the app experience</div>
+    <button class="pwa-install-btn" id="pwa-install-btn" type="button">Install</button>
+    <button class="pwa-dismiss" id="pwa-dismiss" type="button" aria-label="Dismiss">✕</button>
   </div>
 
-  <script src="icons.js?v=20260801"></script>
-  <script src="script.js?v=20260801"></script>
+
+  <script src="/icons.js?v=20261211"></script>
+  <script src="/script.js?v=20261211"></script>
+
+  <script src="/mobile-menu.js?v=20261211"></script>
   <script>
-    // Newsletter form
-    document.getElementById('newsletter-form').addEventListener('submit', e=>{
-      e.preventDefault()
-      const btn = e.target.querySelector('button')
-      btn.textContent = 'Subscribed!'
-      btn.disabled = true
+  /* Newsletter */
+  document.getElementById('newsletter-form').addEventListener('submit', function (e) {
+    e.preventDefault()
+    var btn = e.target.querySelector('button'), note = document.getElementById('newsletter-note')
+    btn.textContent = 'Subscribed'; btn.disabled = true
+    if (note) note.textContent = 'Welcome to the PHERAN list.'
+  })
+
+  /* Hero video: desktop + good connection + motion allowed only. Mobile keeps the poster. */
+  ;(function () {
+    var hero = document.getElementById('home-hero'); if (!hero) return
+    var video = hero.querySelector('.hero-video'), toggle = document.getElementById('hero-video-toggle')
+    var c = navigator.connection || {}
+    var ok = window.matchMedia('(min-width: 1024px)').matches &&
+             !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+             !c.saveData && !/(^|-)2g$|^3g$/.test(c.effectiveType || '')
+    if (!ok || !video) return
+    ;[['/media/hero.webm', 'video/webm'], ['/media/hero.mp4', 'video/mp4']].forEach(function (s) {
+      var el = document.createElement('source'); el.src = s[0]; el.type = s[1]; video.appendChild(el)
     })
-  </script>
-
-  <script src="mobile-menu.js?v=20260801"></script>
-
-  <script>
-  /* ── Hero Carousel ── */
-  ;(function(){
-    var carousel = document.getElementById('hero-carousel')
-    if(!carousel) return
-    var slides  = carousel.querySelectorAll('.vid-slide')
-    var dots    = carousel.querySelectorAll('.carousel-dot')
-    var videos  = carousel.querySelectorAll('.hero-vid')
-    var current = 0, timer = null, userPaused = false
-
-    function activateDot(dot){
-      dot.classList.remove('active')
-      void dot.offsetWidth          // force reflow → restart CSS animation
-      dot.classList.add('active')
-      dot.setAttribute('aria-selected','true')
-    }
-
-    function goTo(idx){
-      var next = ((idx % slides.length) + slides.length) % slides.length
-      if(next === current) return
-      // hide current
-      slides[current].classList.remove('active')
-      dots[current].classList.remove('active')
-      dots[current].setAttribute('aria-selected','false')
-      videos[current].pause()
-      // show next
-      current = next
-      slides[current].classList.add('active')
-      activateDot(dots[current])
-      var vid = videos[current]
-      vid.preload = 'auto'
-      vid.currentTime = 0
-      vid.play().catch(function(){})
-      resetTimer()
-    }
-
-    function resetTimer(){
-      clearInterval(timer)
-      if(!userPaused) timer = setInterval(function(){ goTo(current + 1) }, 10000)
-    }
-
-    // boot
-    videos[0].play().catch(function(){})
-    activateDot(dots[0])
-    timer = setInterval(function(){ goTo(current + 1) }, 10000)
-
-    dots.forEach(function(d){ d.addEventListener('click', function(){ goTo(Number(d.dataset.idx)) }) })
-    carousel.querySelector('.carousel-prev').addEventListener('click', function(){ goTo(current - 1) })
-    carousel.querySelector('.carousel-next').addEventListener('click', function(){ goTo(current + 1) })
-
-    // pause auto-advance on hover / touch
-    carousel.addEventListener('mouseenter', function(){ userPaused = true; clearInterval(timer) })
-    carousel.addEventListener('mouseleave', function(){ userPaused = false; resetTimer() })
-
-    // keyboard nav
-    document.addEventListener('keydown', function(e){
-      if(e.key==='ArrowLeft')  goTo(current - 1)
-      else if(e.key==='ArrowRight') goTo(current + 1)
+    video.poster = '/media/hero-poster.webp'
+    video.addEventListener('playing', function () { video.hidden = false; hero.classList.add('has-video'); var p = hero.querySelector('.home-hero-media picture'); if (p) p.style.display = 'none' }, { once: true })
+    video.load(); var pr = video.play(); if (pr && pr.catch) pr.catch(function () {})
+    toggle.addEventListener('click', function () {
+      if (video.paused) { video.play(); toggle.setAttribute('aria-pressed', 'false'); toggle.setAttribute('aria-label', 'Pause background video'); toggle.innerHTML = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="2.4" height="10"/><rect x="9.6" y="3" width="2.4" height="10"/></svg>' }
+      else { video.pause(); toggle.setAttribute('aria-pressed', 'true'); toggle.setAttribute('aria-label', 'Play background video'); toggle.innerHTML = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>' }
     })
   })()
+
+  /* Signature panels: expand on hover / focus (desktop) */
+  ;(function () {
+    var wrap = document.getElementById('signature-panels'); if (!wrap) return
+    var panels = wrap.querySelectorAll('.panel')
+    function open(p) { panels.forEach(function (x) { x.classList.toggle('is-open', x === p) }) }
+    panels.forEach(function (p) { p.addEventListener('mouseenter', function () { open(p) }); p.addEventListener('focus', function () { open(p) }) })
+  })()
   </script>
-<!-- WhatsApp float button -->
-<a class="wa-float" href="https://wa.me/2347013046873" target="_blank" rel="noopener" aria-label="Chat with PHERAN on WhatsApp">
-  <svg width="28" height="28" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-</a>
-<style>.wa-float{position:fixed;bottom:24px;right:24px;z-index:998;width:56px;height:56px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(37,211,102,.4);transition:transform .15s,box-shadow .15s;text-decoration:none}.wa-float:hover{transform:scale(1.1);box-shadow:0 6px 22px rgba(37,211,102,.55)}@media(max-width:768px){.wa-float{bottom:80px;right:14px;width:50px;height:50px}}</style>
 </body>
 </html>
 
