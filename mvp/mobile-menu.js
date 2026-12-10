@@ -23,7 +23,7 @@
     drawer.setAttribute('aria-label', 'Site navigation')
     drawer.innerHTML = `
       <div class="nav-drawer-head">
-        <a class="nav-drawer-logo" href="/"><img src="/logo-cream.webp" alt="PHERAN" width="357" height="160"></a>
+        <a class="nav-drawer-logo" href="/"><img src="/logo-cream.svg" alt="PHERAN" width="354" height="160"></a>
         <button class="nav-drawer-close" id="nav-drawer-close" type="button" aria-label="Close menu">✕</button>
       </div>
       <nav class="nav-drawer-links" aria-label="Main">

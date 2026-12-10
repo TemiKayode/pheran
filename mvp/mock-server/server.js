@@ -500,6 +500,14 @@ app.get('/product', (req, res) => {
         .replace(/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${escAttr(desc)}">`)
         .replace(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${escAttr(image)}">`)
         .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${escAttr(url)}">`)
+      const first = product.images?.[0]
+      if (first) {
+        const ss = imgSrcset(first)
+        html = html.replace('<img id="main-photo" class="main-photo" src="" alt="Product image">',
+          `<img id="main-photo" class="main-photo" src="${escAttr(imgUrl(first, 800))}"` +
+          (ss ? ` srcset="${escAttr(ss)}" sizes="(min-width: 1024px) 45vw, 100vw"` : '') +
+          ` data-full="${escAttr(first)}" alt="${escAttr(product.title)}" width="800" height="1067" fetchpriority="high">`)
+      }
       const productLd = {
         '@context': 'https://schema.org',
         '@type': 'Product',
@@ -537,6 +545,93 @@ app.get('/product', (req, res) => {
     res.send(html)
   } catch (e) {
     res.sendFile(path.join(_MVR, 'product.html'))
+  }
+})
+
+// ─── Responsive product images ────────────────────────────────────────────────
+// Product photos are stored full size in Supabase Storage, and the Free plan has
+// no image transformations. /img fetches one, resizes it with sharp and returns
+// AVIF or WebP at the width the page asks for, so phones download ~40 KB instead
+// of ~300 KB. Only public Supabase Storage URLs and a fixed set of widths are
+// accepted, so it can't be used to fetch other hosts or to burn CPU on odd sizes.
+const IMG_WIDTHS = [320, 480, 640, 800, 1200]
+const IMG_SRC_RE = /^https:\/\/[a-z0-9]{20}\.supabase\.co\/storage\/v1\/object\/public\/[A-Za-z0-9._~%\/-]+$/
+const IMG_CACHE_MAX = 64 * 1024 * 1024
+const _imgCache = new Map()      // key -> { buf, type }; Map order doubles as LRU order
+const _imgInflight = new Map()   // key -> Promise, so concurrent requests share one resize
+let _imgCacheBytes = 0
+let _sharpLib = null
+function imgUrl(u, w) {
+  return u && IMG_SRC_RE.test(u) ? '/img?w=' + w + '&u=' + encodeURIComponent(u) : (u || '')
+}
+function imgSrcset(u) {
+  return u && IMG_SRC_RE.test(u) ? IMG_WIDTHS.map(w => imgUrl(u, w) + ' ' + w + 'w').join(', ') : ''
+}
+function _imgCachePut(key, val) {
+  _imgCache.set(key, val); _imgCacheBytes += val.buf.length
+  while (_imgCacheBytes > IMG_CACHE_MAX && _imgCache.size) {
+    const [k, v] = _imgCache.entries().next().value
+    _imgCache.delete(k); _imgCacheBytes -= v.buf.length
+  }
+}
+async function _imgRender(src, w, fmt) {
+  if (!_sharpLib) _sharpLib = require('sharp')
+  const r = await fetch(src, { redirect: 'error', signal: AbortSignal.timeout(10000) })
+  if (!r.ok) throw Object.assign(new Error('upstream ' + r.status), { status: r.status === 404 ? 404 : 502 })
+  if (Number(r.headers.get('content-length') || 0) > 20 * 1024 * 1024) throw Object.assign(new Error('too large'), { status: 413 })
+  const input = Buffer.from(await r.arrayBuffer())
+  const pipe = _sharpLib(input, { limitInputPixels: 50e6 }).rotate().resize({ width: w, withoutEnlargement: true })
+  const buf = fmt === 'avif' ? await pipe.avif({ quality: 52, effort: 2 }).toBuffer()
+    : fmt === 'webp' ? await pipe.webp({ quality: 74 }).toBuffer()
+    : await pipe.jpeg({ quality: 78, mozjpeg: true }).toBuffer()
+  return { buf, type: 'image/' + fmt }
+}
+// After start-up, resize each product's main photo in the background so the
+// first shoppers after a deploy don't wait for it. One image at a time, AVIF
+// only (what current browsers ask for). On by default when Supabase is
+// configured; IMG_PREWARM=0 turns it off, IMG_PREWARM=1 forces it on.
+async function prewarmImages(products) {
+  const on = process.env.IMG_PREWARM === '1' || (process.env.IMG_PREWARM !== '0' && !!process.env.SUPABASE_URL)
+  if (!on) return
+  const started = Date.now()
+  let done = 0
+  for (const p of products || []) {
+    const src = p.images?.[0]
+    if (!src || !IMG_SRC_RE.test(src)) continue
+    for (const w of [480, 640, 800, 1200]) {
+      const key = 'avif|' + w + '|' + src
+      if (_imgCache.has(key) || _imgInflight.has(key)) continue
+      try { _imgCachePut(key, await _imgRender(src, w, 'avif')); done++ } catch (e) { /* the route will retry on demand */ }
+    }
+  }
+  console.log(`[img] prewarmed ${done} images in ${((Date.now() - started) / 1000).toFixed(1)}s`)
+}
+
+app.get('/img', async (req, res) => {
+  const src = String(req.query.u || '')
+  const w = Number(req.query.w)
+  if (!IMG_SRC_RE.test(src) || src.includes('..') || !IMG_WIDTHS.includes(w)) return res.status(400).send('Bad image request')
+  const accept = String(req.headers.accept || '')
+  const fmt = accept.includes('image/avif') ? 'avif' : accept.includes('image/webp') ? 'webp' : 'jpeg'
+  const key = fmt + '|' + w + '|' + src
+  res.setHeader('Vary', 'Accept')
+  try {
+    let hit = _imgCache.get(key)
+    if (hit) { _imgCache.delete(key); _imgCache.set(key, hit) }
+    else {
+      if (!_imgInflight.has(key)) {
+        _imgInflight.set(key, _imgRender(src, w, fmt)
+          .then(val => { _imgCachePut(key, val); return val })
+          .finally(() => _imgInflight.delete(key)))
+      }
+      hit = await _imgInflight.get(key)
+    }
+    res.setHeader('Content-Type', hit.type)
+    // Storage object names are unique per upload, so a long cache is safe.
+    res.setHeader('Cache-Control', 'public, max-age=2592000, stale-while-revalidate=86400')
+    res.send(hit.buf)
+  } catch (e) {
+    res.status(e.status || 502).send('Image unavailable')
   }
 })
 
@@ -649,7 +744,7 @@ app.get('/auth/callback', (_req, res) => {
   try{
     const r=await fetch('/api/auth/exchange',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({access_token:at,refresh_token:rt})})
     const d=await r.json()
-    location.replace('/account'+(d.ok&&(type==='signup'||type==='email_change')?'?confirmed=1':''))
+    location.replace('/account'+(d.ok&&(type==='signup'||type==='email_change')?'?confirmed=1':d.ok&&type==='recovery'?'?reset=1':''))
   }catch(e){location.replace('/account')}
 })()
 </script></body></html>`)
@@ -1835,7 +1930,7 @@ if(supabase){
     try{
       const email=String(req.body?.email||'').toLowerCase().trim()
       if(!_EMAIL_RE.test(email)) return res.status(400).json({ok:false,error:'Enter a valid email address'})
-      const { error } = await supabase.auth.resetPasswordForEmail(email)
+      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: (process.env.PUBLIC_SITE_URL || 'https://pheran.ng') + '/verify' })
       if(error && !/not found|no user/i.test(error.message||'')) console.warn('[auth] reset email failed:', error.message)
       res.json({ok:true, message:'If an account exists for that email, a reset link is on its way.'})
     }catch(e){ res.status(500).json({ok:false,error:'Could not send the reset email. Please try again.'}) }
@@ -2104,5 +2199,8 @@ app.use((err, req, res, _next) => {
 
 const PORT = process.env.PORT || 4000
 Promise.all([syncFromSupabase(), ensureStorageBucket()]).then(()=>{
-  app.listen(PORT, ()=> console.log('PHERAN mock server running on port', PORT))
+  app.listen(PORT, ()=> {
+    console.log('PHERAN mock server running on port', PORT)
+    setTimeout(() => prewarmImages(loadData()).catch(e => console.warn('[img] prewarm failed:', e.message)), 2000)
+  })
 })

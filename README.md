@@ -72,7 +72,9 @@ The storefront uses one design system ("quiet luxury": plum + gold). Every custo
 Rules of thumb:
 - Use tokens, never raw hex values or inline `style=""` (only JS-toggled `display:none` is allowed inline).
 - Gold text on light backgrounds is `--gold-text`; on dark backgrounds is `--gold`. Dark sections set this automatically.
-- Logo files: `logo-cream.*` (dark backgrounds), `logo-plum.*` (light), `logo-gold.*` (accents / image fallback).
+- Logo files are SVGs traced from the original `logo.jpeg`: `logo-cream.svg` (dark backgrounds), `logo-purple.svg` (light), `logo-gold.svg` (accents and the missing-image placeholder).
+- Every component and its states, plus a live contrast table, are on `/styleguide.html` (not linked, `noindex`).
+- Product photos from Supabase go through `/img?w=<width>&u=<url>`, which resizes them with sharp and returns AVIF/WebP. Use `imgAttrs()` / `setImg()` in `script.js` for new product images. The server prepares each main photo after start-up (`IMG_PREWARM=0` turns this off).
 - Hero video: `mvp/media/hero.{webm,mp4}` plays on desktop only; phones get `hero-poster.*`.
 - Bump the `?v=` query on the CSS/JS links when changing those files.
 - The admin panel keeps its own stylesheet (`mvp/admin/admin.css`).
