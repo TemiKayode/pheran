@@ -30,6 +30,15 @@ function reportError(e, extra) {
   Sentry.captureException(e instanceof Error ? e : new Error(String(e)), extra ? { extra } : undefined)
 }
 
+// Unexpected errors: log and report the details, but send the browser only a
+// generic message. Raw error text (String(e)) could show Supabase table,
+// column or constraint names, or internal paths, to anyone calling the API.
+function serverError(res, e) {
+  console.error('[api]', e)
+  reportError(e)
+  if (!res.headersSent) res.status(500).json({ ok: false, error: 'Something went wrong. Please try again.' })
+}
+
 const express = require('express')
 const cors = require('cors')
 const fs = require('fs')
@@ -174,6 +183,7 @@ if (!process.env.JWT_SECRET) {
 const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex')
 
 const app = express()
+app.disable('x-powered-by') // don't advertise the framework
 // Railway's edge (and Cloudflare, once the orange cloud is enabled) terminates
 // TLS and proxies to this process, so req.socket.remoteAddress is a proxy hop —
 // the same value for every visitor on earth. Without this setting every client
@@ -281,18 +291,15 @@ app.use(require('compression')())
 // CORS — only allow known production origins and localhost for dev
 const _PROD_ORIGINS = ['https://pheran.ng', 'https://www.pheran.ng', 'https://admin.pheran.ng']
 const _EXTRA_ORIGINS = (process.env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean)
-app.use(cors({
-  origin: (origin, cb) => {
-    if (!origin) return cb(null, true) // same-origin / curl / server-to-server
-    if ([..._PROD_ORIGINS, ..._EXTRA_ORIGINS].includes(origin) ||
-        /^https?:\/\/localhost(:\d+)?$/.test(origin)) return cb(null, true)
-    // Not a recognized cross-origin caller — decline to add CORS headers rather than
-    // throwing. Genuine same-origin requests (e.g. the site's own domain when it isn't
-    // yet listed in ALLOWED_ORIGINS) still succeed since browsers don't require CORS
-    // headers for same-origin calls; only real cross-origin reads get blocked.
-    cb(null, false)
-  },
-  credentials: true,
+// Per-request options, so CORS headers (including Access-Control-Allow-Credentials)
+// are only sent when a recognised cross-origin caller asks. Same-origin requests,
+// curl and server-to-server calls have no Origin and need no CORS headers.
+// An unrecognised origin gets none either, so the browser blocks its reads.
+app.use(cors((req, cb) => {
+  const origin = req.headers.origin
+  const allowed = !!origin && ([..._PROD_ORIGINS, ..._EXTRA_ORIGINS].includes(origin) ||
+    /^https?:\/\/localhost(:\d+)?$/.test(origin))
+  cb(null, allowed ? { origin: true, credentials: true } : { origin: false })
 }))
 // navigator.sendBeacon() (used for session-tracking on page unload) sends its
 // body as Content-Type: text/plain, not application/json — without this, every
@@ -307,7 +314,13 @@ app.use((req, res, next) => {
   res.setHeader('X-Frame-Options', 'DENY')
   res.setHeader('X-XSS-Protection', '0') // modern browsers: disable legacy XSS auditor (CSP handles this)
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()')
+  // Our pages never need a handle on windows from other sites, or the reverse.
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin')
+  // API responses are for this site only; static images stay embeddable (shares, previews).
+  if (req.path.startsWith('/api/')) res.setHeader('Cross-Origin-Resource-Policy', 'same-origin')
+  // The admin is already disallowed in robots.txt; this also covers links to it found elsewhere.
+  if (req.path.startsWith('/admin') || req.path.startsWith('/api/admin')) res.setHeader('X-Robots-Tag', 'noindex, nofollow')
   // HSTS — only on HTTPS (Railway / production)
   const isHttps = req.headers['x-forwarded-proto'] === 'https' || req.secure
   if (isHttps) res.setHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload')
@@ -334,8 +347,67 @@ app.use((req, res, next) => {
     p.includes('/mock-server/') ||
     p.includes('/node_modules/') ||
     p.includes('.env') ||
-    /\/users\.json($|\?)/.test(p)
+    /\/users\.json($|\?)/.test(p) ||
+    // Repo files that express.static would otherwise serve from the repo root:
+    // config, SQL, docs and scripts. None are needed by the site.
+    /\.(sql|toml|md|ya?ml|lock|sh|ps1)$/.test(p) ||
+    /\/(package(-lock)?\.json|apply-email-templates\.js|_headers)$/.test(p) ||
+    (/\/\./.test(p) && !p.startsWith('/.well-known/'))
   ) return res.status(403).end()
+  next()
+})
+
+// ── Admin activity log ───────────────────────────────────────────────────────
+// Sign-ins, failed sign-ins, lockouts, sign-outs and every admin change, with
+// time, IP, country and browser. Stored in Supabase (admin_audit, see
+// audit-setup.sql); the last 200 are also kept in memory so the log works
+// locally and before the table exists. Writing never blocks or fails a request.
+const _auditMem = []
+let _auditTableMissing = false
+function audit(req, action, target, detail) {
+  const row = {
+    at: new Date().toISOString(),
+    action: String(action).slice(0, 40),
+    target: target == null ? null : String(target).slice(0, 120),
+    detail: detail || null,
+    ip: clientIp(req),
+    country: (/^[A-Z]{2}$/.test(String(req.headers['cf-ipcountry'] || '')) ? req.headers['cf-ipcountry'] : null),
+    user_agent: String(req.headers['user-agent'] || '').slice(0, 200),
+  }
+  _auditMem.unshift(row); if (_auditMem.length > 200) _auditMem.length = 200
+  if (!supabase || _auditTableMissing) return
+  supabase.from('admin_audit').insert(row).then(({ error }) => {
+    if (!error) return
+    if (/admin_audit|relation|does not exist|schema cache/i.test(error.message)) {
+      _auditTableMissing = true
+      console.warn('[audit] admin_audit table missing — run audit-setup.sql. Keeping entries in memory only.')
+    } else console.warn('[audit] insert failed:', error.message)
+  }, e => console.warn('[audit] insert failed:', e.message))
+}
+// Successful admin changes are logged after the response, from the route and
+// body, so the routes themselves need no audit calls.
+const AUDIT_ROUTES = [
+  ['POST', /^\/api\/products\/admin$/, 'product_save', r => [r.body?.id || 'new', { title: String(r.body?.title || '').slice(0, 80) }]],
+  ['DELETE', /^\/api\/products\/admin$/, 'product_delete', r => [r.body?.id]],
+  ['PATCH', /^\/api\/admin\/orders\/([^/]+)\/status$/, 'order_status', (r, m) => [m[1], { status: r.body?.status }]],
+  ['PATCH', /^\/api\/admin\/orders\/([^/]+)\/payment$/, 'order_payment', (r, m) => [m[1], { confirmed: r.body?.confirmed !== false }]],
+  ['GET', /^\/api\/admin\/orders\/export$/, 'orders_export', r => [null, { query: r.query }]],
+  ['PUT', /^\/api\/admin\/site-settings$/, 'site_content', () => [null]],
+  ['POST', /^\/api\/upload$/, 'upload', r => [null, { files: (r.files || []).map(f => String(f.originalname).slice(0, 80)).slice(0, 10) }]],
+  ['POST', /^\/api\/custom-config$/, 'custom_orders_settings', () => [null]],
+  ['POST', /^\/api\/cache\/(clear|prune)$/, 'cache', (r, m) => [m[1]]],
+  ['POST', /^\/api\/admin\/logout$/, 'logout', () => [null]],
+]
+app.use((req, res, next) => {
+  for (const [method, re, action, pick] of AUDIT_ROUTES) {
+    const m = req.method === method && re.exec(req.path)
+    if (!m) continue
+    res.on('finish', () => {
+      if (res.statusCode >= 400) return
+      try { const [target, detail] = pick(req, m); audit(req, action, target, detail) } catch (e) { console.warn('[audit]', e.message) }
+    })
+    break
+  }
   next()
 })
 
@@ -562,7 +634,18 @@ const SITE_DEFAULTS = {
 }
 const SITE_FILE = 'settings/site.json'
 const SITE_LOCAL_PATH = process.env.SITE_SETTINGS_PATH || path.join(__dirname, 'site-settings.json')
-const SITE_URL_RE = /^(https:\/\/[a-z0-9]{20}\.supabase\.co\/storage\/v1\/object\/public\/[A-Za-z0-9._~%\/-]+|\/uploads\/[A-Za-z0-9._-]+)$/
+// Our own Supabase project's host, as a regex fragment. The image resizer and
+// the site settings accept storage URLs from this project only; without it any
+// Supabase project's files could be resized through our server. When
+// SUPABASE_URL isn't a project URL (local dev, tests) any project is accepted.
+const OWN_SUPABASE_HOST_RE = (() => {
+  try {
+    const h = new URL(process.env.SUPABASE_URL || '').hostname
+    if (/^[a-z0-9]{20}\.supabase\.co$/.test(h)) return h.replace(/\./g, '\\.')
+  } catch (e) { /* not set */ }
+  return '[a-z0-9]{20}\\.supabase\\.co'
+})()
+const SITE_URL_RE = new RegExp('^(https:\\/\\/' + OWN_SUPABASE_HOST_RE + '\\/storage\\/v1\\/object\\/public\\/[A-Za-z0-9._~%\\/-]+|\\/uploads\\/[A-Za-z0-9._-]+)$')
 let _site = null
 
 function _siteStr(v, n) { return typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n) : '' }
@@ -823,7 +906,7 @@ app.get('/product', (req, res) => {
 // of ~300 KB. Only public Supabase Storage URLs and a fixed set of widths are
 // accepted, so it can't be used to fetch other hosts or to burn CPU on odd sizes.
 const IMG_WIDTHS = [320, 480, 640, 800, 1200]
-const IMG_SRC_RE = /^https:\/\/[a-z0-9]{20}\.supabase\.co\/storage\/v1\/object\/public\/[A-Za-z0-9._~%\/-]+$/
+const IMG_SRC_RE = new RegExp('^https:\\/\\/' + OWN_SUPABASE_HOST_RE + '\\/storage\\/v1\\/object\\/public\\/[A-Za-z0-9._~%\\/-]+$')
 const IMG_CACHE_MAX = 64 * 1024 * 1024
 const _imgCache = new Map()      // key -> { buf, type }; Map order doubles as LRU order
 const _imgInflight = new Map()   // key -> Promise, so concurrent requests share one resize
@@ -1184,6 +1267,7 @@ const ADMIN_FAIL_MAX = 10
 // windowedCount() call closes it. A correct PIN clears the counter right after.
 async function adminFailCountAndCheck(req) {
   const count = await windowedCount(_adminFailMap, 'rl:adminfail', clientIp(req), ADMIN_FAIL_WINDOW)
+  if (count === ADMIN_FAIL_MAX + 1) audit(req, 'lockout', null, { minutes: ADMIN_FAIL_WINDOW / 60000 }) // once per lockout
   return count > ADMIN_FAIL_MAX
 }
 async function adminClearFailures(req) {
@@ -1231,10 +1315,12 @@ app.post('/api/admin/login', async (req, res) => {
   const email = String(req.body?.email || '').trim().toLowerCase()
   const pin = String(req.body?.pin || '')
   if (!email || !pin || email !== ADMIN_EMAIL || !timingSafeEqual(pin, ADMIN_PIN)) {
+    audit(req, 'login_fail', null, { email: email.slice(0, 80) })
     return res.status(401).json({ ok: false, error: 'Incorrect email or PIN' })
   }
   await adminClearFailures(req)
   setAdminCookie(req, res)
+  audit(req, 'login', null)
   res.json({ ok: true })
 })
 
@@ -1290,6 +1376,21 @@ const UPLOAD_MIME = {
   'video/mp4': '.mp4', 'video/webm': '.webm', 'video/quicktime': '.mov',
 }
 
+// Identifies a video by its first bytes. MP4 and MOV are ISO base-media files:
+// bytes 4–8 name the first box ("ftyp" normally; older QuickTime files can start
+// with moov/mdat/wide/free/skip). WebM/Matroska starts with the EBML id 1A45DFA3.
+function videoKind(buf) {
+  if (!buf || buf.length < 12) return null
+  if (buf.readUInt32BE(0) === 0x1A45DFA3) return { type: 'video/webm', ext: '.webm' }
+  const box = buf.subarray(4, 8).toString('latin1')
+  if (box === 'ftyp') {
+    const brand = buf.subarray(8, 12).toString('latin1')
+    return brand === 'qt  ' ? { type: 'video/quicktime', ext: '.mov' } : { type: 'video/mp4', ext: '.mp4' }
+  }
+  if (['moov', 'mdat', 'wide', 'free', 'skip'].includes(box)) return { type: 'video/quicktime', ext: '.mov' }
+  return null
+}
+
 // File upload — admin only, images + videos → Supabase Storage, local disk fallback
 try {
   const multer = require('multer')
@@ -1305,12 +1406,19 @@ try {
     // middleware — an uncaught throw here (e.g. a disk write failing) would
     // otherwise leave the request hanging with no response ever sent.
     try {
+      // The browser declares each file's type, and multer's fileFilter trusts
+      // that. Check the bytes too: an image must decode with sharp (below) and a
+      // video must start with an MP4/MOV or WebM signature. Anything else is
+      // refused rather than stored under a type it isn't.
+      const rejected = req.files.filter(f => f.mimetype.startsWith('video/') && !videoKind(f.buffer)).map(f => f.originalname)
+      if (rejected.length) return res.status(400).json({ ok: false, error: `Not a valid video file: ${rejected.join(', ').slice(0, 200)}` })
       const results = []
       for (const file of req.files) {
         const isVideo = file.mimetype.startsWith('video/')
         let buffer = file.buffer
         let mimetype = file.mimetype
-        let ext = UPLOAD_MIME[file.mimetype] || path.extname(file.originalname).toLowerCase() || (isVideo ? '.mp4' : '.jpg')
+        let ext = UPLOAD_MIME[file.mimetype] || (isVideo ? '.mp4' : '.jpg')
+        if (isVideo) { const k = videoKind(buffer); mimetype = k.type; ext = k.ext } // stored as what it really is
         // Images always get re-encoded to a size-capped JPEG, regardless of the
         // format uploaded in. Uncompressed PNG screenshots/exports from a phone
         // or image editor were landing at 1.5-2MB each versus ~70KB for an
@@ -1326,8 +1434,10 @@ try {
             mimetype = 'image/jpeg'
             ext = '.jpg'
           } catch (sharpErr) {
-            console.warn('[upload] image optimization failed, using original:', sharpErr.message)
-            reportError(new Error('Upload optimization failed: ' + sharpErr.message), { originalName: file.originalname })
+            // Used to fall back to storing the original bytes. If sharp can't
+            // decode it, it isn't an image we should be serving.
+            console.warn('[upload] not a decodable image:', sharpErr.message)
+            return res.status(400).json({ ok: false, error: `Not a valid image file: ${String(file.originalname).slice(0, 100)}` })
           }
         }
         const prefix = isVideo ? 'videos/' : ''
@@ -1349,7 +1459,9 @@ try {
             reportError(new Error('Upload fell back to disk: ' + storageErr.message), { filename })
           }
         }
-        fs.writeFileSync(path.join(UPLOADS_DIR, filename), buffer)
+        const dest = path.join(UPLOADS_DIR, filename)
+        fs.mkdirSync(path.dirname(dest), { recursive: true }) // videos/ subfolder
+        fs.writeFileSync(dest, buffer)
         results.push({ url: `/uploads/${filename}`, type: isVideo ? 'video' : 'image', name: file.originalname })
       }
       res.json({ ok: true, results, paths: results.map(r => r.url) })
@@ -1612,7 +1724,7 @@ app.post('/api/products/admin', requireAdminAuth, (req, res)=>{
     res.json({ ok:true, message: existingIndex >= 0 ? 'Product updated' : 'Product created', product })
   } catch(e){
     reportError(e)
-    res.status(500).json({ ok:false, error: String(e) })
+    serverError(res, e)
   }
 })
 
@@ -1631,7 +1743,7 @@ app.delete('/api/products/admin', requireAdminAuth, async (req, res)=>{
     }
     res.json({ ok:true, message:'Product deleted' })
   } catch(e){
-    res.status(500).json({ ok:false, error: String(e) })
+    serverError(res, e)
   }
 })
 
@@ -1644,11 +1756,11 @@ app.get('/api/cache-metrics', requireAdminAuth, (_req,res)=>{
       if(keys.length >= 200) break
     }
     res.json({ ok:true, stats: CACHE_STATS, entries: keys, cacheSize: PRODUCT_CACHE.size })
-  }catch(e){ res.status(500).json({ ok:false, error: String(e) }) }
+  }catch(e){ serverError(res, e) }
 })
 
 app.post('/api/cache/clear', requireAdminAuth, (_req,res)=>{
-  try{ PRODUCT_CACHE.clear(); CACHE_STATS.hits = CACHE_STATS.misses = CACHE_STATS.requests = CACHE_STATS.totalResponseBytes = 0; res.json({ ok:true }) }catch(e){ res.status(500).json({ ok:false, error: String(e) }) }
+  try{ PRODUCT_CACHE.clear(); CACHE_STATS.hits = CACHE_STATS.misses = CACHE_STATS.requests = CACHE_STATS.totalResponseBytes = 0; res.json({ ok:true }) }catch(e){ serverError(res, e) }
 })
 
 app.post('/api/cache/prune', requireAdminAuth, (req,res)=>{
@@ -1667,7 +1779,7 @@ app.post('/api/cache/prune', requireAdminAuth, (req,res)=>{
       toRemove.forEach(r=> PRODUCT_CACHE.delete(r.k))
     }
     res.json({ ok:true, cacheSize: PRODUCT_CACHE.size })
-  }catch(e){ res.status(500).json({ ok:false, error: String(e) }) }
+  }catch(e){ serverError(res, e) }
 })
 
 // session logging endpoint for collaborative recommendations
@@ -1704,7 +1816,7 @@ app.get('/api/session-events', requireAdminAuth, (_req,res)=>{
     const pathS = path.join(__dirname, 'session_events.json')
     const existing = fs.existsSync(pathS) ? JSON.parse(fs.readFileSync(pathS,'utf8')||'[]') : []
     res.json({ ok:true, events: existing })
-  }catch(e){ res.status(500).json({ ok:false, error: String(e) }) }
+  }catch(e){ serverError(res, e) }
 })
 
 // admin endpoint to read co-occurrence counts
@@ -1712,7 +1824,7 @@ app.get('/api/cooccurrence', requireAdminAuth, (_req,res)=>{
   try{
     const co = loadCooc()
     res.json({ ok:true, co })
-  }catch(e){ res.status(500).json({ ok:false, error: String(e) }) }
+  }catch(e){ serverError(res, e) }
 })
 
 // Full-text search endpoint
@@ -1745,7 +1857,7 @@ app.get('/api/search', (req,res)=>{
     const limit = Math.min(Number(req.query.limit)||20, 50)
     const results = scored.slice(0,limit).map(s=>s.p)
     res.json({ ok:true, query:q, total:scored.length, results })
-  }catch(e){ res.status(500).json({ ok:false, error: String(e) }) }
+  }catch(e){ serverError(res, e) }
 })
 
 // Resolve userId from session cookie (Supabase JWT or bcrypt JWT).
@@ -1879,7 +1991,7 @@ app.get('/api/orders', async(req,res)=>{
     }
     const orders = await fallbackOrdersForUser(userId)
     res.json({ ok:true, orders, total: orders.length })
-  }catch(e){ res.status(500).json({ ok:false, error: String(e) }) }
+  }catch(e){ serverError(res, e) }
 })
 
 app.get('/api/orders/:orderId', async(req,res)=>{
@@ -1895,7 +2007,7 @@ app.get('/api/orders/:orderId', async(req,res)=>{
     const order = await fallbackOrderById(orderId)
     if(!order || order.userId !== userId) return res.status(404).json({ ok:false, error:'Order not found' })
     res.json({ ok:true, order })
-  }catch(e){ res.status(500).json({ ok:false, error: String(e) }) }
+  }catch(e){ serverError(res, e) }
 })
 
 // Re-derives each cart line's price from the authoritative catalog / custom-order
@@ -2026,7 +2138,7 @@ app.post('/api/orders', mutationRateLimit, async(req,res)=>{
     res.status(201).json({ ok:true, order })
   }catch(e){
     reportError(e)
-    res.status(500).json({ ok:false, error: String(e) })
+    serverError(res, e)
   }
 })
 
@@ -2057,11 +2169,25 @@ app.get('/api/admin/orders', requireAdminAuth, async(req,res)=>{
     if(to)   all = all.filter(o=>new Date(o.createdAt)<=new Date(to+'T23:59:59.999Z'))
     if(q){ const ql=q.toLowerCase(); all=all.filter(o=>(o.userEmail||'').toLowerCase().includes(ql)||(`${o.shipping?.firstName||''} ${o.shipping?.lastName||''}`).toLowerCase().includes(ql)) }
     res.json({ok:true, orders: all.slice(offset, offset+limit), total: all.length, page, limit})
-  }catch(e){ res.status(500).json({ok:false,error:String(e)}) }
+  }catch(e){ serverError(res, e) }
 })
 
 // Traffic summary for the admin Traffic section. Rows are aggregated here
 // rather than in SQL so the table needs nothing beyond traffic-setup.sql.
+// Admin activity log: newest first, up to 200.
+app.get('/api/admin/audit', requireAdminAuth, async (req, res) => {
+  try {
+    if (supabase && !_auditTableMissing) {
+      const { data, error } = await supabase.from('admin_audit')
+        .select('at, action, target, detail, ip, country, user_agent').order('at', { ascending: false }).limit(200)
+      if (!error) return res.json({ ok: true, storage: 'database', entries: data || [] })
+      if (/admin_audit|relation|does not exist|schema cache/i.test(error.message)) _auditTableMissing = true
+      else console.warn('[audit] read failed:', error.message)
+    }
+    res.json({ ok: true, storage: supabase ? 'memory-table-missing' : 'memory', entries: _auditMem })
+  } catch (e) { serverError(res, e) }
+})
+
 app.get('/api/admin/traffic', requireAdminAuth, async (req, res) => {
   try {
     const days = Math.min(365, Math.max(1, parseInt(req.query.days) || 30))
@@ -2124,7 +2250,7 @@ app.get('/api/admin/traffic', requireAdminAuth, async (req, res) => {
       sources: count(r => r.source === 'Internal' ? null : r.source, 15),
       devices: count(r => r.device, 5),
     })
-  } catch (e) { res.status(500).json({ ok: false, error: String(e) }) }
+  } catch (e) { serverError(res, e) }
 })
 
 // CSV export — must be before /:orderId routes so "export" isn't matched as an ID
@@ -2171,7 +2297,7 @@ app.get('/api/admin/orders/export', requireAdminAuth, async(req,res)=>{
     res.setHeader('Content-Type','text/csv; charset=utf-8')
     res.setHeader('Content-Disposition',`attachment; filename="${filename}"`)
     res.send('﻿'+csv) // BOM so Excel opens UTF-8 correctly
-  }catch(e){ res.status(500).json({ok:false,error:String(e)}) }
+  }catch(e){ serverError(res, e) }
 })
 
 app.patch('/api/admin/orders/:orderId/payment', requireAdminAuth, async(req,res)=>{
@@ -2187,7 +2313,7 @@ app.patch('/api/admin/orders/:orderId/payment', requireAdminAuth, async(req,res)
     const updated = await fallbackOrderUpdate(orderId, { status, updatedAt: new Date().toISOString() })
     if(updated) return res.json({ok:true,order:updated})
     res.status(404).json({ok:false,error:'Order not found'})
-  }catch(e){ reportError(e); res.status(500).json({ok:false,error:String(e)}) }
+  }catch(e){ serverError(res, e) }
 })
 
 app.patch('/api/admin/orders/:orderId/status', requireAdminAuth, async(req,res)=>{
@@ -2204,7 +2330,7 @@ app.patch('/api/admin/orders/:orderId/status', requireAdminAuth, async(req,res)=
     const updated = await fallbackOrderUpdate(orderId, { status, updatedAt: new Date().toISOString() })
     if(updated) return res.json({ok:true,order:updated})
     res.status(404).json({ok:false,error:'Order not found'})
-  }catch(e){ reportError(e); res.status(500).json({ok:false,error:String(e)}) }
+  }catch(e){ serverError(res, e) }
 })
 
 // ─── Auth ─────────────────────────────────────────────────────────────────────
@@ -2283,7 +2409,7 @@ if(supabase){
         message: needsVerification ? 'Check your email to verify your account before signing in.' : undefined,
         user: fmtUser(data.user)
       })
-    }catch(e){ res.status(500).json({ok:false,error:String(e)}) }
+    }catch(e){ serverError(res, e) }
   })
 
   app.post('/api/auth/login', async(req,res)=>{
@@ -2294,7 +2420,7 @@ if(supabase){
       if(error) return res.status(401).json({ok:false,error:error.message})
       setSession(req, res, data.session)
       res.json({ok:true, user:fmtUser(data.user)})
-    }catch(e){ res.status(500).json({ok:false,error:String(e)}) }
+    }catch(e){ serverError(res, e) }
   })
 
   app.get('/api/auth/me', async(req,res)=>{
@@ -2302,7 +2428,7 @@ if(supabase){
       const user = await resolveUser(req,res)
       if(!user) return res.status(401).json({ok:false,error:'Not authenticated'})
       res.json({ok:true, user:fmtUser(user)})
-    }catch(e){ res.status(500).json({ok:false,error:String(e)}) }
+    }catch(e){ serverError(res, e) }
   })
 
   // Exchange access+refresh tokens (from email confirmation hash) for httpOnly cookies.
@@ -2315,7 +2441,7 @@ if(supabase){
       if(error || !data?.session) return res.status(401).json({ok:false,error:'Invalid or expired token'})
       setSession(req, res, data.session)
       res.json({ok:true, user:fmtUser(data.user)})
-    }catch(e){ res.status(500).json({ok:false,error:String(e)}) }
+    }catch(e){ serverError(res, e) }
   })
 
   // Backs the /verify page above — does the actual token_hash verification
@@ -2330,7 +2456,7 @@ if(supabase){
       if(error || !data?.session) return res.status(401).json({ok:false,error:'This link has expired or was already used'})
       setSession(req, res, data.session)
       res.json({ok:true, user:fmtUser(data.user)})
-    }catch(e){ res.status(500).json({ok:false,error:String(e)}) }
+    }catch(e){ serverError(res, e) }
   })
 
   // Silent refresh — called by client pages to renew access token using the httpOnly refresh cookie.
@@ -2343,7 +2469,7 @@ if(supabase){
       if(error || !data?.session){ clearSession(res); return res.status(401).json({ok:false,error:'Session expired — please log in again'}) }
       setSession(req, res, data.session)
       res.json({ok:true, user:fmtUser(data.user)})
-    }catch(e){ res.status(500).json({ok:false,error:String(e)}) }
+    }catch(e){ serverError(res, e) }
   })
 
   app.post('/api/auth/logout', async(req,res)=>{
@@ -2365,7 +2491,7 @@ if(supabase){
       const{data,error}=await supabase.auth.admin.updateUserById(user.id,{user_metadata:meta})
       if(error) return res.status(500).json({ok:false,error:error.message})
       res.json({ok:true, user:fmtUser(data.user)})
-    }catch(e){ res.status(500).json({ok:false,error:String(e)}) }
+    }catch(e){ serverError(res, e) }
   })
 
 
@@ -2392,7 +2518,7 @@ if(supabase){
       const { error } = await supabase.auth.admin.updateUserById(user.id,{password:req.body.password})
       if(error) return res.status(500).json({ok:false,error:error.message})
       res.json({ok:true})
-    }catch(e){ res.status(500).json({ok:false,error:String(e)}) }
+    }catch(e){ serverError(res, e) }
   })
 
 } else {
@@ -2420,7 +2546,7 @@ if(supabase){
         saveUsersList([...users,user])
         res.cookie(COOKIE_ACCESS,sign(user),co)
         res.status(201).json({ok:true,user:safe(user)})
-      }catch(e){ res.status(500).json({ok:false,error:String(e)}) }
+      }catch(e){ serverError(res, e) }
     })
     app.post('/api/auth/login', async(req,res)=>{
       try{
@@ -2431,7 +2557,7 @@ if(supabase){
         if(!(await bcrypt.compare(password,user.passwordHash))) return res.status(401).json({ok:false,error:'Incorrect password'})
         res.cookie(COOKIE_ACCESS,sign(user),co)
         res.json({ok:true,user:safe(user)})
-      }catch(e){ res.status(500).json({ok:false,error:String(e)}) }
+      }catch(e){ serverError(res, e) }
     })
     app.get('/api/auth/me',(req,res)=>{
       try{
@@ -2440,7 +2566,7 @@ if(supabase){
         const user=loadUsers().find(u=>u.id===p.id)
         if(!user) return res.status(401).json({ok:false,error:'Account not found'})
         res.json({ok:true,user:safe(user)})
-      }catch(e){ res.status(500).json({ok:false,error:String(e)}) }
+      }catch(e){ serverError(res, e) }
     })
     app.post('/api/auth/logout',(_req,res)=>{ res.clearCookie(COOKIE_ACCESS,{path:'/'}); res.json({ok:true}) })
     // Local fallback has no email service: accept the request without revealing anything.
@@ -2460,7 +2586,7 @@ if(supabase){
         users[idx].passwordHash=await bcrypt.hash(req.body.password,10)
         saveUsersList(users)
         res.json({ok:true})
-      }catch(e){ res.status(500).json({ok:false,error:String(e)}) }
+      }catch(e){ serverError(res, e) }
     })
     app.patch('/api/auth/profile',(req,res)=>{
       try{
@@ -2472,7 +2598,7 @@ if(supabase){
         ;['firstName','lastName','phone'].forEach(k=>{ if(req.body[k]!==undefined) users[idx][k]=String(req.body[k]).slice(0,_lens[k]) })
         saveUsersList(users)
         res.json({ok:true,user:safe(users[idx])})
-      }catch(e){ res.status(500).json({ok:false,error:String(e)}) }
+      }catch(e){ serverError(res, e) }
     })
   }catch(e){
     const err=(_,res)=>res.status(501).json({ok:false,error:'Auth unavailable'})
@@ -2593,7 +2719,7 @@ app.post('/api/custom-config', requireAdminAuth, async (req, res) => {
     if(error) return res.status(500).json({ ok:false, error:error.message })
     res.json({ ok:true, garments:data.garments, fabrics:data.fabrics, delivery:data.delivery })
   }catch(e){
-    res.status(500).json({ ok:false, error:String(e) })
+    serverError(res, e)
   }
 })
 
@@ -2617,7 +2743,7 @@ app.get('/api/health', (req,res)=>{
   try{
     const products = loadData()
     res.json({ ok:true, uptime: process.uptime(), products: products.length, cacheSize: PRODUCT_CACHE.size, ts: Date.now() })
-  }catch(e){ res.status(500).json({ ok:false, error: String(e) }) }
+  }catch(e){ serverError(res, e) }
 })
 
 // 404 — registered after every route/static handler above, so anything that
@@ -2639,6 +2765,10 @@ if (process.env.SENTRY_DSN) Sentry.setupExpressErrorHandler(app)
 app.use((err, req, res, _next) => {
   console.error('[unhandled]', err)
   if (res.headersSent) return
+  // Body-parser errors are the client's fault: say so instead of "Internal server error".
+  if (err.type === 'entity.parse.failed') return res.status(400).json({ ok: false, error: 'Invalid request body' })
+  if (err.type === 'entity.too.large') return res.status(413).json({ ok: false, error: 'Request too large' })
+  reportError(err)
   res.status(err.status || 500).json({ ok: false, error: 'Internal server error' })
 })
 

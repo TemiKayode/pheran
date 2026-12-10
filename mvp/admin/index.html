@@ -256,6 +256,19 @@
     .tr-row-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .tr-row-num{font-variant-numeric:tabular-nums;font-weight:600;color:var(--text)}
     .tr-row-sub{font-variant-numeric:tabular-nums;color:var(--text-2);font-size:.75rem;min-width:56px;text-align:right}
+    .ac-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius);overflow:hidden;font-size:.85rem}
+    .ac-table th{text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-2);padding:10px 14px;border-bottom:1px solid var(--gray-200);background:var(--gray-50,#fafafa)}
+    .ac-table td{padding:10px 14px;border-bottom:1px solid var(--gray-100,#f1f1f1);vertical-align:top}
+    .ac-table tr:last-child td{border-bottom:0}
+    .ac-what{font-weight:600;color:var(--text)}
+    .ac-sub{color:var(--text-2);font-size:.78rem;margin-top:2px;word-break:break-word}
+    .ac-bad .ac-what{color:#b42318}
+    @media (max-width:640px){
+      .ac-table thead{display:none}
+      .ac-table,.ac-table tbody,.ac-table tr,.ac-table td{display:block;width:100%}
+      .ac-table tr{border-bottom:1px solid var(--gray-200);padding:8px 0}
+      .ac-table td{border:0;padding:2px 14px}
+    }
     .tr-empty{color:var(--text-2);font-size:.85rem;padding:6px 0}
     .tr-note{background:#FFF8EC;border:1px solid #F3D9AE;color:#6B4A12;border-radius:var(--radius);padding:14px 16px;font-size:.85rem;line-height:1.5;margin-bottom:16px}
     .tr-note code{background:#fff;padding:1px 5px;border-radius:4px;font-size:.8rem}
@@ -283,6 +296,7 @@
   <button class="mobile-tab" data-section="traffic" onclick="showSection('traffic')">Traffic</button>
   <button class="mobile-tab" data-section="custom" onclick="showSection('custom')">Custom Orders</button>
   <button class="mobile-tab" data-section="site" onclick="showSection('site')">Site content</button>
+  <button class="mobile-tab" data-section="activity" onclick="showSection('activity')">Activity</button>
 </nav>
 
 <div class="shell">
@@ -309,6 +323,10 @@
     <button class="nav-item" id="nav-site" onclick="showSection('site')">
       <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"/></svg>
       Site content
+    </button>
+    <button class="nav-item" id="nav-activity" onclick="showSection('activity')">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+      Activity
     </button>
     <div class="nav-divider"></div>
     <div class="sidebar-label">Quick Links</div>
@@ -399,6 +417,18 @@
       </div>
       <p class="sc-hint" style="margin-top:-14px">Delivery prices, the homepage video and the photos on the homepage, About page and guides. Uploads are kept as drafts until you press <strong>Save changes</strong>; then the website shows them straight away. Product photos and videos are edited under Products.</p>
       <div id="site-body"><p class="sc-hint">Loading…</p></div>
+    </div>
+
+    <!-- Activity section -->
+    <div id="section-activity" style="display:none">
+      <div class="page-header">
+        <h1 class="page-title">Activity</h1>
+        <div class="header-actions">
+          <button class="btn btn-secondary" onclick="loadActivity()">Refresh</button>
+        </div>
+      </div>
+      <p class="sc-hint" style="margin-top:-14px">Sign-ins, failed sign-ins and changes made in this admin, newest first. Check here if you ever suspect someone else has your PIN.</p>
+      <div id="activity-body"><p class="sc-hint">Loading…</p></div>
     </div>
 
     <!-- Traffic section -->
@@ -962,6 +992,56 @@ function toast(msg, type = '') {
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel() })
 
+/* ── Activity log ──────────────────────────────────────────────────── */
+const AC_LABELS = {
+  login: 'Signed in', login_fail: 'Failed sign-in', lockout: 'Locked out after too many failed sign-ins', logout: 'Signed out',
+  product_save: 'Saved product', product_delete: 'Deleted product', order_status: 'Changed order status',
+  order_payment: 'Updated order payment', orders_export: 'Exported orders', site_content: 'Saved site content',
+  upload: 'Uploaded files', custom_orders_settings: 'Saved custom-order settings', cache: 'Cleared product cache',
+}
+function acDevice(ua) {
+  ua = ua || ''
+  const os = /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : ''
+  const br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : ''
+  return [br, os].filter(Boolean).join(' on ') || (ua ? ua.slice(0, 40) : 'Unknown')
+}
+function acDetail(e) {
+  const d = e.detail || {}
+  const bits = []
+  if (e.target) bits.push(e.target)
+  if (d.title) bits.push(d.title)
+  if (d.status) bits.push('→ ' + d.status.replace(/_/g, ' '))
+  if (e.action === 'order_payment') bits.push(d.confirmed ? 'payment confirmed' : 'payment unconfirmed')
+  if (d.files && d.files.length) bits.push(d.files.join(', '))
+  if (d.email) bits.push('email tried: ' + d.email)
+  return bits.join(' · ')
+}
+async function loadActivity() {
+  const body = document.getElementById('activity-body')
+  try {
+    const r = await fetch('/api/admin/audit', { credentials: 'same-origin' })
+    if (r.status === 401) { location.href = '/admin/login'; return }
+    const j = await r.json()
+    if (!j.ok) throw new Error(j.error || 'Could not load activity')
+    const note = j.storage === 'memory-table-missing'
+      ? '<p class="sc-hint" style="color:#b54708">Showing only activity since the server last restarted. To keep a permanent record, run <code>audit-setup.sql</code> once in the Supabase SQL editor.</p>'
+      : ''
+    if (!j.entries.length) { body.innerHTML = note + '<p class="sc-hint">No activity yet.</p>'; return }
+    body.innerHTML = note + '<table class="ac-table"><thead><tr><th>When</th><th>What</th><th>Where</th><th>Device</th></tr></thead><tbody>' +
+      j.entries.map(e => {
+        const when = new Date(e.at)
+        const bad = e.action === 'login_fail' || e.action === 'lockout'
+        return '<tr class="' + (bad ? 'ac-bad' : '') + '">' +
+          '<td>' + esc(when.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })) + '<div class="ac-sub">' + esc(when.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })) + '</div></td>' +
+          '<td><div class="ac-what">' + esc(AC_LABELS[e.action] || e.action) + '</div>' + (acDetail(e) ? '<div class="ac-sub">' + esc(acDetail(e)) + '</div>' : '') + '</td>' +
+          '<td>' + esc(e.country || '—') + '<div class="ac-sub">' + esc(e.ip || '') + '</div></td>' +
+          '<td>' + esc(acDevice(e.user_agent)) + '</td></tr>'
+      }).join('') + '</tbody></table>'
+  } catch (err) {
+    body.innerHTML = '<p class="sc-hint">' + esc(err.message) + '</p>'
+  }
+}
+
 /* ── Section switching ─────────────────────────────────────────────── */
 function showSection(name) {
   document.getElementById('section-products').style.display = name === 'products' ? '' : 'none'
@@ -971,7 +1051,10 @@ function showSection(name) {
   document.getElementById('nav-traffic').classList.toggle('active',  name === 'traffic')
   document.getElementById('section-site').style.display     = name === 'site'     ? '' : 'none'
   document.getElementById('nav-site').classList.toggle('active',     name === 'site')
+  document.getElementById('section-activity').style.display = name === 'activity' ? '' : 'none'
+  document.getElementById('nav-activity').classList.toggle('active', name === 'activity')
   if (name === 'site') loadSiteSettings()
+  if (name === 'activity') loadActivity()
   if (name === 'traffic') loadTraffic()
   document.querySelectorAll('.mobile-tab').forEach(t => {
     const on = t.dataset.section === name
