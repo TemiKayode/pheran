@@ -526,6 +526,167 @@ app.use((req, res, next) => {
   next()
 })
 
+// ── Site content (admin → Site content) ───────────────────────────────────
+// Delivery prices and times, the homepage hero video, and the fixed images on
+// the homepage, About page and guides. Pages carry markers: data-site="key"
+// on delivery text, data-slot="key" on images. renderSitePage() fills them in
+// as each page is served, so changes show without a redeploy and without a
+// flash of the old content.
+// Stored as one JSON file in the product-images storage bucket, so no extra
+// database table is needed. Cached here and re-read every minute so both
+// replicas pick up a change.
+const SITE_SLOTS = {
+  'home-hero':         { page: 'Homepage', name: 'Hero image (phones, and before the video starts)', def: '/media/hero-poster.jpg', sizes: '(min-width: 1024px) 50vw, 100vw' },
+  'home-collection-1': { page: 'Homepage', name: 'Collections: Gowns & Dresses', def: '/img-red-gown-front.jpg', sizes: '(min-width: 1024px) 33vw, 100vw' },
+  'home-collection-2': { page: 'Homepage', name: 'Collections: Two-piece Sets', def: '/img-wine-pinstripe.jpg', sizes: '(min-width: 1024px) 33vw, 100vw' },
+  'home-collection-3': { page: 'Homepage', name: 'Collections: Made for You', def: '/img-mono-print-peplum-set.jpg', sizes: '(min-width: 1024px) 33vw, 100vw' },
+  'home-signature-1':  { page: 'Homepage', name: 'Three ways to arrive: first', def: '/img-red-gown-side.webp', sizes: '(min-width: 1024px) 33vw, 100vw' },
+  'home-signature-2':  { page: 'Homepage', name: 'Three ways to arrive: second', def: '/img-wine-pinstripe.webp', sizes: '(min-width: 1024px) 33vw, 100vw' },
+  'home-signature-3':  { page: 'Homepage', name: 'Three ways to arrive: third', def: '/img-grey-linen-front.webp', sizes: '(min-width: 1024px) 33vw, 100vw' },
+  'home-bespoke':      { page: 'Homepage', name: 'Bespoke band', def: '/img-brown-shirt-trouser-set.jpg', sizes: '(min-width: 1024px) 50vw, 100vw' },
+  'home-journal-1':    { page: 'Homepage', name: 'Journal: What to wear to an owambe', def: '/img-red-gown-front.jpg', sizes: '(min-width: 1024px) 33vw, 100vw' },
+  'home-journal-2':    { page: 'Homepage', name: 'Journal: Custom aso-oke dresses', def: '/img-mono-print-peplum-set.jpg', sizes: '(min-width: 1024px) 33vw, 100vw' },
+  'home-journal-3':    { page: 'Homepage', name: 'Journal: What a bespoke gown costs', def: '/img-red-gown-side.jpg', sizes: '(min-width: 1024px) 33vw, 100vw' },
+  'about-founder':     { page: 'About', name: 'Founder photo', def: '/owner.jpg', sizes: '(min-width: 1024px) 50vw, 100vw' },
+  'about-studio':      { page: 'About', name: 'Studio photo', def: '/img-wine-pinstripe.jpg', sizes: '(min-width: 1024px) 50vw, 100vw' },
+  'guide-owambe-1':    { page: 'Guides', name: 'Owambe guide: first look', def: 'https://mowkcvzulxdvfcyqftkd.supabase.co/storage/v1/object/public/product-images/img-red-gown-front.jpg', sizes: '(min-width: 1024px) 50vw, 100vw' },
+  'guide-owambe-2':    { page: 'Guides', name: 'Owambe guide: second look', def: 'https://mowkcvzulxdvfcyqftkd.supabase.co/storage/v1/object/public/product-images/img-wine-pinstripe.jpg', sizes: '(min-width: 1024px) 50vw, 100vw' },
+  'guide-gown-1':      { page: 'Guides', name: 'Gown cost guide', def: 'https://mowkcvzulxdvfcyqftkd.supabase.co/storage/v1/object/public/product-images/img-red-gown-side.jpg', sizes: '(min-width: 1024px) 50vw, 100vw' },
+}
+const SITE_DEFAULTS = {
+  delivery: {
+    standard: { label: 'Standard delivery', eta: '3–5 business days', fee: 1500 },
+    express:  { label: 'Express delivery',  eta: '1–2 business days', fee: 3500 },
+    freeOver: 100000, // 0 = no free delivery
+  },
+}
+const SITE_FILE = 'settings/site.json'
+const SITE_LOCAL_PATH = process.env.SITE_SETTINGS_PATH || path.join(__dirname, 'site-settings.json')
+const SITE_URL_RE = /^(https:\/\/[a-z0-9]{20}\.supabase\.co\/storage\/v1\/object\/public\/[A-Za-z0-9._~%\/-]+|\/uploads\/[A-Za-z0-9._-]+)$/
+let _site = null
+
+function _siteStr(v, n) { return typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n) : '' }
+function _siteMoney(v, d, max) { const x = Math.round(Number(v)); return v !== '' && v != null && Number.isFinite(x) && x >= 0 && x <= max ? x : d }
+// Validates anything (stored file or admin input) into a complete settings object.
+function siteMerge(raw) {
+  raw = raw && typeof raw === 'object' ? raw : {}
+  const D = SITE_DEFAULTS.delivery, rd = raw.delivery || {}
+  const opt = (r, d) => ({ label: _siteStr(r?.label, 60) || d.label, eta: _siteStr(r?.eta, 60) || d.eta, fee: _siteMoney(r?.fee, d.fee, 10000000) })
+  const url = u => typeof u === 'string' && SITE_URL_RE.test(u) ? u : ''
+  const images = {}
+  for (const k of Object.keys(SITE_SLOTS)) {
+    const v = raw.images?.[k]
+    if (v && url(v.url)) images[k] = { url: url(v.url), alt: _siteStr(v.alt, 200) }
+  }
+  const video = url(raw.hero?.video)
+  return {
+    delivery: { standard: opt(rd.standard, D.standard), express: opt(rd.express, D.express), freeOver: _siteMoney(rd.freeOver, D.freeOver, 100000000) },
+    hero: { video: /\.(mp4|webm|mov)$/i.test(video) ? video : '' },
+    images,
+    updatedAt: _siteStr(raw.updatedAt, 40) || null,
+  }
+}
+function getSite() { return _site || siteMerge({}) }
+async function refreshSite() {
+  try {
+    let raw = null
+    if (supabase) {
+      const { data, error } = await supabase.storage.from('product-images').download(SITE_FILE)
+      if (!error && data) raw = JSON.parse(await data.text())
+      // A missing file (nothing saved yet) also comes back as an error: keep defaults.
+      else if (_site) return
+    } else if (fs.existsSync(SITE_LOCAL_PATH)) {
+      raw = JSON.parse(fs.readFileSync(SITE_LOCAL_PATH, 'utf8'))
+    }
+    _site = siteMerge(raw)
+  } catch (e) { console.warn('[site] could not load settings:', e.message) }
+}
+async function saveSite(settings) {
+  const body = JSON.stringify(settings, null, 2)
+  if (supabase) {
+    const { error } = await supabase.storage.from('product-images')
+      .upload(SITE_FILE, Buffer.from(body), { contentType: 'application/json', upsert: true, cacheControl: '0' })
+    if (error) throw new Error(error.message)
+  } else {
+    fs.writeFileSync(SITE_LOCAL_PATH, body)
+  }
+  _site = settings
+}
+setInterval(() => { refreshSite() }, 60000).unref()
+
+function _naira(n) { return n ? '₦' + Number(n).toLocaleString('en-NG') : 'Free' }
+function siteTexts(d) {
+  const std = d.standard, exp = d.express, free = d.freeOver > 0, over = _naira(d.freeOver)
+  return {
+    'banner': free ? `Free delivery on orders over ${over}` : `Delivery across Nigeria from ${_naira(std.fee)}`,
+    'free-short': free ? `Free over ${over}` : `From ${_naira(std.fee)}`,
+    'free-long': free ? `Free delivery over ${over}` : `Delivery from ${_naira(std.fee)}`,
+    'std-line': `${std.label}: ${std.eta} · ${_naira(std.fee)}`,
+    'exp-line': `${exp.label}: ${exp.eta} · ${_naira(exp.fee)}`,
+    'free-line': free ? `Free delivery on orders over ${over}` : 'Delivery is charged on every order',
+    'faq-times': `${std.label} takes ${std.eta}. ${exp.label} takes ${exp.eta}.`,
+    'faq-free': free
+      ? `Yes! Orders over ${over} qualify for free ${std.label.toLowerCase()}. ${exp.label} is always ${_naira(exp.fee)} regardless of order value.`
+      : `Not at the moment. ${std.label} is ${_naira(std.fee)} and ${exp.label.toLowerCase()} is ${_naira(exp.fee)}.`,
+    'std-label': std.label, 'std-eta': std.eta, 'std-price': _naira(std.fee),
+    'exp-label': exp.label, 'exp-eta': exp.eta, 'exp-price': _naira(exp.fee),
+  }
+}
+// Fee for an order, shared by the server's order total (and mirrored in checkout/cart JS).
+function deliveryFeeFor(method, subtotal) {
+  const d = getSite().delivery
+  if (method === 'international') return 0
+  if (method === 'express') return d.express.fee
+  return d.freeOver > 0 && subtotal >= d.freeOver ? 0 : d.standard.fee
+}
+function renderSitePage(html) {
+  const s = getSite(), t = siteTexts(s.delivery)
+  html = html.replace(/(<([a-z][a-z0-9]*)\b[^>]*\sdata-site="([a-z-]+)"[^>]*>)[^<]*(<\/\2>)/g,
+    (m, open, _tag, key, close) => key in t ? open + escHtml(t[key]) + close : m)
+  html = html.replace(/<picture data-slot="([a-z0-9-]+)"[^>]*>[\s\S]*?<\/picture>|<img data-slot="([a-z0-9-]+)"[^>]*>/g, (m, pk, ik) => {
+    const key = pk || ik, o = s.images[key]
+    if (!o) return m
+    const img = pk ? (m.match(/<img\b[^>]*>/) || [''])[0] : m
+    if (!img) return m
+    const set = imgSrcset(o.url)
+    let tag = img.replace(/\s(src|srcset|sizes)="[^"]*"/g, '')
+    if (o.alt) tag = tag.replace(/\salt="[^"]*"/, ' alt="' + escAttr(o.alt) + '"')
+    tag = tag.replace(/^<img\b/, `<img src="${escAttr(imgUrl(o.url, 800))}"` + (set ? ` srcset="${escAttr(set)}" sizes="${SITE_SLOTS[key].sizes}"` : ''))
+    return pk ? `<picture data-slot="${key}">${tag}</picture>` : tag
+  })
+  const pub = { delivery: s.delivery, heroVideo: s.hero.video, heroPoster: s.images['home-hero'] ? imgUrl(s.images['home-hero'].url, 1200) : '' }
+  return html.replace('</head>', `<script>window.PHERAN_SITE=${JSON.stringify(pub).replace(/</g, '\\u003c')}</script>\n</head>`)
+}
+const _pageTemplates = new Map()
+function sendSitePage(res, file, status) {
+  try {
+    let tpl = _pageTemplates.get(file)
+    if (!tpl) { tpl = fs.readFileSync(path.join(_MVR, file), 'utf8'); _pageTemplates.set(file, tpl) }
+    res.status(status || 200)
+    res.setHeader('Content-Type', 'text/html; charset=utf-8')
+    res.setHeader('Cache-Control', 'no-cache, must-revalidate')
+    res.send(renderSitePage(tpl))
+  } catch (e) {
+    res.status(status || 200).sendFile(path.join(_MVR, file))
+  }
+}
+
+app.get('/api/admin/site-settings', requireAdminAuth, async (req, res) => {
+  await refreshSite()
+  res.json({ ok: true, settings: getSite(), slots: SITE_SLOTS, defaults: SITE_DEFAULTS, storage: supabase ? 'supabase' : 'local' })
+})
+app.put('/api/admin/site-settings', requireAdminAuth, async (req, res) => {
+  try {
+    const settings = siteMerge(req.body)
+    settings.updatedAt = new Date().toISOString()
+    await saveSite(settings)
+    res.json({ ok: true, settings })
+  } catch (e) {
+    reportError(e)
+    res.status(500).json({ ok: false, error: 'Could not save: ' + e.message })
+  }
+})
+
 // ── Clean URL page routes ─────────────────────────────────────────────────
 // Registered BEFORE static so these routes take precedence over .html file serving.
 // Visitors always see clean paths like /shop, not /mvp/category.html
@@ -558,7 +719,7 @@ for (const [route, file] of Object.entries(_PAGES)) {
   // /product is server-rendered per-product below instead of served as a
   // static file — skip the generic handler so that one wins.
   // /product and /shop are served by their own handlers below.
-  if (route !== '/product' && route !== '/shop') app.get(route, (_req, res) => res.sendFile(path.join(_MVR, file)))
+  if (route !== '/product' && route !== '/shop') app.get(route, (_req, res) => sendSitePage(res, file))
   if ('/' + file !== route) {
     // 302, not 301: a 301 gets cached by the browser near-permanently, so any
     // future bug in this redirect (like the query-string one above) would stay
@@ -648,7 +809,7 @@ app.get('/product', (req, res) => {
     }
     res.setHeader('Content-Type', 'text/html; charset=utf-8')
     res.setHeader('Cache-Control', 'no-cache, must-revalidate')
-    res.send(html)
+    res.send(renderSitePage(html))
   } catch (e) {
     res.sendFile(path.join(_MVR, 'product.html'))
   }
@@ -773,7 +934,7 @@ app.get('/shop', (req, res) => {
     }
     res.setHeader('Content-Type', 'text/html; charset=utf-8')
     res.setHeader('Cache-Control', 'no-cache, must-revalidate')
-    res.send(html)
+    res.send(renderSitePage(html))
   } catch (e) {
     res.sendFile(path.join(_MVR, 'category.html'))
   }
@@ -1741,7 +1902,7 @@ app.post('/api/orders', mutationRateLimit, async(req,res)=>{
     if(priced.error) return res.status(400).json({ ok:false, error: priced.error })
     const items = priced.items
     const subtotal = items.reduce((s,i)=>s+(i.price*i.qty),0)
-    const deliveryFee = deliveryMethod==='express' ? 3500 : deliveryMethod==='international' ? 0 : (subtotal>=100000 ? 0 : 1500)
+    const deliveryFee = deliveryFeeFor(deliveryMethod, subtotal)
     const safeShipping = {
       firstName: String(shipping.firstName||'').slice(0,60),
       lastName:  String(shipping.lastName||'').slice(0,60),
@@ -2413,7 +2574,7 @@ app.get('/api/health', (req,res)=>{
 // gets the branded page instead of Express's bare "Cannot GET /..." default.
 app.use((req, res) => {
   if (req.path.startsWith('/api/')) return res.status(404).json({ ok: false, error: 'Not found' })
-  res.status(404).sendFile(path.join(_MVR, '404.html'))
+  sendSitePage(res, '404.html', 404)
 })
 
 // Reports anything that reaches Express's error-handling chain to Sentry, then
@@ -2431,7 +2592,7 @@ app.use((err, req, res, _next) => {
 })
 
 const PORT = process.env.PORT || 4000
-Promise.all([syncFromSupabase(), ensureStorageBucket()]).then(()=>{
+Promise.all([syncFromSupabase(), ensureStorageBucket(), refreshSite()]).then(()=>{
   app.listen(PORT, ()=> {
     console.log('PHERAN mock server running on port', PORT)
     setTimeout(() => prewarmImages(loadData()).catch(e => console.warn('[img] prewarm failed:', e.message)), 2000)

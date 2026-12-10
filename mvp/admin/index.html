@@ -206,6 +206,33 @@
     .cfg-label{flex:1;min-width:0}
     .cfg-price{width:110px;flex-shrink:0}
     .cfg-row-del{background:#FEE2E2;color:var(--danger);border:1.5px solid #FECACA;width:32px;height:32px;border-radius:9px;cursor:pointer;flex-shrink:0;font-size:0.9rem;line-height:1}
+    /* SITE CONTENT */
+    .sc-card{background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+    .sc-card h2{font-size:1rem;font-weight:700;color:var(--text);margin-bottom:4px}
+    .sc-hint{color:var(--text-2);font-size:.8rem;line-height:1.5;margin-bottom:14px}
+    .sc-in{padding:8px 10px;border:1.5px solid var(--gray-200);border-radius:9px;font-family:inherit;font-size:.85rem;color:var(--text);background:#fff;outline:none;min-width:0;width:100%}
+    .sc-in:focus{border-color:var(--pm)}
+    .sc-del-grid{display:grid;grid-template-columns:90px minmax(0,1.2fr) minmax(0,1fr) 120px;gap:8px;align-items:center}
+    .sc-del-head{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-2)}
+    .sc-money{display:flex;align-items:center;gap:4px}
+    .sc-money span{color:var(--text-2);font-size:.85rem}
+    .sc-free{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:.88rem}
+    .sc-free input[type=number]{width:130px}
+    .sc-group{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-2);margin:16px 0 0}
+    .sc-slot{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--gray-100)}
+    .sc-thumb{width:88px;height:110px;object-fit:cover;border-radius:8px;background:var(--gray-100);display:block}
+    .sc-slot-name{font-weight:600;font-size:.88rem;color:var(--text)}
+    .sc-badge{font-size:.7rem;font-weight:700;color:var(--pm);background:var(--pl);padding:1px 7px;border-radius:99px;margin-left:6px;white-space:nowrap}
+    .sc-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+    .sc-file{position:relative;overflow:hidden}
+    .sc-file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+    .sc-video{width:100%;max-width:420px;max-height:240px;border-radius:10px;background:#000;display:block;margin-bottom:10px}
+    @media(max-width:600px){
+      .sc-del-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+      .sc-del-grid .sc-del-head{display:none}
+      .sc-del-grid .sc-rowlabel{grid-column:1/-1;margin-top:6px}
+      .sc-del-grid .sc-money{grid-column:1/-1}
+    }
     .cfg-row-del:hover{background:var(--danger);color:#fff}
 
     /* TRAFFIC */
@@ -255,6 +282,7 @@
   <button class="mobile-tab" data-section="orders" onclick="showSection('orders')">Orders</button>
   <button class="mobile-tab" data-section="traffic" onclick="showSection('traffic')">Traffic</button>
   <button class="mobile-tab" data-section="custom" onclick="showSection('custom')">Custom Orders</button>
+  <button class="mobile-tab" data-section="site" onclick="showSection('site')">Site content</button>
 </nav>
 
 <div class="shell">
@@ -277,6 +305,10 @@
     <button class="nav-item" id="nav-custom" onclick="showSection('custom')">
       <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.24-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.49l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.02-.397-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.43l1.004-.828c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.28Z"/><path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
       Custom Orders
+    </button>
+    <button class="nav-item" id="nav-site" onclick="showSection('site')">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"/></svg>
+      Site content
     </button>
     <div class="nav-divider"></div>
     <div class="sidebar-label">Quick Links</div>
@@ -352,6 +384,21 @@
       </div>
 
       <div id="orders-list" style="display:flex;flex-direction:column;gap:12px"></div>
+    </div>
+
+    <!-- Site content section -->
+    <div id="section-site" style="display:none">
+      <div class="page-header">
+        <h1 class="page-title">Site content</h1>
+        <div class="header-actions">
+          <button class="btn btn-primary" id="save-site-btn" onclick="saveSiteSettings()" disabled>
+            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path d="M4.5 12.75l6 6 9-13.5"/></svg>
+            Save changes
+          </button>
+        </div>
+      </div>
+      <p class="sc-hint" style="margin-top:-14px">Delivery prices, the homepage video and the photos on the homepage, About page and guides. Uploads are kept as drafts until you press <strong>Save changes</strong>; then the website shows them straight away. Product photos and videos are edited under Products.</p>
+      <div id="site-body"><p class="sc-hint">Loading…</p></div>
     </div>
 
     <!-- Traffic section -->
@@ -922,6 +969,9 @@ function showSection(name) {
   document.getElementById('section-custom').style.display   = name === 'custom'   ? '' : 'none'
   document.getElementById('section-traffic').style.display  = name === 'traffic'  ? '' : 'none'
   document.getElementById('nav-traffic').classList.toggle('active',  name === 'traffic')
+  document.getElementById('section-site').style.display     = name === 'site'     ? '' : 'none'
+  document.getElementById('nav-site').classList.toggle('active',     name === 'site')
+  if (name === 'site') loadSiteSettings()
   if (name === 'traffic') loadTraffic()
   document.querySelectorAll('.mobile-tab').forEach(t => {
     const on = t.dataset.section === name
@@ -933,6 +983,145 @@ function showSection(name) {
   document.getElementById('nav-custom').classList.toggle('active',   name === 'custom')
   if (name === 'orders') loadOrders()
   if (name === 'custom') loadCustomConfigAdmin()
+}
+
+/* ── Site content ───────────────────────────────────────────────────── */
+let siteState = null, siteSlots = {}, siteDirty = false, siteFreeAmount = 100000
+window.addEventListener('beforeunload', e => { if (siteDirty) { e.preventDefault(); e.returnValue = '' } })
+function siteMarkDirty() { siteDirty = true; document.getElementById('save-site-btn').disabled = false }
+const siteThumb = u => /^https:\/\/[a-z0-9]{20}\.supabase\.co\/storage\/v1\/object\/public\//.test(u) ? '/img?w=320&u=' + encodeURIComponent(u) : u
+async function loadSiteSettings() {
+  if (siteDirty && siteState) return renderSiteSettings() // keep unsaved edits when switching back
+  const box = document.getElementById('site-body')
+  try {
+    const r = await fetch('/api/admin/site-settings', { credentials: 'include' })
+    if (r.status === 401) { toast('Session expired — refresh and log in again', 'error'); return }
+    const d = await r.json()
+    if (!d.ok) throw new Error(d.error || 'unknown error')
+    siteState = d.settings; siteSlots = d.slots; siteDirty = false
+    if (siteState.delivery.freeOver > 0) siteFreeAmount = siteState.delivery.freeOver
+    document.getElementById('save-site-btn').disabled = true
+    renderSiteSettings()
+  } catch (e) { box.innerHTML = '<div class="tr-note">Couldn\'t load site content: ' + esc(e.message) + '</div>' }
+}
+function siteSetDelivery(kind, field, el) {
+  siteState.delivery[kind][field] = field === 'fee' ? Math.max(0, Math.round(Number(el.value) || 0)) : el.value
+  siteMarkDirty()
+}
+function siteSetFree(on) {
+  siteState.delivery.freeOver = on ? (siteFreeAmount || 100000) : 0
+  document.getElementById('sc-free-amount').disabled = !on
+  siteMarkDirty()
+}
+function siteSetFreeAmount(el) {
+  siteFreeAmount = Math.max(0, Math.round(Number(el.value) || 0))
+  if (document.getElementById('sc-free-on').checked) siteState.delivery.freeOver = siteFreeAmount
+  siteMarkDirty()
+}
+function renderSiteSettings() {
+  const d = siteState.delivery
+  const row = (k, title) => `
+    <div class="sc-rowlabel"><strong>${title}</strong></div>
+    <input class="sc-in" aria-label="${title}: name shown to customers" value="${esc(d[k].label)}" maxlength="60" oninput="siteSetDelivery('${k}','label',this)">
+    <input class="sc-in" aria-label="${title}: delivery time" value="${esc(d[k].eta)}" maxlength="60" oninput="siteSetDelivery('${k}','eta',this)">
+    <div class="sc-money"><span>₦</span><input class="sc-in" type="number" min="0" step="100" aria-label="${title}: price in naira" value="${d[k].fee}" oninput="siteSetDelivery('${k}','fee',this)"></div>`
+  const free = d.freeOver > 0
+  const video = siteState.hero.video
+  const groups = {}
+  Object.entries(siteSlots).forEach(([key, s]) => { (groups[s.page] = groups[s.page] || []).push([key, s]) })
+  const slots = Object.entries(groups).map(([page, list]) => '<div class="sc-group">' + esc(page) + '</div>' + list.map(([key, s]) => {
+    const o = siteState.images[key]
+    return `<div class="sc-slot">
+      <img class="sc-thumb" src="${esc(siteThumb(o ? o.url : s.def))}" alt="" loading="lazy">
+      <div>
+        <div class="sc-slot-name">${esc(s.name)}${o ? '<span class="sc-badge">Replaced</span>' : ''}</div>
+        ${o ? `<input class="sc-in" style="margin-top:8px" maxlength="200" placeholder="Describe the photo (for screen readers and Google)" aria-label="Description of the ${esc(s.name)} photo" value="${esc(o.alt || '')}" oninput="siteState.images['${key}'].alt=this.value;siteMarkDirty()">` : ''}
+        <div class="sc-actions">
+          <label class="btn btn-ghost btn-sm sc-file">${o ? 'Replace again' : 'Replace'}<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onchange="siteReplaceImage('${key}', this)"></label>
+          ${o ? `<button class="btn btn-ghost btn-sm" type="button" onclick="siteResetImage('${key}')">Use original</button>` : ''}
+        </div>
+      </div>
+    </div>`
+  }).join('')).join('')
+
+  document.getElementById('site-body').innerHTML = `
+    <div class="sc-card">
+      <h2>Delivery</h2>
+      <p class="sc-hint">Shown at checkout, in the bag, on product pages, in the FAQ and in the bar at the top of every page. Order totals use these prices too. International delivery stays "Quote".</p>
+      <div class="sc-del-grid">
+        <span class="sc-del-head"></span><span class="sc-del-head">Name</span><span class="sc-del-head">Delivery time</span><span class="sc-del-head">Price</span>
+        ${row('standard', 'Standard')}
+        ${row('express', 'Express')}
+      </div>
+      <div class="sc-free">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="sc-free-on" ${free ? 'checked' : ''} onchange="siteSetFree(this.checked)"> Free standard delivery on orders over</label>
+        <div class="sc-money"><span>₦</span><input class="sc-in" id="sc-free-amount" type="number" min="0" step="1000" aria-label="Free delivery threshold in naira" value="${free ? d.freeOver : siteFreeAmount}" ${free ? '' : 'disabled'} oninput="siteSetFreeAmount(this)"></div>
+      </div>
+    </div>
+    <div class="sc-card">
+      <h2>Homepage video</h2>
+      <p class="sc-hint">Plays behind the homepage headline on computers. Phones show the hero image below instead, to save data. Use a short MP4 (10–20 seconds, ideally under 10 MB).</p>
+      <video class="sc-video" src="${esc(video || '/media/hero.mp4')}" muted loop playsinline controls preload="metadata"></video>
+      <div class="sc-actions">
+        <label class="btn btn-ghost btn-sm sc-file">${video ? 'Replace again' : 'Replace video'}<input type="file" accept="video/mp4,video/webm,video/quicktime" onchange="siteReplaceVideo(this)"></label>
+        ${video ? '<button class="btn btn-ghost btn-sm" type="button" onclick="siteResetVideo()">Use original</button><span class="sc-badge" style="align-self:center">Replaced</span>' : ''}
+      </div>
+    </div>
+    <div class="sc-card">
+      <h2>Photos</h2>
+      <p class="sc-hint">Upload a JPEG, PNG or WebP. Each photo keeps the shape of its spot on the page and is cropped to fit, so keep the subject near the middle.</p>
+      ${slots}
+    </div>`
+}
+async function siteUpload(file) {
+  const fd = new FormData()
+  fd.append('files', file)
+  const r = await fetch('/api/upload', { method: 'POST', body: fd, credentials: 'include' })
+  if (r.status === 401) { toast('Session expired — refresh and log in again', 'error'); return null }
+  const j = await r.json().catch(() => ({}))
+  if (!j.ok || !j.paths || !j.paths.length) { toast(j.error || 'Upload failed', 'error'); return null }
+  return j.paths[0]
+}
+async function siteReplaceImage(key, input) {
+  const f = input.files[0]
+  input.value = ''
+  if (!f) return
+  if (!/^image\//.test(f.type)) { toast('Choose a photo (JPEG, PNG or WebP)', 'error'); return }
+  toast('Uploading photo…')
+  const url = await siteUpload(f)
+  if (!url) return
+  siteState.images[key] = { url, alt: (siteState.images[key] || {}).alt || '' }
+  siteMarkDirty(); renderSiteSettings()
+  toast('Uploaded. Press Save changes to put it on the website', 'success')
+}
+function siteResetImage(key) { delete siteState.images[key]; siteMarkDirty(); renderSiteSettings() }
+async function siteReplaceVideo(input) {
+  const f = input.files[0]
+  input.value = ''
+  if (!f) return
+  if (!/^video\//.test(f.type)) { toast('Choose a video file (MP4)', 'error'); return }
+  if (f.size > 80 * 1024 * 1024) { toast('That video is over 80 MB. Please shorten or compress it', 'error'); return }
+  if (f.size > 15 * 1024 * 1024) toast('Large video: it will upload, but it may load slowly for visitors', '')
+  toast('Uploading video… this can take a minute')
+  const url = await siteUpload(f)
+  if (!url) return
+  siteState.hero.video = url
+  siteMarkDirty(); renderSiteSettings()
+  toast('Uploaded. Press Save changes to put it on the website', 'success')
+}
+function siteResetVideo() { siteState.hero.video = ''; siteMarkDirty(); renderSiteSettings() }
+async function saveSiteSettings() {
+  const btn = document.getElementById('save-site-btn')
+  btn.disabled = true
+  try {
+    const r = await fetch('/api/admin/site-settings', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(siteState) })
+    if (r.status === 401) { toast('Session expired — refresh and log in again', 'error'); btn.disabled = false; return }
+    const d = await r.json()
+    if (!d.ok) throw new Error(d.error || 'unknown error')
+    siteState = d.settings; siteDirty = false
+    renderSiteSettings()
+    toast('Saved. The website now shows these changes', 'success')
+  } catch (e) { toast('Couldn\'t save: ' + e.message, 'error'); btn.disabled = false }
 }
 
 /* ── Traffic ────────────────────────────────────────────────────────── */

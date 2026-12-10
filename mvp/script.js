@@ -174,11 +174,12 @@ function renderCartDrawer(){
     btn.addEventListener('click',()=>cartRemove(btn.dataset.key))
   })
   const total = cartTotal(cart)
-  const shipping = total>=100000?0:1500
+  const D=(window.PHERAN_SITE&&window.PHERAN_SITE.delivery)||{standard:{fee:1500},express:{fee:3500},freeOver:100000} // set in admin → Site content
+  const free = D.freeOver>0&&total>=D.freeOver, shipping = free?0:D.standard.fee
   if(footer) footer.innerHTML=`
     <div class="cart-summary-row"><span>Subtotal</span><span>${formatCurrency(total)}</span></div>
     <div class="cart-summary-row"><span>Shipping</span><span>${shipping===0?'Free':formatCurrency(shipping)}</span></div>
-    ${total<100000?`<div class="cart-free-note">Add ${formatCurrency(100000-total)} more for free delivery</div>`:''}
+    ${D.freeOver>0&&!free?`<div class="cart-free-note">Add ${formatCurrency(D.freeOver-total)} more for free delivery</div>`:''}
     <div class="cart-summary-row total"><span>Total</span><span>${formatCurrency(total+shipping)}</span></div>
     <a class="cart-checkout-btn" href="/checkout">Checkout</a>
     <a class="cart-view-full" href="/cart">View full bag</a>
