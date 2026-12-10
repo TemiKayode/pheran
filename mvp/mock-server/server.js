@@ -421,6 +421,111 @@ app.use((req, _res, next) => {
   next()
 })
 
+// ── Traffic analytics ────────────────────────────────────────────────────
+// Records one row per storefront page view for the admin Traffic section.
+// Location comes from Cloudflare's request headers (cf-ipcountry always; city
+// and region only when "Add visitor location headers" is on in Cloudflare).
+// No IP address is stored and no cookie is set: a visitor is a hash of
+// IP + browser that changes every day, so the same person can be counted once
+// a day but can't be followed from one day to the next. Bots, link previews,
+// prefetches and the admin's own visits are skipped.
+const TRAFFIC_BOT_RE = /bot|crawl|spider|slurp|preview|lighthouse|headless|pingdom|uptime|monitor|curl|wget|python|node-fetch|undici|axios|go-http|java\/|okhttp|facebookexternalhit|whatsapp|telegram|discord|embedly|skype|slack/i
+const TRAFFIC_LOCAL = [] // used only when Supabase isn't configured (local dev, tests)
+const _trafficBuf = []
+let _trafficSalt = { day: '', salt: '' }
+let _trafficWarned = false
+function _trafficVisitor(day, ip, ua) {
+  // Derived from the server secret so both replicas agree on today's salt
+  // without sharing state; a new day gives unrelated hashes.
+  if (_trafficSalt.day !== day) _trafficSalt = { day, salt: crypto.createHmac('sha256', JWT_SECRET).update('traffic:' + day).digest('hex') }
+  return crypto.createHash('sha256').update(_trafficSalt.salt + '|' + ip + '|' + ua).digest('hex').slice(0, 16)
+}
+const _TRAFFIC_SOURCES = [
+  [/(^|\.)google\./, 'Google'], [/(^|\.)bing\.com$/, 'Bing'], [/(^|\.)duckduckgo\.com$/, 'DuckDuckGo'],
+  [/(^|\.)yahoo\./, 'Yahoo'], [/instagram\.com$/, 'Instagram'], [/(facebook\.com|fb\.com|fb\.me)$/, 'Facebook'],
+  [/(^|\.)(t\.co|twitter\.com|x\.com)$/, 'X (Twitter)'], [/tiktok\.com$/, 'TikTok'], [/whatsapp\.(com|net)$|wa\.me$/, 'WhatsApp'],
+  [/pinterest\./, 'Pinterest'], [/linkedin\.com$|lnkd\.in$/, 'LinkedIn'], [/snapchat\.com$/, 'Snapchat'],
+]
+function trafficSource(req, refHost, ownHost) {
+  const utm = typeof req.query?.utm_source === 'string' ? req.query.utm_source.trim().slice(0, 40) : ''
+  if (utm) return utm.charAt(0).toUpperCase() + utm.slice(1)
+  if (refHost && refHost !== ownHost && !refHost.endsWith('.pheran.ng') && refHost !== 'pheran.ng') {
+    for (const [re, name] of _TRAFFIC_SOURCES) if (re.test(refHost)) return name
+    return refHost.replace(/^www\./, '')
+  }
+  if (refHost) return 'Internal'
+  const ua = req.headers['user-agent'] || ''
+  if (/Instagram/.test(ua)) return 'Instagram'
+  if (/FBAN|FBAV|FB_IAB/.test(ua)) return 'Facebook'
+  if (/TikTok|musical_ly|BytedanceWebview/.test(ua)) return 'TikTok'
+  return 'Direct'
+}
+function trafficDevice(ua) {
+  if (/iPad|Tablet|PlayBook|Silk/i.test(ua) || (/Android/i.test(ua) && !/Mobi/i.test(ua))) return 'Tablet'
+  if (/Mobi|iPhone|iPod|Android/i.test(ua)) return 'Phone'
+  return 'Computer'
+}
+function _hdr(req, name) {
+  const v = req.headers[name]
+  if (typeof v !== 'string' || !v) return null
+  try { return decodeURIComponent(v).slice(0, 80) } catch (e) { return v.slice(0, 80) }
+}
+function recordPageView(req) {
+  const ua = req.headers['user-agent'] || ''
+  if (!ua || TRAFFIC_BOT_RE.test(ua)) return
+  const purpose = String(req.headers['sec-purpose'] || req.headers['purpose'] || '')
+  if (/prefetch|prerender/i.test(purpose)) return
+  const dest = req.headers['sec-fetch-dest']
+  if (dest && dest !== 'document') return
+  if (req.cookies?.admin_auth && timingSafeEqual(req.cookies.admin_auth, ADMIN_TOKEN)) return
+  let refHost = null
+  try { if (req.headers.referer) refHost = new URL(req.headers.referer).hostname.toLowerCase() } catch (e) {}
+  const ownHost = (req.headers.host || '').split(':')[0].toLowerCase()
+  const now = new Date()
+  const day = now.toISOString().slice(0, 10)
+  let country = (_hdr(req, 'cf-ipcountry') || '').toUpperCase()
+  if (!/^[A-Z]{2}$/.test(country) || country === 'XX' || country === 'T1') country = null
+  const row = {
+    ts: now.toISOString(),
+    day,
+    path: req.path.slice(0, 200),
+    product_id: req.path === '/product' && typeof req.query.id === 'string' ? req.query.id.slice(0, 80) : null,
+    country,
+    region: _hdr(req, 'cf-region'),
+    city: _hdr(req, 'cf-ipcity'),
+    source: trafficSource(req, refHost, ownHost),
+    device: trafficDevice(ua),
+    visitor: _trafficVisitor(day, clientIp(req), ua),
+  }
+  if (!supabase) { TRAFFIC_LOCAL.push(row); if (TRAFFIC_LOCAL.length > 50000) TRAFFIC_LOCAL.shift(); return }
+  if (_trafficBuf.length < 5000) _trafficBuf.push(row)
+}
+async function flushPageViews() {
+  if (!supabase || !_trafficBuf.length) return
+  const rows = _trafficBuf.splice(0, _trafficBuf.length)
+  try {
+    const { error } = await supabase.from('page_views').insert(rows)
+    if (error) throw new Error(error.message)
+    _trafficWarned = false
+  } catch (e) {
+    // Most likely the table hasn't been created yet (see traffic-setup.sql).
+    // Rows are dropped rather than kept, so a missing table can't grow memory.
+    if (!_trafficWarned) console.warn('[traffic] could not save page views:', e.message)
+    _trafficWarned = true
+  }
+}
+setInterval(() => { flushPageViews() }, 10000).unref()
+process.once('SIGTERM', () => { flushPageViews().finally(() => process.exit(0)) })
+const _TRAFFIC_PAGES = new Set(['/', '/shop', '/product', '/cart', '/checkout', '/order-confirmed', '/account',
+  '/policies', '/support', '/gallery', '/custom', '/about', '/guides/what-to-wear-to-an-owambe',
+  '/guides/custom-aso-oke-dress-nigeria', '/guides/bespoke-evening-gown-cost-lagos'])
+app.use((req, res, next) => {
+  if (req.method === 'GET' && _TRAFFIC_PAGES.has(req.path) && !(req.headers.host || '').startsWith('admin.')) {
+    res.on('finish', () => { if (res.statusCode === 200) { try { recordPageView(req) } catch (e) {} } })
+  }
+  next()
+})
+
 // ── Clean URL page routes ─────────────────────────────────────────────────
 // Registered BEFORE static so these routes take precedence over .html file serving.
 // Visitors always see clean paths like /shop, not /mvp/category.html
@@ -1719,6 +1824,73 @@ app.get('/api/admin/orders', requireAdminAuth, async(req,res)=>{
     if(q){ const ql=q.toLowerCase(); all=all.filter(o=>(o.userEmail||'').toLowerCase().includes(ql)||(`${o.shipping?.firstName||''} ${o.shipping?.lastName||''}`).toLowerCase().includes(ql)) }
     res.json({ok:true, orders: all.slice(offset, offset+limit), total: all.length, page, limit})
   }catch(e){ res.status(500).json({ok:false,error:String(e)}) }
+})
+
+// Traffic summary for the admin Traffic section. Rows are aggregated here
+// rather than in SQL so the table needs nothing beyond traffic-setup.sql.
+app.get('/api/admin/traffic', requireAdminAuth, async (req, res) => {
+  try {
+    const days = Math.min(365, Math.max(1, parseInt(req.query.days) || 30))
+    const today = new Date()
+    const since = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - (days - 1)))
+    const sinceDay = since.toISOString().slice(0, 10)
+    let rows = []
+    if (supabase) {
+      await flushPageViews()
+      const cols = 'ts,day,path,product_id,country,region,city,source,device,visitor'
+      for (let from = 0; from < 300000; from += 1000) {
+        const { data, error } = await supabase.from('page_views').select(cols).gte('day', sinceDay).order('id', { ascending: true }).range(from, from + 999)
+        if (error) {
+          const missing = /page_views|relation|does not exist|schema cache/i.test(error.message)
+          return res.status(missing ? 503 : 500).json({ ok: false, setupNeeded: missing, error: error.message })
+        }
+        rows = rows.concat(data || [])
+        if (!data || data.length < 1000) break
+      }
+    } else {
+      rows = TRAFFIC_LOCAL.filter(r => r.day >= sinceDay)
+    }
+
+    const count = (keyFn, limit) => {
+      const m = new Map()
+      for (const r of rows) {
+        const k = keyFn(r)
+        if (k == null || k === '') continue
+        let e = m.get(k); if (!e) { e = { key: k, views: 0, v: new Set() }; m.set(k, e) }
+        e.views++; e.v.add(r.day + r.visitor)
+      }
+      return [...m.values()].map(e => ({ key: e.key, views: e.views, visitors: e.v.size }))
+        .sort((a, b) => b.visitors - a.visitors || b.views - a.views).slice(0, limit)
+    }
+    const daily = []
+    const byDay = new Map(count(r => r.day, 400).map(d => [d.key, d]))
+    for (let i = 0; i < days; i++) {
+      const d = new Date(since.getTime() + i * 86400000).toISOString().slice(0, 10)
+      const e = byDay.get(d)
+      daily.push({ day: d, views: e ? e.views : 0, visitors: e ? e.visitors : 0 })
+    }
+    const titles = new Map(loadData().map(p => [String(p.id), p.title]))
+    const recent = Date.now() - 30 * 60000
+    res.json({
+      ok: true,
+      days,
+      since: sinceDay,
+      storage: supabase ? 'supabase' : 'memory',
+      totals: {
+        views: rows.length,
+        visitors: daily.reduce((s, d) => s + d.visitors, 0),
+        activeNow: new Set(rows.filter(r => Date.parse(r.ts) >= recent).map(r => r.visitor)).size,
+      },
+      daily,
+      countries: count(r => r.country || '??', 25),
+      cities: count(r => r.city ? [r.city, r.region, r.country].filter(Boolean).join(', ') : null, 25),
+      pages: count(r => r.path, 15),
+      products: count(r => r.product_id, 15).map(p => ({ ...p, title: titles.get(p.key) || null })),
+      // Only how people arrived; clicks between pages of the site are left out.
+      sources: count(r => r.source === 'Internal' ? null : r.source, 15),
+      devices: count(r => r.device, 5),
+    })
+  } catch (e) { res.status(500).json({ ok: false, error: String(e) }) }
 })
 
 // CSV export — must be before /:orderId routes so "export" isn't matched as an ID
