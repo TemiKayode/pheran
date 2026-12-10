@@ -595,11 +595,11 @@ app.get('/verify', (req, res) => {
 <script src="https://js.sentry-cdn.com/6de81974c2a513ec04b868a2f6fda26d.min.js" crossorigin="anonymous"></script>
 <script src="/kill-sw.js?v=20260801"></script>
 <title>PHERAN — Confirming…</title>
-<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'DM Sans',Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#F7F4F0}
-.box{text-align:center;padding:40px 24px;max-width:380px}.logo{font-family:Georgia,serif;font-size:2rem;font-weight:700;letter-spacing:5px;color:#2D1B4E}
-.sub{font-size:.9rem;color:#888;margin-top:12px;letter-spacing:.02em;line-height:1.6}.dot{display:inline-block;animation:blink 1.2s infinite}.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'DM Sans',Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#140F1A;color:#F4EFE6}
+.box{text-align:center;padding:40px 24px;max-width:380px}.logo{font-family:'Cormorant Garamond',Georgia,serif;font-size:2.2rem;font-weight:400;letter-spacing:6px;color:#C9A86A}
+.sub{font-size:.9rem;color:rgba(244,239,230,.72);margin-top:12px;letter-spacing:.02em;line-height:1.6}.dot{display:inline-block;animation:blink 1.2s infinite}.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
 @keyframes blink{0%,80%,100%{opacity:0}40%{opacity:1}}
-.retry{display:none;margin-top:20px;padding:12px 24px;background:#2D1B4E;color:#fff;border:none;border-radius:8px;font-size:.9rem;font-weight:600;cursor:pointer;text-decoration:none}
+.retry{display:none;margin-top:20px;padding:12px 24px;background:#C9A86A;color:#140F1A;border:none;border-radius:2px;letter-spacing:.16em;text-transform:uppercase;font-size:.9rem;font-weight:600;cursor:pointer;text-decoration:none}
 </style></head>
 <body><div class="box"><div class="logo">PHERAN</div><div class="sub" id="msg">Confirming your email<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span></div><a class="retry" id="retry" href="/account">Go to my account →</a></div>
 <script>
@@ -615,7 +615,7 @@ app.get('/verify', (req, res) => {
     })
     const d = await r.json()
     if(d.ok){
-      location.replace('/account' + ((type==='signup'||type==='email_change') ? '?confirmed=1' : ''))
+      location.replace('/account' + ((type==='signup'||type==='email_change') ? '?confirmed=1' : type==='recovery' ? '?reset=1' : ''))
     } else {
       msg.textContent = 'This link has expired or was already used. If you already have an account, just sign in — otherwise request a new link.'
       retry.style.display = 'inline-block'
@@ -636,9 +636,9 @@ app.get('/auth/callback', (_req, res) => {
 <script src="https://js.sentry-cdn.com/6de81974c2a513ec04b868a2f6fda26d.min.js" crossorigin="anonymous"></script>
 <script src="/kill-sw.js?v=20260801"></script>
 <title>PHERAN — Signing in…</title>
-<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'DM Sans',Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#F7F4F0}
-.box{text-align:center;padding:40px 24px}.logo{font-family:Georgia,serif;font-size:2rem;font-weight:700;letter-spacing:5px;color:#2D1B4E}
-.sub{font-size:.9rem;color:#888;margin-top:12px;letter-spacing:.02em}.dot{display:inline-block;animation:blink 1.2s infinite}.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'DM Sans',Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#140F1A;color:#F4EFE6}
+.box{text-align:center;padding:40px 24px}.logo{font-family:'Cormorant Garamond',Georgia,serif;font-size:2.2rem;font-weight:400;letter-spacing:6px;color:#C9A86A}
+.sub{font-size:.9rem;color:rgba(244,239,230,.72);margin-top:12px;letter-spacing:.02em}.dot{display:inline-block;animation:blink 1.2s infinite}.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
 @keyframes blink{0%,80%,100%{opacity:0}40%{opacity:1}}</style></head>
 <body><div class="box"><div class="logo">PHERAN</div><div class="sub" id="msg">Confirming your email<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span></div></div>
 <script>
@@ -1672,6 +1672,13 @@ const COOKIE_ACCESS  = 'pheran_token'
 const COOKIE_REFRESH = 'pheran_refresh'
 const COOKIE_BASE    = { httpOnly:true, sameSite:'lax', path:'/' }
 
+function _pwError(password){
+  if(typeof password!=='string'||password.length<8) return 'Password must be at least 8 characters'
+  if(!/[A-Z]/.test(password)||!/[0-9]/.test(password)) return 'Password must contain at least one uppercase letter and one number'
+  return null
+}
+const _EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
 if(supabase){
   // ── Supabase Auth (primary) ──────────────────────────────────────────────
   console.log('[auth] using Supabase Auth')
@@ -1821,6 +1828,33 @@ if(supabase){
     }catch(e){ res.status(500).json({ok:false,error:String(e)}) }
   })
 
+
+  // Password reset — step 1: email a recovery link. Always answers the same way so
+  // the response can't be used to discover which emails have accounts.
+  app.post('/api/auth/forgot', async(req,res)=>{
+    try{
+      const email=String(req.body?.email||'').toLowerCase().trim()
+      if(!_EMAIL_RE.test(email)) return res.status(400).json({ok:false,error:'Enter a valid email address'})
+      const { error } = await supabase.auth.resetPasswordForEmail(email)
+      if(error && !/not found|no user/i.test(error.message||'')) console.warn('[auth] reset email failed:', error.message)
+      res.json({ok:true, message:'If an account exists for that email, a reset link is on its way.'})
+    }catch(e){ res.status(500).json({ok:false,error:'Could not send the reset email. Please try again.'}) }
+  })
+
+  // Password reset — step 2: the recovery link (via /verify) signs the user in;
+  // this sets the new password for that signed-in user.
+  app.post('/api/auth/update-password', async(req,res)=>{
+    try{
+      const user = await resolveUser(req,res)
+      if(!user) return res.status(401).json({ok:false,error:'Your reset link has expired. Request a new one.'})
+      const pwErr=_pwError(req.body?.password)
+      if(pwErr) return res.status(400).json({ok:false,error:pwErr})
+      const { error } = await supabase.auth.admin.updateUserById(user.id,{password:req.body.password})
+      if(error) return res.status(500).json({ok:false,error:error.message})
+      res.json({ok:true})
+    }catch(e){ res.status(500).json({ok:false,error:String(e)}) }
+  })
+
 } else {
   // ── Fallback: bcrypt + users.json ────────────────────────────────────────
   console.log('[auth] Supabase not configured — using local users.json')
@@ -1869,6 +1903,25 @@ if(supabase){
       }catch(e){ res.status(500).json({ok:false,error:String(e)}) }
     })
     app.post('/api/auth/logout',(_req,res)=>{ res.clearCookie(COOKIE_ACCESS,{path:'/'}); res.json({ok:true}) })
+    // Local fallback has no email service: accept the request without revealing anything.
+    app.post('/api/auth/forgot',(req,res)=>{
+      const email=String(req.body?.email||'').toLowerCase().trim()
+      if(!_EMAIL_RE.test(email)) return res.status(400).json({ok:false,error:'Enter a valid email address'})
+      res.json({ok:true, message:'If an account exists for that email, a reset link is on its way.'})
+    })
+    app.post('/api/auth/update-password', async(req,res)=>{
+      try{
+        const p=verify(req.cookies?.[COOKIE_ACCESS])
+        if(!p) return res.status(401).json({ok:false,error:'Not authenticated'})
+        const pwErr=_pwError(req.body?.password)
+        if(pwErr) return res.status(400).json({ok:false,error:pwErr})
+        const users=loadUsers(), idx=users.findIndex(u=>u.id===p.id)
+        if(idx<0) return res.status(404).json({ok:false,error:'User not found'})
+        users[idx].passwordHash=await bcrypt.hash(req.body.password,10)
+        saveUsersList(users)
+        res.json({ok:true})
+      }catch(e){ res.status(500).json({ok:false,error:String(e)}) }
+    })
     app.patch('/api/auth/profile',(req,res)=>{
       try{
         const p=verify(req.cookies?.[COOKIE_ACCESS])

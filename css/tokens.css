@@ -1,0 +1,129 @@
+/* PHERAN design tokens — plum + gold ("quiet luxury").
+   Single source of truth for colour, type, spacing and motion.
+   The "legacy aliases" block maps the old variable names still referenced by
+   inline styles and JS templates onto the new palette, so nothing renders in
+   the old bright purple. */
+
+:root {
+  /* Colour — dark */
+  --ink: #140F1A;
+  --plum-900: #21142E;
+  --plum-800: #2B1A3B;
+  --plum-700: #3A2350;
+  --plum-500: #5B2D8E;
+  --plum-300: #B9A6CF;
+
+  /* Colour — gold */
+  --gold: #C9A86A;
+  --gold-soft: #E3CFA4;
+  --gold-text: #7A5C25;
+
+  /* Colour — light */
+  --cream: #F4EFE6;
+  --sand: #E9DFCF;
+  --linen: #FAF7F1;
+  --white: #FFFFFF;
+
+  /* Text */
+  --text: #1C1720;
+  --muted: #6E6475;
+  --on-dark: #F4EFE6;
+  --on-dark-muted: rgba(244, 239, 230, .72);
+  --on-dark-faint: rgba(244, 239, 230, .5);
+
+  /* Lines */
+  --line: rgba(28, 23, 32, .12);
+  --line-strong: rgba(28, 23, 32, .24);
+  --line-dark: rgba(244, 239, 230, .14);
+  --line-gold: rgba(201, 168, 106, .45);
+
+  /* Status (AA on cream and white) */
+  --success: #2F6B45;
+  --success-bg: #E5EFE6;
+  --warning: #8A5A12;
+  --warning-bg: #F6EBD6;
+  --error: #A3312B;
+  --error-bg: #F6E3E0;
+  --info: #2F4F7A;
+
+  /* Type */
+  --font-display: 'Cormorant Garamond', 'Cormorant', Georgia, 'Times New Roman', serif;
+  --font-body: 'Jost', 'Helvetica Neue', Arial, system-ui, sans-serif;
+  --fs-eyebrow: .78rem;
+  --fs-xs: .8125rem;
+  --fs-sm: .9rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-h4: 1.35rem;
+  --fs-h3: clamp(1.5rem, 1.2vw + 1.1rem, 2rem);
+  --fs-h2: clamp(2rem, 2.6vw + 1.2rem, 3.25rem);
+  --fs-h1: clamp(2.5rem, 5vw + 1rem, 5.5rem);
+  --tracking-eyebrow: .24em;
+  --tracking-display: .015em;
+
+  /* Spacing (8px scale) */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px;
+  --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px; --s-10: 128px;
+  --section-y: clamp(64px, 10vw, 144px);
+  --gutter: clamp(20px, 4vw, 40px);
+  --container: 1320px;
+  --container-narrow: 820px;
+  --header-h: 72px;
+  --mobile-nav-h: 64px;
+
+  /* Shape & depth */
+  --radius: 2px;
+  --radius-lg: 4px;
+  --shadow-soft: 0 18px 50px rgba(20, 15, 26, .14);
+  --shadow-drawer: 0 0 60px rgba(20, 15, 26, .35);
+
+  /* Motion */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --dur-fast: 200ms;
+  --dur: 400ms;
+  --dur-slow: 900ms;
+
+  /* Layers */
+  --z-header: 100;
+  --z-mobile-nav: 110;
+  --z-overlay: 400;
+  --z-drawer: 410;
+  --z-modal: 500;
+  --z-toast: 600;
+
+  /* ── Legacy aliases (old names → new palette) ── */
+  --purple-deepest: var(--plum-900);
+  --purple-main: var(--plum-700);
+  --purple-medium: var(--plum-500);
+  --purple-light: var(--plum-300);
+  --purple-lightest: var(--sand);
+  --purple-05: rgba(58, 35, 80, .06);
+  --gold-light: var(--gold);
+  --gold-muted: var(--sand);
+  --rose-gold: var(--gold-text);
+  --soft-pink: var(--linen);
+  --white-pure: var(--white);
+  --white-warm: var(--linen);
+  --white-cool: var(--linen);
+  --text-primary: var(--text);
+  --text-secondary: var(--muted);
+  --text-muted: var(--muted);
+  --text-on-purple: var(--on-dark);
+  --text-on-purple-muted: var(--on-dark-muted);
+  --cta-primary: var(--ink);
+  --cta-primary-hover: var(--plum-700);
+  --cta-destructive: var(--error);
+  --cta-disabled: var(--sand);
+  --cta-disabled-text: var(--muted);
+  --gray-50: var(--linen);
+  --gray-100: var(--cream);
+  --gray-200: var(--line-strong);
+  --gray-300: #CFC6D4;
+  --gray-400: #9C93A3;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: var(--shadow-soft);
+  --shadow-lg: var(--shadow-soft);
+  --shadow-xl: var(--shadow-soft);
+  --card-shadow: none;
+}

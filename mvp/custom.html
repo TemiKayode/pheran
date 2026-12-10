@@ -25,22 +25,41 @@
   <meta name="twitter:title" content="Custom-Made — PHERAN">
   <meta name="twitter:description" content="Commission a one-of-a-kind piece made just for you. Share your vision and PHERAN's atelier will bring it to life in 10–21 days.">
   <meta name="twitter:image" content="https://pheran.ng/img-red-gown-side.jpg?v=20260802">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="apple-touch-icon" href="logo.jpeg">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="canonical" href="https://pheran.ng/custom">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/variables.css">
-  <link rel="stylesheet" href="styles.css?v=20260802">
-  <link rel="stylesheet" href="styles-upgrade.css?v=20260801">
+
+  <meta name="theme-color" content="#140F1A">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/css/tokens.css?v=20261210">
+  <link rel="stylesheet" href="/css/base.css?v=20261210">
+  <link rel="stylesheet" href="/css/components.css?v=20261210">
+  <link rel="stylesheet" href="/css/pages.css?v=20261210">
 </head>
 <body>
-  <!-- Cart drawer -->
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="announcement-bar">Free delivery on orders over ₦100,000 &nbsp;·&nbsp; <a href="/custom">Bespoke orders now open</a></div>
+
+  <div id="search-overlay" class="search-overlay" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-box">
+      <div class="search-input-wrap">
+        <span aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg></span>
+        <label for="search-input" class="sr-only">Search products</label>
+        <input id="search-input" class="search-input" type="search" placeholder="Search gowns, sets, fabrics…" autocomplete="off">
+        <button class="search-close" id="search-close" type="button" aria-label="Close search">✕</button>
+      </div>
+      <div id="search-results" class="search-results" aria-live="polite"></div>
+    </div>
+  </div>
+
   <div class="cart-overlay" id="cart-overlay"></div>
-  <aside class="cart-drawer" id="cart-drawer">
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping bag">
     <div class="cart-drawer-header">
-      <h2>Your Cart (<span id="cart-drawer-count">0</span>)</h2>
-      <button class="cart-drawer-close" id="cart-drawer-close">✕</button>
+      <h2>Your bag (<span id="cart-drawer-count">0</span>)</h2>
+      <button class="cart-drawer-close" id="cart-drawer-close" type="button" aria-label="Close bag">✕</button>
     </div>
     <div class="cart-drawer-body" id="cart-drawer-body"></div>
     <div class="cart-drawer-footer" id="cart-drawer-footer"></div>
@@ -48,222 +67,207 @@
 
   <header class="site-header">
     <div class="container header-inner">
-      <button class="icon-btn" id="menu-btn" aria-label="Menu"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg></button>
-      <a class="logo" href="homepage.html"><img src="logo.jpeg" alt="PHERAN" width="1254" height="1254"></a>
-      <nav>
-        <a class="nav-link" href="category.html">Shop</a>
-        <a class="nav-link" href="custom.html" style="color:var(--purple-main);font-weight:700">Custom</a>
-        <a class="nav-link" href="gallery.html">Gallery</a>
-        <a class="nav-link" href="/about">About</a>
+      <button class="icon-btn" id="menu-btn" type="button" aria-label="Open menu"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 7.5h16.5M3.75 12h16.5m-16.5 4.5h16.5"/></svg></button>
+      <nav aria-label="Main">
+        <a class="nav-link" href="/shop">Shop</a>
+        <a class="nav-link" href="/custom" aria-current="page">Bespoke</a>
+        <a class="nav-link" href="/gallery">Gallery</a>
+        <a class="nav-link" href="/about">Our Story</a>
       </nav>
+      <a class="logo" href="/" aria-label="PHERAN home"><img src="/logo-cream.webp" alt="PHERAN" width="357" height="160"></a>
       <div class="header-actions">
-        <a class="icon-btn" href="account.html" aria-label="My account"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg></a>
-        <button class="icon-btn" id="cart-btn"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 10.5V6a3.75 3.75 0 0 0-7.5 0v4.5M3.375 7.5h17.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125H3.375A1.125 1.125 0 0 1 2.25 19.875V8.625c0-.621.504-1.125 1.125-1.125Z"/></svg><span class="cart-count" id="cart-count-badge">0</span></button>
+        <a class="icon-btn" id="search-btn" href="/shop" role="button" aria-label="Search"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg></a>
+        <a class="icon-btn" href="/account" aria-label="My account"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg></a>
+        <a class="icon-btn" id="cart-btn" href="/cart" aria-label="Shopping bag"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 10.5V6a3.75 3.75 0 0 0-7.5 0v4.5M3.375 7.5h17.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125H3.375A1.125 1.125 0 0 1 2.25 19.875V8.625c0-.621.504-1.125 1.125-1.125Z"/></svg><span class="cart-count" id="cart-count-badge"></span></a>
       </div>
     </div>
   </header>
 
-  <!-- Hero -->
-  <div style="background:linear-gradient(135deg,var(--purple-deepest,#2D1B4E),#5B2D8E);padding:56px 0;text-align:center;color:#fff">
+  <section class="page-hero center">
     <div class="container">
-      <div class="section-label" style="color:rgba(255,255,255,0.6)">Bespoke Service</div>
-      <h1 style="font-family:var(--font-display);font-size:2.2rem;margin:0 0 12px">Your Vision. Your Fabric. Your Fit.</h1>
-      <p style="color:rgba(255,255,255,0.8);max-width:520px;margin:0 auto;line-height:1.7">Design a one-of-a-kind piece handcrafted by our master tailors across Nigeria. Every decision is yours — we bring the craft.</p>
-      <div style="display:flex;gap:24px;justify-content:center;margin-top:24px;font-size:0.85rem;color:rgba(255,255,255,0.7)">
-        <span>Hand-sewn in Nigeria</span>
-        <span><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17.25m0 0c-1.472 0-2.882.265-4.185.75M12 20.25c1.472 0 2.882.265 4.185.75M18.75 4.97A48.416 48.416 0 0 0 12 4.5c-2.291 0-4.545.16-6.75.47m13.5 0c1.01.143 2.01.317 3 .52m-3-.52 2.62 10.726c.122.499-.106 1.028-.589 1.202a5.988 5.988 0 0 1-2.031.352 5.988 5.988 0 0 1-2.031-.352c-.483-.174-.711-.703-.59-1.202L18.75 4.971Zm-16.5.52c-.99.143-1.99.317-2.98.52m2.98-.52-2.62 10.726c-.122.499.106 1.028.589 1.202a5.989 5.989 0 0 0 2.031.352 5.989 5.989 0 0 0 2.031-.352c.483-.174.711-.703.59-1.202L5.25 4.971Z"/></svg> Made to your measurements</span>
-        <span><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.25 7.5l-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z"/></svg> Delivered in 10–14 days</span>
+      <p class="section-label">Bespoke service</p>
+      <h1>Your vision. Your fabric. <em>Your fit.</em></h1>
+      <p>Design a one-of-a-kind piece handcrafted by our master tailors across Nigeria. Every decision is yours — we bring the craft.</p>
+      <div class="hero-points">
+        <span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M10.05 4.575a1.575 1.575 0 1 0-3.15 0v3m3.15-3v-1.5a1.575 1.575 0 0 1 3.15 0v1.5m-3.15 0 .075 5.925m3.075.75V4.575m0 0a1.575 1.575 0 0 1 3.15 0V15M6.9 7.575a1.575 1.575 0 1 0-3.15 0v8.175a6.75 6.75 0 0 0 6.75 6.75h2.018a5.25 5.25 0 0 0 3.712-1.538l1.732-1.732a5.25 5.25 0 0 0 1.538-3.712l.003-2.024a.668.668 0 0 1 .198-.471 1.575 1.575 0 1 0-2.228-2.228 3.818 3.818 0 0 0-1.12 2.687M6.9 7.575V12"/></svg>Hand-sewn in Nigeria</span>
+        <span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6.75 3.75h10.5a1.5 1.5 0 0 1 1.5 1.5v13.5a1.5 1.5 0 0 1-1.5 1.5H6.75a1.5 1.5 0 0 1-1.5-1.5V5.25a1.5 1.5 0 0 1 1.5-1.5ZM9 7.5h3M9 10.5h4.5M9 13.5h3M9 16.5h4.5"/></svg>Made to your measurements</span>
+        <span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/></svg>Delivered in 10–14 days</span>
       </div>
     </div>
-  </div>
+  </section>
 
-  <main class="container custom-layout">
-    <!-- Configuration panels -->
+  <main id="main" class="container custom-layout">
     <div>
-      <!-- Step 1: Garment type -->
-      <div class="config-panel">
-        <h3>1. Choose Your Garment</h3>
-        <div class="config-option-grid" id="garment-grid"><p style="font-size:0.85rem;color:var(--text-muted)">Loading garment options…</p></div>
-      </div>
+      <section class="config-panel" aria-labelledby="cp1">
+        <h3 id="cp1"><span class="step-no">01</span>Choose your garment</h3>
+        <div class="config-option-grid" id="garment-grid" role="group" aria-labelledby="cp1"><p class="note">Loading garment options…</p></div>
+      </section>
 
-      <!-- Step 2: Fabric -->
-      <div class="config-panel">
-        <h3>2. Select Your Fabric</h3>
-        <div class="config-option-grid" id="fabric-grid"><p style="font-size:0.85rem;color:var(--text-muted)">Loading fabric options…</p></div>
-        <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px">
-          <span style="font-size:0.82rem;color:var(--text-secondary)">Colour preference:</span>
-          <input type="text" id="color-preference" placeholder="e.g. Deep purple, Ivory, Navy" style="flex:1;min-width:200px;padding:8px 12px;border:1px solid var(--gray-200);border-radius:8px;font-size:0.9rem">
+      <section class="config-panel" aria-labelledby="cp2">
+        <h3 id="cp2"><span class="step-no">02</span>Select your fabric</h3>
+        <div class="config-option-grid" id="fabric-grid" role="group" aria-labelledby="cp2"><p class="note">Loading fabric options…</p></div>
+        <div class="inline-field">
+          <label for="color-preference">Colour preference</label>
+          <input type="text" id="color-preference" placeholder="e.g. Deep purple, Ivory, Navy">
         </div>
-      </div>
+      </section>
 
-      <!-- Step 3: Style details -->
-      <div class="config-panel">
-        <h3>3. Style Details</h3>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-          <div class="field-group">
-            <label>Neckline</label>
-            <select id="neckline" style="padding:10px 12px;border:1px solid var(--gray-200);border-radius:8px;font-family:var(--font-body)">
-              <option>V-neck</option><option>Round neck</option><option>Off-shoulder</option>
-              <option>Square neck</option><option>Turtleneck</option><option>Halter</option>
-            </select>
-          </div>
-          <div class="field-group">
-            <label>Sleeve length</label>
-            <select id="sleeves" style="padding:10px 12px;border:1px solid var(--gray-200);border-radius:8px;font-family:var(--font-body)">
-              <option>Sleeveless</option><option>Short sleeves</option><option>3/4 sleeves</option>
-              <option>Long sleeves</option><option>Puff sleeves</option>
-            </select>
-          </div>
-          <div class="field-group">
-            <label>Length</label>
-            <select id="length" style="padding:10px 12px;border:1px solid var(--gray-200);border-radius:8px;font-family:var(--font-body)">
-              <option>Mini</option><option>Midi</option><option>Maxi</option><option>Floor-length</option>
-            </select>
-          </div>
-          <div class="field-group">
-            <label>Silhouette</label>
-            <select id="silhouette" style="padding:10px 12px;border:1px solid var(--gray-200);border-radius:8px;font-family:var(--font-body)">
-              <option>Fitted</option><option>A-line</option><option>Wrap</option>
-              <option>Straight</option><option>Flared</option><option>Bodycon</option>
-            </select>
-          </div>
+      <section class="config-panel" aria-labelledby="cp3">
+        <h3 id="cp3"><span class="step-no">03</span>Style details</h3>
+        <div class="grid-2">
+          <div class="field-group"><label for="neckline">Neckline</label><select id="neckline"><option>V-neck</option><option>Round neck</option><option>Off-shoulder</option><option>Square neck</option><option>Turtleneck</option><option>Halter</option></select></div>
+          <div class="field-group"><label for="sleeves">Sleeve length</label><select id="sleeves"><option>Sleeveless</option><option>Short sleeves</option><option>3/4 sleeves</option><option>Long sleeves</option><option>Puff sleeves</option></select></div>
+          <div class="field-group"><label for="length">Length</label><select id="length"><option>Mini</option><option>Midi</option><option>Maxi</option><option>Floor-length</option></select></div>
+          <div class="field-group"><label for="silhouette">Silhouette</label><select id="silhouette"><option>Fitted</option><option>A-line</option><option>Wrap</option><option>Straight</option><option>Flared</option><option>Bodycon</option></select></div>
         </div>
-        <div class="field-group" style="margin-top:14px">
-          <label>Additional details (embroidery, pockets, lining, etc.)</label>
-          <textarea id="extra-details" rows="3" placeholder="e.g. Gold embroidery on neckline, hidden pockets, fully lined" style="width:100%;padding:10px 12px;border:1px solid var(--gray-200);border-radius:8px;font-family:var(--font-body);font-size:0.9rem;resize:vertical"></textarea>
+        <div class="field-group spaced">
+          <label for="extra-details">Additional details (embroidery, pockets, lining, etc.)</label>
+          <textarea id="extra-details" rows="3" placeholder="e.g. Gold embroidery on neckline, hidden pockets, fully lined"></textarea>
         </div>
-      </div>
+      </section>
 
-      <!-- Step 4: Measurements -->
-      <div class="config-panel">
-        <h3>4. Your Measurements</h3>
-        <p style="font-size:0.88rem;color:var(--text-secondary);margin:0 0 16px">All measurements in centimetres (cm). <a href="#" style="color:var(--purple-main)">How to measure yourself →</a></p>
+      <section class="config-panel" aria-labelledby="cp4">
+        <h3 id="cp4"><span class="step-no">04</span>Your measurements</h3>
+        <p class="note">All measurements in centimetres (cm). <a href="/support#faq-sizing">How to measure yourself →</a></p>
         <div class="measurement-grid">
-          <div class="field-group">
-            <label for="m-bust">Bust</label>
-            <input id="m-bust" type="number" placeholder="e.g. 92" min="50" max="160" style="padding:10px 12px;border:1px solid var(--gray-200);border-radius:8px;font-family:var(--font-body)">
-          </div>
-          <div class="field-group">
-            <label for="m-waist">Waist</label>
-            <input id="m-waist" type="number" placeholder="e.g. 74" min="40" max="140" style="padding:10px 12px;border:1px solid var(--gray-200);border-radius:8px;font-family:var(--font-body)">
-          </div>
-          <div class="field-group">
-            <label for="m-hip">Hip</label>
-            <input id="m-hip" type="number" placeholder="e.g. 100" min="60" max="160" style="padding:10px 12px;border:1px solid var(--gray-200);border-radius:8px;font-family:var(--font-body)">
-          </div>
-          <div class="field-group">
-            <label for="m-length">Desired length (cm)</label>
-            <input id="m-length" type="number" placeholder="e.g. 120" min="30" max="200" style="padding:10px 12px;border:1px solid var(--gray-200);border-radius:8px;font-family:var(--font-body)">
-          </div>
-          <div class="field-group">
-            <label for="m-shoulder">Shoulder width</label>
-            <input id="m-shoulder" type="number" placeholder="e.g. 38" min="25" max="70" style="padding:10px 12px;border:1px solid var(--gray-200);border-radius:8px;font-family:var(--font-body)">
-          </div>
-          <div class="field-group">
-            <label for="m-height">Your height (cm)</label>
-            <input id="m-height" type="number" placeholder="e.g. 168" min="130" max="210" style="padding:10px 12px;border:1px solid var(--gray-200);border-radius:8px;font-family:var(--font-body)">
-          </div>
+          <div class="field-group"><label for="m-bust">Bust</label><input id="m-bust" type="number" inputmode="decimal" placeholder="e.g. 92" min="50" max="160"></div>
+          <div class="field-group"><label for="m-waist">Waist</label><input id="m-waist" type="number" inputmode="decimal" placeholder="e.g. 74" min="40" max="140"></div>
+          <div class="field-group"><label for="m-hip">Hip</label><input id="m-hip" type="number" inputmode="decimal" placeholder="e.g. 100" min="60" max="160"></div>
+          <div class="field-group"><label for="m-length">Desired length (cm)</label><input id="m-length" type="number" inputmode="decimal" placeholder="e.g. 120" min="30" max="200"></div>
+          <div class="field-group"><label for="m-shoulder">Shoulder width</label><input id="m-shoulder" type="number" inputmode="decimal" placeholder="e.g. 38" min="25" max="70"></div>
+          <div class="field-group"><label for="m-height">Your height (cm)</label><input id="m-height" type="number" inputmode="decimal" placeholder="e.g. 168" min="130" max="210"></div>
         </div>
-      </div>
+      </section>
 
-      <!-- Step 5: Delivery -->
-      <div class="config-panel">
-        <h3>5. Delivery Expectation</h3>
-        <div style="display:flex;flex-direction:column;gap:10px">
-          <label style="display:flex;align-items:center;gap:12px;padding:14px;border:2px solid var(--purple-main);border-radius:12px;cursor:pointer;background:var(--purple-05)">
-            <input type="radio" name="custom-delivery" value="standard" checked style="accent-color:var(--purple-main)">
-            <div style="flex:1"><strong id="standard-days-text">Standard — 10–14 business days</strong><div style="font-size:0.83rem;color:var(--text-secondary)" id="standard-desc-text">Our recommended timeframe for exceptional quality</div></div>
-            <span style="font-weight:700;color:var(--purple-main)">Included</span>
+      <section class="config-panel" aria-labelledby="cp5">
+        <h3 id="cp5"><span class="step-no">05</span>Delivery expectation</h3>
+        <div class="choice-list" role="radiogroup" aria-labelledby="cp5">
+          <label class="choice-card">
+            <input type="radio" name="custom-delivery" value="standard" checked>
+            <div class="info"><strong id="standard-days-text">Standard — 10–14 business days</strong><small id="standard-desc-text">Our recommended timeframe for exceptional quality</small></div>
+            <span class="choice-price">Included</span>
           </label>
-          <label style="display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--gray-200);border-radius:12px;cursor:pointer" id="rush-label">
-            <input type="radio" name="custom-delivery" value="rush" style="accent-color:var(--purple-main)">
-            <div style="flex:1"><strong id="rush-days-text">Rush — 5–7 business days</strong><div style="font-size:0.83rem;color:var(--text-secondary)" id="rush-desc-text">Priority handling by our lead tailors</div></div>
-            <span style="font-weight:700" id="rush-fee-label">+₦—</span>
+          <label class="choice-card" id="rush-label">
+            <input type="radio" name="custom-delivery" value="rush">
+            <div class="info"><strong id="rush-days-text">Rush — 5–7 business days</strong><small id="rush-desc-text">Priority handling by our lead tailors</small></div>
+            <span class="choice-price" id="rush-fee-label">+₦—</span>
           </label>
         </div>
-        <div class="field-group" style="margin-top:14px">
-          <label for="occasion">Occasion / Event (optional)</label>
-          <input id="occasion" type="text" placeholder="e.g. Wedding, Birthday, Corporate event, Date night" style="padding:10px 12px;border:1px solid var(--gray-200);border-radius:8px;font-family:var(--font-body);font-size:0.9rem">
+        <div class="field-row spaced">
+          <div class="field-group"><label for="occasion">Occasion / event (optional)</label><input id="occasion" type="text" placeholder="e.g. Wedding, Birthday, Corporate event"></div>
+          <div class="field-group"><label for="event-date">Event date (optional)</label><input id="event-date" type="date"></div>
         </div>
-        <div class="field-group" style="margin-top:14px">
-          <label for="event-date">Event date (optional)</label>
-          <input id="event-date" type="date" style="padding:10px 12px;border:1px solid var(--gray-200);border-radius:8px;font-family:var(--font-body);font-size:0.9rem">
-          <div id="date-warning" style="display:none;margin-top:10px;padding:12px 14px;border-radius:8px;font-size:.83rem;line-height:1.5;border-left:4px solid"></div>
-        </div>
-      </div>
+        <div id="date-warning" class="notice date-warning" role="status" style="display:none"></div>
+      </section>
 
-      <button class="btn primary" style="width:100%;padding:16px;font-size:1rem;margin-top:4px" id="submit-custom">Add Custom Piece to Cart →</button>
-      <p style="text-align:center;font-size:0.82rem;color:var(--text-muted);margin-top:10px">Our team will review your specifications and confirm within 24 hours.</p>
+      <button class="btn primary block lg" id="submit-custom" type="button">Add custom piece to bag →</button>
+      <p class="submit-note">Our team will review your specifications and confirm within 24 hours.</p>
     </div>
 
-    <!-- Live summary -->
     <div>
-      <div class="config-summary" id="config-summary">
-        <h3>Your Custom Piece</h3>
+      <aside class="config-summary" id="config-summary" aria-label="Your custom piece" aria-live="polite">
+        <h3>Your custom piece</h3>
         <div id="summary-lines"></div>
         <div class="summary-price">
           <div class="sp-label">Estimated price</div>
           <div class="sp-amount" id="summary-price">—</div>
         </div>
-        <div class="delivery-note" id="delivery-note">
-          📅 Your piece will be ready in <strong>10–14 business days</strong> and delivered to your door.
-        </div>
-        <div style="border-top:1px solid rgba(255,255,255,0.2);padding-top:14px;margin-top:4px;font-size:0.82rem;color:rgba(255,255,255,0.7);line-height:1.6">
-          ✓ Handcrafted by master tailors<br>
-          ✓ Quality-checked before dispatch<br>
-          ✓ Alteration support included<br>
-          ✓ Beautifully gift-packaged
-        </div>
-      </div>
+        <div class="delivery-note" id="delivery-note">Your piece will be ready in <strong>10–14 business days</strong> and delivered to your door.</div>
+        <ul class="summary-assurances">
+          <li>Handcrafted by master tailors</li>
+          <li>Quality-checked before dispatch</li>
+          <li>Alteration support included</li>
+          <li>Beautifully gift-packaged</li>
+        </ul>
+      </aside>
 
-      <!-- Process steps -->
-      <div style="background:#fff;border:1px solid var(--gray-200);border-radius:14px;padding:22px;margin-top:20px">
-        <h3 style="font-family:var(--font-display);font-size:1rem;margin:0 0 16px">How It Works</h3>
-        <div style="display:flex;flex-direction:column;gap:14px">
-          <div style="display:flex;gap:12px;align-items:flex-start">
-            <div style="width:28px;height:28px;border-radius:50%;background:var(--purple-main);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.82rem;flex-shrink:0">1</div>
-            <div><strong style="font-size:0.9rem">Configure & Order</strong><p style="margin:2px 0 0;font-size:0.82rem;color:var(--text-secondary)">Choose your garment, fabric, style, and provide your measurements.</p></div>
-          </div>
-          <div style="display:flex;gap:12px;align-items:flex-start">
-            <div style="width:28px;height:28px;border-radius:50%;background:var(--purple-main);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.82rem;flex-shrink:0">2</div>
-            <div><strong style="font-size:0.9rem">Confirmation Call</strong><p style="margin:2px 0 0;font-size:0.82rem;color:var(--text-secondary)">Our team contacts you within 24 hours to finalise details and confirm payment.</p></div>
-          </div>
-          <div style="display:flex;gap:12px;align-items:flex-start">
-            <div style="width:28px;height:28px;border-radius:50%;background:var(--purple-main);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.82rem;flex-shrink:0">3</div>
-            <div><strong style="font-size:0.9rem">Crafting Begins</strong><p style="margin:2px 0 0;font-size:0.82rem;color:var(--text-secondary)">Your piece is handcrafted by our skilled tailors using your chosen fabric.</p></div>
-          </div>
-          <div style="display:flex;gap:12px;align-items:flex-start">
-            <div style="width:28px;height:28px;border-radius:50%;background:var(--success);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.82rem;flex-shrink:0">✓</div>
-            <div><strong style="font-size:0.9rem">Delivered to You</strong><p style="margin:2px 0 0;font-size:0.82rem;color:var(--text-secondary)">Your unique piece arrives beautifully packaged, perfectly fitted.</p></div>
-          </div>
-        </div>
-      </div>
+      <section class="how-it-works" aria-labelledby="hiw-title">
+        <h3 id="hiw-title">How it works</h3>
+        <ol class="hiw-steps">
+          <li><div><strong>Configure &amp; order</strong><p>Choose your garment, fabric, style, and provide your measurements.</p></div></li>
+          <li><div><strong>Confirmation call</strong><p>Our team contacts you within 24 hours to finalise details and confirm payment.</p></div></li>
+          <li><div><strong>Crafting begins</strong><p>Your piece is handcrafted by our skilled tailors using your chosen fabric.</p></div></li>
+          <li><div><strong>Delivered to you</strong><p>Your unique piece arrives beautifully packaged, perfectly fitted.</p></div></li>
+        </ol>
+      </section>
     </div>
   </main>
 
-  <footer class="footer-full">
-    <div class="container" style="padding:16px 0 0;text-align:center">
-      <div class="footer-social" style="justify-content:center">
-        <a href="https://instagram.com/pheran_clothing" target="_blank" rel="noopener" aria-label="Instagram @pheran_clothing"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37Z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
-        <a href="https://tiktok.com/@pheran_clothing" target="_blank" rel="noopener" aria-label="TikTok @pheran_clothing"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></a>
-        <a href="https://wa.me/2347013046873" target="_blank" rel="noopener" aria-label="WhatsApp"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.52 3.48A11.93 11.93 0 0 0 12 0C5.37 0 0 5.37 0 12c0 2.11.55 4.16 1.6 5.97L0 24l6.19-1.62A11.94 11.94 0 0 0 12 24c6.63 0 12-5.37 12-12 0-3.2-1.25-6.21-3.48-8.52zm-8.52 18.4a9.9 9.9 0 0 1-5.05-1.38l-.36-.21-3.73.98.99-3.64-.24-.38A9.9 9.9 0 0 1 2.1 12C2.1 6.52 6.52 2.1 12 2.1c2.64 0 5.12 1.03 6.99 2.9A9.84 9.84 0 0 1 21.9 12c0 5.48-4.42 9.88-9.9 9.88z"/></svg></a>
+  <section class="trust-bar" aria-label="Why shop with PHERAN">
+    <div class="container">
+      <div class="trust-items">
+        <div class="trust-item"><div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/></svg></div><div class="trust-label">Nationwide delivery</div><div class="trust-sub">Free over ₦100,000</div></div>
+        <div class="trust-item"><div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"/></svg></div><div class="trust-label">Secure payment</div><div class="trust-sub">Verified bank transfer</div></div>
+        <div class="trust-item"><div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.75 3.75h10.5a1.5 1.5 0 0 1 1.5 1.5v13.5a1.5 1.5 0 0 1-1.5 1.5H6.75a1.5 1.5 0 0 1-1.5-1.5V5.25a1.5 1.5 0 0 1 1.5-1.5ZM9 7.5h3M9 10.5h4.5M9 13.5h3M9 16.5h4.5"/></svg></div><div class="trust-label">Made to measure</div><div class="trust-sub">Bespoke in 10–14 days</div></div>
+        <div class="trust-item"><div class="trust-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.05 4.575a1.575 1.575 0 1 0-3.15 0v3m3.15-3v-1.5a1.575 1.575 0 0 1 3.15 0v1.5m-3.15 0 .075 5.925m3.075.75V4.575m0 0a1.575 1.575 0 0 1 3.15 0V15M6.9 7.575a1.575 1.575 0 1 0-3.15 0v8.175a6.75 6.75 0 0 0 6.75 6.75h2.018a5.25 5.25 0 0 0 3.712-1.538l1.732-1.732a5.25 5.25 0 0 0 1.538-3.712l.003-2.024a.668.668 0 0 1 .198-.471 1.575 1.575 0 1 0-2.228-2.228 3.818 3.818 0 0 0-1.12 2.687M6.9 7.575V12m6.27 4.318A4.49 4.49 0 0 1 16.35 15m.002 0h-.002"/></svg></div><div class="trust-label">Handcrafted</div><div class="trust-sub">By Nigerian artisans</div></div>
       </div>
     </div>
-    <div class="container footer-bottom" style="padding:16px 0 24px">
-      <p>© 2026 PHERAN. All rights reserved.</p>
+  </section>
+
+  <footer class="footer-full">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="/" aria-label="PHERAN home"><img src="/logo-cream.webp" alt="PHERAN" width="357" height="160" loading="lazy"></a>
+          <p>Premium Nigerian fashion, crafted with intention, from everyday elegance to bespoke creations made for one woman only.</p>
+          <div class="footer-social">
+            <a href="https://instagram.com/pheran_clothing" target="_blank" rel="noopener" aria-label="Instagram @pheran_clothing"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37Z"/><path d="M17.5 6.5h.01"/></svg></a>
+            <a href="https://tiktok.com/@pheran_clothing" target="_blank" rel="noopener" aria-label="TikTok @pheran_clothing"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.3 4.6 5 5"/></svg></a>
+            <a href="https://wa.me/2347013046873" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Shop</h4>
+          <a href="/shop?category=Dresses">Dresses</a>
+          <a href="/shop?category=Two-piece">Two-piece sets</a>
+          <a href="/shop?category=Tops">Tops</a>
+          <a href="/shop?category=Bottoms">Bottoms</a>
+          <a href="/custom">Bespoke</a>
+          <a href="/gallery">Gallery</a>
+        </div>
+        <div class="footer-col">
+          <h4>The House</h4>
+          <a href="/about">Our story</a>
+          <a href="/about#values">Craft &amp; values</a>
+          <a href="/guides/what-to-wear-to-an-owambe">Owambe style guide</a>
+          <a href="/guides/custom-aso-oke-dress-nigeria">Aso-oke guide</a>
+          <a href="/guides/bespoke-evening-gown-cost-lagos">Bespoke gown pricing</a>
+        </div>
+        <div class="footer-col">
+          <h4>Client care</h4>
+          <a href="/account">My account</a>
+          <a href="/support">Help &amp; FAQ</a>
+          <a href="/support#contact">Contact us</a>
+          <a href="/policies">Delivery</a>
+          <a href="/policies#returns">Returns</a>
+          <a href="https://wa.me/2347013046873" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 PHERAN. Handcrafted in Nigeria.</p>
+        <div class="footer-bottom-links">
+          <a href="/policies">Privacy</a>
+          <a href="/policies#terms">Terms</a>
+        </div>
+      </div>
     </div>
   </footer>
 
-  <nav class="mobile-nav"><div class="mobile-nav-inner">
-    <a class="mobile-nav-item" href="homepage.html"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg></span>Home</a>
-    <a class="mobile-nav-item" href="category.html"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z"/></svg></span>Shop</a>
-    <a class="mobile-nav-item active" href="custom.html"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg></span>Custom</a>
-    <button class="mobile-nav-item" id="mobile-cart-btn"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 10.5V6a3.75 3.75 0 0 0-7.5 0v4.5M3.375 7.5h17.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125H3.375A1.125 1.125 0 0 1 2.25 19.875V8.625c0-.621.504-1.125 1.125-1.125Z"/></svg></span>Cart</button>
-    <a class="mobile-nav-item" href="account.html"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg></span>Account</a>
-  </div></nav>
+  <nav class="mobile-nav" aria-label="Quick navigation">
+    <div class="mobile-nav-inner">
+      <a class="mobile-nav-item" href="/"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg></span>Home</a>
+      <a class="mobile-nav-item" href="/shop"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z"/></svg></span>Shop</a>
+      <a class="mobile-nav-item active" href="/custom" aria-current="page"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z"/></svg></span>Bespoke</a>
+      <a class="mobile-nav-item" href="/cart" id="mobile-cart-btn"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 10.5V6a3.75 3.75 0 0 0-7.5 0v4.5M3.375 7.5h17.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125H3.375A1.125 1.125 0 0 1 2.25 19.875V8.625c0-.621.504-1.125 1.125-1.125Z"/></svg></span>Bag</a>
+      <a class="mobile-nav-item" href="/account"><span class="mn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg></span>Account</a>
+    </div>
+  </nav>
 
-  <script src="icons.js?v=20260801"></script>
-  <script src="script.js?v=20260801"></script>
+  <a class="wa-float" href="https://wa.me/2347013046873" target="_blank" rel="noopener" aria-label="Chat with PHERAN on WhatsApp"><svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+
+
+  <script src="/icons.js?v=20261210"></script>
+  <script src="/script.js?v=20261210"></script>
   <script>
     // Fallback used only if /api/custom-config is unreachable
     const FALLBACK_CONFIG = {
@@ -303,15 +307,16 @@
       const grid = document.getElementById(containerId)
       grid.innerHTML = ''
       items.forEach(item => {
-        const opt = document.createElement('div')
+        const opt = document.createElement('button')
+        opt.type = 'button'; opt.setAttribute('aria-pressed','false')
         opt.className = 'config-option'
         opt.dataset[datasetKeyAttr] = item.key
         opt.dataset.label = item.label
         if (priceAttr) opt.dataset[priceAttr] = item[priceField]
         const priceHint = priceField === 'priceAdd'
-          ? `<div style="font-size:0.75rem;color:var(--text-muted);margin-top:3px">+${fmt(item.priceAdd)}</div>`
+          ? `<small>+${fmt(item.priceAdd)}</small>`
           : ''
-        opt.innerHTML = `<span class="co-icon">${item.icon||''}</span>${item.label}${priceHint}`
+        opt.innerHTML = `<strong>${item.label}</strong>${priceHint}`
         grid.appendChild(opt)
       })
     }
@@ -319,8 +324,8 @@
     function bindOptionGrid(containerId, datasetKeyAttr, assign) {
       document.querySelectorAll(`#${containerId} .config-option`).forEach(opt=>{
         opt.addEventListener('click',()=>{
-          document.querySelectorAll(`#${containerId} .config-option`).forEach(o=>o.classList.remove('selected'))
-          opt.classList.add('selected')
+          document.querySelectorAll(`#${containerId} .config-option`).forEach(o=>{o.classList.remove('selected');o.setAttribute('aria-pressed','false')})
+          opt.classList.add('selected'); opt.setAttribute('aria-pressed','true')
           assign(opt.dataset[datasetKeyAttr])
           updateSummary(); checkEventDate()
         })
@@ -371,8 +376,8 @@
       if(!selectedType || !selectedFabric){
         if(priceEl) priceEl.textContent = '—'
         if(rushLbl) rushLbl.textContent = '+₦—'
-        if(lines) lines.innerHTML = `<p style="color:rgba(255,255,255,0.7);font-size:0.85rem;margin:0">Choose your garment and fabric to see pricing.</p>`
-        if(dn) dn.innerHTML = '📅 Your piece will be ready in <strong>10–14 business days</strong> and delivered to your door.'
+        if(lines) lines.innerHTML = `<p class="summary-empty">Choose your garment and fabric to see pricing.</p>`
+        if(dn) dn.innerHTML = 'Your piece will be ready in <strong>10–14 business days</strong> and delivered to your door.'
         return
       }
 
@@ -389,8 +394,8 @@
 
       // Update delivery note in summary panel
       if(dn) dn.innerHTML = rushDelivery
-        ? `⚡ Your piece will be ready in <strong>${d.rushDays}</strong> and delivered to your door.`
-        : `📅 Your piece will be ready in <strong>${d.standardDays}</strong> and delivered to your door.`
+        ? `Rush: your piece will be ready in <strong>${d.rushDays}</strong> and delivered to your door.`
+        : `Your piece will be ready in <strong>${d.standardDays}</strong> and delivered to your door.`
 
       if(priceEl) priceEl.textContent = fmt(total)
       const typeLabel = document.querySelector(`.config-option[data-type="${selectedType}"]`)?.dataset?.label || selectedType
@@ -400,7 +405,7 @@
         <div class="summary-line"><span>Fabric</span><span>${fabLabel}</span></div>
         <div class="summary-line"><span>Base price</span><span>${fmt(base)}</span></div>
         <div class="summary-line"><span>Fabric premium</span><span>+${fmt(fab)}</span></div>
-        ${rush ? `<div class="summary-line" style="color:#b45309"><span>Rush delivery (${d.rushPercent}%)</span><span>+${fmt(rush)}</span></div>` : ''}
+        ${rush ? `<div class="summary-line rush"><span>Rush delivery (${d.rushPercent}%)</span><span>+${fmt(rush)}</span></div>` : ''}
       `
     }
 
@@ -427,8 +432,8 @@
 
       if (eventDate < rushMinDate) {
         // Fewer than 5 business days — impossible even with rush
-        warning.style.cssText = 'display:block;padding:12px 14px;border-radius:8px;font-size:.83rem;line-height:1.5;border-left:4px solid #dc2626;background:#FEF2F2;color:#991b1b'
-        warning.innerHTML = '<strong>⚠ Date is too soon</strong><br>Your event is less than 5 business days away — this may be unachievable even with Rush delivery. Please <a href="https://wa.me/2347013046873" target="_blank" style="color:#991b1b;font-weight:700">contact us on WhatsApp</a> to check availability before ordering.'
+        warning.className = 'notice error date-warning'; warning.style.display = 'block'
+        warning.innerHTML = '<strong>Date is too soon.</strong><br>Your event is less than 5 business days away — this may be unachievable even with Rush delivery. Please <a href="https://wa.me/2347013046873" target="_blank" rel="noopener">contact us on WhatsApp</a> to check availability before ordering.'
       } else if (eventDate <= stdCutDate) {
         // 5–10 business days away — auto-select rush
         const rushRadio = document.querySelector('input[name="custom-delivery"][value="rush"]')
@@ -437,8 +442,8 @@
           rushDelivery = true
           updateSummary()
         }
-        warning.style.cssText = 'display:block;padding:12px 14px;border-radius:8px;font-size:.83rem;line-height:1.5;border-left:4px solid #D97706;background:#FFFBEB;color:#92400E'
-        warning.innerHTML = '<strong>⚡ Rush delivery selected</strong><br>Your event is within 10 business days. We\'ve switched you to Rush (5–7 business days) to give you the best chance of receiving your piece in time.'
+        warning.className = 'notice warning date-warning'; warning.style.display = 'block'
+        warning.innerHTML = '<strong>Rush delivery selected.</strong><br>Your event is within 10 business days. We\'ve switched you to Rush (5–7 business days) to give you the best chance of receiving your piece in time.'
       } else {
         // Date is fine for standard
         warning.style.display = 'none'
@@ -485,12 +490,7 @@
     loadCustomConfig()
   </script>
 
-  <script src="mobile-menu.js?v=20260801"></script>
-<!-- WhatsApp float button -->
-<a class="wa-float" href="https://wa.me/2347013046873" target="_blank" rel="noopener" aria-label="Chat with PHERAN on WhatsApp">
-  <svg width="28" height="28" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-</a>
-<style>.wa-float{position:fixed;bottom:24px;right:24px;z-index:998;width:56px;height:56px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(37,211,102,.4);transition:transform .15s,box-shadow .15s;text-decoration:none}.wa-float:hover{transform:scale(1.1);box-shadow:0 6px 22px rgba(37,211,102,.55)}@media(max-width:768px){.wa-float{bottom:80px;right:14px;width:50px;height:50px}}</style>
+  <script src="/mobile-menu.js?v=20261210"></script>
 </body>
 </html>
 

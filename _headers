@@ -12,7 +12,7 @@
 /mvp/*.html
   Cache-Control: public, max-age=0, must-revalidate
 
-/mvp/styles.css
+/mvp/admin/admin.css
   Cache-Control: public, max-age=31536000, immutable
 
 /mvp/script.js

@@ -58,6 +58,25 @@ npm start
 
 ---
 
+## Design system
+
+The storefront uses one design system ("quiet luxury": plum + gold). Every customer page loads the same four files, in this order:
+
+| File | What lives there |
+|---|---|
+| `css/tokens.css` | Colours, type scale, spacing, motion. Also maps old variable names (`--purple-main`, …) to the new palette. |
+| `css/base.css` | Reset, typography, `.container`, eyebrows, focus styles, scroll-reveal. |
+| `css/components.css` | Header, menu drawer, search, cart drawer, buttons, forms, product cards, chips, accordions, modals, footer, mobile tab bar. |
+| `css/pages.css` | Page-specific layouts (home, shop, product, cart, checkout, account, bespoke, gallery, about, support, policies, guides, 404). |
+
+Rules of thumb:
+- Use tokens, never raw hex values or inline `style=""` (only JS-toggled `display:none` is allowed inline).
+- Gold text on light backgrounds is `--gold-text`; on dark backgrounds is `--gold`. Dark sections set this automatically.
+- Logo files: `logo-cream.*` (dark backgrounds), `logo-plum.*` (light), `logo-gold.*` (accents / image fallback).
+- Hero video: `mvp/media/hero.{webm,mp4}` plays on desktop only; phones get `hero-poster.*`.
+- Bump the `?v=` query on the CSS/JS links when changing those files.
+- The admin panel keeps its own stylesheet (`mvp/admin/admin.css`).
+
 ## Auth API
 
 All routes on `localhost:4000`:
