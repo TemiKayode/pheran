@@ -348,85 +348,6 @@ function trackRecentlyViewed(id){
   localStorage.setItem('pheran_recently_viewed',JSON.stringify(list.slice(0,4)))
 }
 
-// ─── Mock reviews ──────────────────────────────────────────────────────────────
-function generateReviews(product){
-  const names = ['Adaeze O.','Fatima B.','Chisom E.','Ngozi A.','Blessing I.','Amara K.','Tolu M.','Sade F.']
-  const cities = ['Lagos','Abuja','Port Harcourt','Ibadan','Kano','Enugu']
-  const bodies = [
-    'Absolutely stunning piece. The quality exceeded my expectations and the fit is perfect.',
-    'I love this so much! The fabric feels luxurious and it arrived beautifully packaged.',
-    'Great quality for the price. True to size and very flattering on my figure.',
-    'This is my third purchase from PHERAN and they never disappoint. Highly recommended.',
-    'The colour is even more beautiful in person. Fast delivery too!',
-    'Perfect for the office and evening events. Very versatile piece.',
-    'Great stitching and attention to detail. You can tell it\'s made with care.',
-    'I received so many compliments wearing this. Worth every kobo.'
-  ]
-  const count = product.count || 20
-  const rating = product.rating || 4.5
-  const dist = {5:Math.round(count*0.62),4:Math.round(count*0.22),3:Math.round(count*0.1),2:Math.round(count*0.04),1:Math.round(count*0.02)}
-  const reviews = Array.from({length:Math.min(6,count)},(_, i)=>{
-    const starRating = i<3?5:i<5?4:3
-    const d = new Date(2026,5-i,10-i*3)
-    return{
-      name:names[i%names.length],
-      city:cities[i%cities.length],
-      rating:starRating,
-      date:d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),
-      body:bodies[i%bodies.length],
-      helpful:Math.floor(Math.random()*18)+2
-    }
-  })
-  return{rating,count,dist,reviews}
-}
-
-function renderReviews(product){
-  const section = document.getElementById('reviews-section')
-  if(!section) return
-  const data = generateReviews(product)
-  const bigRating = document.getElementById('big-rating')
-  const starDisplay = document.getElementById('star-display')
-  const reviewTotal = document.getElementById('review-total')
-  const barsEl = document.getElementById('reviews-bars')
-  const listEl = document.getElementById('reviews-list')
-  const heading = document.getElementById('reviews-heading')
-  if(bigRating) bigRating.textContent = data.rating.toFixed(1)
-  if(starDisplay) starDisplay.textContent = '★'.repeat(Math.round(data.rating))+'☆'.repeat(5-Math.round(data.rating))
-  if(reviewTotal) reviewTotal.textContent = `Based on ${data.count} reviews`
-  if(heading) heading.textContent = `Customer Reviews (${data.count})`
-  if(barsEl){
-    barsEl.innerHTML = [5,4,3,2,1].map(star=>{
-      const c = data.dist[star]||0
-      const pct = data.count?Math.round(c/data.count*100):0
-      return`<div class="bar-row">
-        <span class="bar-label">${star}★</span>
-        <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
-        <span class="bar-count">${c}</span>
-      </div>`}).join('')
-  }
-  if(listEl){
-    listEl.innerHTML = data.reviews.map(r=>`
-      <div class="review-card">
-        <div class="review-header">
-          <div>
-            <div class="reviewer-name">${esc(r.name)}</div>
-            <div class="reviewer-badge">✓ Verified purchase · ${esc(r.city)}</div>
-          </div>
-          <div>
-            <div class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
-            <div class="review-date">${esc(r.date)}</div>
-          </div>
-        </div>
-        <p class="review-body">${esc(r.body)}</p>
-        <div class="review-helpful">Helpful? <button onclick="this.textContent='Thanks! (${r.helpful})'">▲ ${r.helpful}</button></div>
-      </div>`).join('')
-  }
-  document.getElementById('load-more-reviews')?.addEventListener('click',function(){
-    this.textContent='All reviews shown'
-    this.disabled=true
-  })
-}
-
 // ─── Product Detail Page ───────────────────────────────────────────────────────
 function renderProductDetail(products){
   const id = new URLSearchParams(window.location.search).get('id')
@@ -448,8 +369,6 @@ function renderProductDetail(products){
   const title = document.getElementById('p-title')
   const price = document.getElementById('p-price')
   const old = document.getElementById('p-old')
-  const rating = document.getElementById('p-rating')
-  const reviewCount = document.getElementById('p-count')
   const desc = document.getElementById('p-desc')
   const categoryEl = document.getElementById('product-category')
   const colorSwatches = document.getElementById('color-swatches')
@@ -507,8 +426,6 @@ function renderProductDetail(products){
   if(price) price.textContent = formatCurrency(product.price)
   if(stickyPrice) stickyPrice.textContent = formatCurrency(product.price)
   if(old) old.textContent = product.oldPrice?formatCurrency(product.oldPrice):''
-  if(rating) rating.textContent = product.rating?product.rating+' ★':''
-  if(reviewCount) reviewCount.textContent = product.count?`(${product.count} reviews)`:''
   if(desc) desc.textContent = product.description||'Product information is coming soon.'
   if(categoryEl) categoryEl.textContent = product.category||''
   if(fabricPanel) fabricPanel.textContent = product.fabric?`${product.fabric}. Machine wash cold, hang to dry.`:'Premium fabric with easy care.'
@@ -786,7 +703,6 @@ function renderProductDetail(products){
 
   trackRecentlyViewed(product.id)
   sendSessionEvent([{id:product.id,type:'view',ts:Date.now()}])
-  renderReviews(product)
 }
 
 // ─── Category page ─────────────────────────────────────────────────────────────
@@ -906,7 +822,7 @@ function renderCategory(products){
   }
 
   const sectionPresets = {
-    new_arrivals:{name:'New arrivals',sort:'rating_desc',min:0,max:250},
+    new_arrivals:{name:'New arrivals',sort:'popular',min:0,max:250},
     editor_pick:{name:"Editor's pick",sort:'popular',size:['M'],fabric:['Linen']}
   }
 
@@ -986,7 +902,6 @@ function renderCategory(products){
         <h3><a href="/product?id=${encodeURIComponent(p.id)}">${esc(p.title)}</a></h3>
         <div class="card-meta">
           <div class="price">${formatCurrency(p.price)}</div>
-          ${p.rating?`<span class="card-rating" aria-label="Rated ${esc(p.rating)} out of 5">${esc(p.rating)} ★</span>`:''}
         </div>`
       card.querySelector('.quick-add').addEventListener('click',e=>{
         e.stopPropagation()
