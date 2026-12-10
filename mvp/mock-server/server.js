@@ -452,7 +452,8 @@ function withQuery(base, req) {
 for (const [route, file] of Object.entries(_PAGES)) {
   // /product is server-rendered per-product below instead of served as a
   // static file — skip the generic handler so that one wins.
-  if (route !== '/product') app.get(route, (_req, res) => res.sendFile(path.join(_MVR, file)))
+  // /product and /shop are served by their own handlers below.
+  if (route !== '/product' && route !== '/shop') app.get(route, (_req, res) => res.sendFile(path.join(_MVR, file)))
   if ('/' + file !== route) {
     // 302, not 301: a 301 gets cached by the browser near-permanently, so any
     // future bug in this redirect (like the query-string one above) would stay
@@ -632,6 +633,44 @@ app.get('/img', async (req, res) => {
     res.send(hit.buf)
   } catch (e) {
     res.status(e.status || 502).send('Image unavailable')
+  }
+})
+
+// Shop page — served with hints so the browser starts the product data and the
+// first two photos while the HTML is still arriving. Without them the browser
+// waited for script.js, then /api/products?perPage=200, then page 1, and only
+// then the photos: about 3 s on a phone connection.
+// The URLs here must match what script.js requests byte for byte, or the
+// browser can't reuse the early responses (loadData() and buildParams()).
+// Only the default first view is predicted (no filters, or just ?category=);
+// anything else is served unchanged.
+const SHOP_CARD_SIZES = '(min-width: 1280px) 22vw, (min-width: 1024px) 28vw, (min-width: 640px) 33vw, 50vw'
+let _shopTemplate = null
+app.get('/shop', (req, res) => {
+  try {
+    if (!_shopTemplate) _shopTemplate = fs.readFileSync(path.join(_MVR, 'category.html'), 'utf8')
+    let html = _shopTemplate
+    const keys = Object.keys(req.query || {})
+    const category = typeof req.query.category === 'string' ? req.query.category : ''
+    if (keys.every(k => k === 'category')) {
+      const params = {}
+      if (category) params.category = category
+      params.page = 1; params.perPage = 12; params.sort = 'popular'
+      const qs = new URLSearchParams(params).toString()
+      const firstPage = sortList(applyFilters(loadData(), params), 'popular').slice(0, 2)
+      const hints = [
+        '<link rel="preload" as="fetch" crossorigin href="/api/products?perPage=200">',
+        `<link rel="preload" as="fetch" crossorigin href="/api/products?${escAttr(qs)}">`,
+        ...firstPage.map(p => p.images?.[0]).filter(u => u && imgSrcset(u)).map(u =>
+          `<link rel="preload" as="image" imagesrcset="${escAttr(imgSrcset(u))}" imagesizes="${SHOP_CARD_SIZES}" fetchpriority="high">`),
+      ]
+      html = html.replace('<link rel="stylesheet" href="/css/tokens.css', hints.join('\n  ') + '\n  <link rel="stylesheet" href="/css/tokens.css')
+    }
+    res.setHeader('Content-Type', 'text/html; charset=utf-8')
+    res.setHeader('Cache-Control', 'no-cache, must-revalidate')
+    res.send(html)
+  } catch (e) {
+    res.sendFile(path.join(_MVR, 'category.html'))
   }
 })
 
