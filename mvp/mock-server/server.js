@@ -736,19 +736,58 @@ function addFaqLd(html) {
   return html.replace('</head>', `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n</head>`)
 }
 const fmtNaira = n => '₦' + Math.round(Number(n) || 0).toLocaleString('en-US')
+// The site runs as more than one copy (Railway replicas). The copy that takes a
+// save updates at once; the others notice through siteChanged(), a cheap check of
+// the stored file's version every few seconds, and then reload it.
+let _siteVersion = null
+async function siteFileVersion() {
+  if (!supabase) {
+    try { return String(fs.statSync(SITE_LOCAL_PATH).mtimeMs) } catch (e) { return 'none' }
+  }
+  const { data, error } = await supabase.storage.from('product-images').list('settings', { search: 'site.json', limit: 10 })
+  if (error || !data) return null
+  const f = data.find(o => o.name === 'site.json')
+  return f ? String(f.metadata?.eTag || f.updated_at || f.metadata?.lastModified || '') || null : 'none'
+}
+// Reads the stored file through a fresh signed link, so no cache between us and
+// storage can hand back an older copy; falls back to a plain download.
+async function readSiteFile() {
+  try {
+    const { data } = await supabase.storage.from('product-images').createSignedUrl(SITE_FILE, 60, { cacheNonce: Date.now() })
+    if (data?.signedUrl) {
+      const r = await fetch(data.signedUrl, { cache: 'no-store', signal: AbortSignal.timeout(8000) })
+      if (r.ok) return { raw: JSON.parse(await r.text()) }
+      if (r.status === 400 || r.status === 404) return { missing: true }
+    }
+  } catch (e) { /* fall back below */ }
+  const { data, error } = await supabase.storage.from('product-images').download(SITE_FILE)
+  if (!error && data) return { raw: JSON.parse(await data.text()) }
+  return { missing: true }
+}
 async function refreshSite() {
   try {
     let raw = null
+    const version = await siteFileVersion().catch(() => null)
     if (supabase) {
-      const { data, error } = await supabase.storage.from('product-images').download(SITE_FILE)
-      if (!error && data) raw = JSON.parse(await data.text())
+      const got = await readSiteFile()
+      if (got.raw) raw = got.raw
       // A missing file (nothing saved yet) also comes back as an error: keep defaults.
-      else if (_site) return
+      else if (_site) { _siteVersion = version; return }
     } else if (fs.existsSync(SITE_LOCAL_PATH)) {
       raw = JSON.parse(fs.readFileSync(SITE_LOCAL_PATH, 'utf8'))
     }
     _site = siteMerge(raw)
+    _siteVersion = version
   } catch (e) { console.warn('[site] could not load settings:', e.message) }
+}
+let _siteChecking = false
+async function siteChanged() {
+  if (_siteChecking) return
+  _siteChecking = true
+  try {
+    const v = await siteFileVersion()
+    if (v && v !== _siteVersion) await refreshSite()
+  } catch (e) { /* try again next round */ } finally { _siteChecking = false }
 }
 async function saveSite(settings) {
   const body = JSON.stringify(settings, null, 2)
@@ -761,6 +800,8 @@ async function saveSite(settings) {
   }
   _site = settings
 }
+setInterval(() => { siteChanged() }, Math.max(500, Number(process.env.SITE_CHECK_MS) || 3000)).unref()
+// Full reload every minute anyway, as before, in case a version check fails.
 setInterval(() => { refreshSite() }, 60000).unref()
 
 function _naira(n) { return n ? '₦' + Number(n).toLocaleString('en-NG') : 'Free' }
