@@ -9,56 +9,67 @@
   <meta name="robots" content="noindex,nofollow">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="apple-touch-icon" href="/logo.jpeg">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@400;500&display=swap">
+  <meta name="theme-color" content="#140F1A">
   <style>
+    /* The storefront's look (css/tokens.css): ink header with gold hairline, cream paper,
+       Cormorant Garamond over Jost, square fields and buttons. */
     *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:'Inter',sans-serif;background:#F0EBF9;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    :root{--ink:#140F1A;--plum-700:#3A2350;--gold:#C9A86A;--gold-text:#7A5C25;--cream:#F4EFE6;--linen:#FAF7F1;--text:#1C1720;--muted:#6E6475;
+      --line:#E4DACB;--line-strong:rgba(28,23,32,.24);--line-gold:rgba(201,168,106,.45);--error:#A3312B;--error-bg:#F6E3E0;
+      --font-display:'Cormorant Garamond',Georgia,serif;--font-body:'Jost','Helvetica Neue',Arial,sans-serif;--ease:cubic-bezier(.2,.7,.2,1)}
+    body{font-family:var(--font-body);background:var(--cream);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;-webkit-font-smoothing:antialiased}
+    :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
-    .card{background:#fff;border-radius:20px;box-shadow:0 8px 48px rgba(45,27,78,0.14);width:100%;max-width:420px;overflow:hidden}
+    .card{background:#fff;border:1px solid var(--line);border-radius:4px;box-shadow:0 18px 50px rgba(20,15,26,.14);width:100%;max-width:420px;overflow:hidden}
+    .card-header{background:var(--ink);border-bottom:1px solid var(--line-gold);padding:36px 40px 30px;text-align:center}
+    .logo{display:block;margin:0 auto 14px;height:56px;width:auto}
+    .badge{display:inline-block;color:var(--gold);font-size:.7rem;font-weight:500;letter-spacing:.28em;text-transform:uppercase}
 
-    .card-header{background:linear-gradient(135deg,#2D1B4E 0%,#4a2a7a 100%);padding:40px 40px 36px;text-align:center}
-    .logo{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;letter-spacing:.2em;color:#fff;display:block;margin-bottom:8px}
-    .badge{display:inline-block;background:rgba(212,169,106,.25);border:1px solid rgba(212,169,106,.45);color:#D4A96A;font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:3px 12px;border-radius:99px}
+    .card-body{padding:36px 40px 32px}
+    .card-title{font-family:var(--font-display);font-weight:400;font-size:1.9rem;line-height:1.15;color:var(--ink);margin-bottom:6px}
+    .card-sub{color:var(--muted);font-size:.9rem;margin-bottom:26px}
 
-    .card-body{padding:36px 40px}
-
-    .field{display:flex;flex-direction:column;gap:7px;margin-bottom:24px}
-    .field label{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7C6899}
+    .field{display:flex;flex-direction:column;gap:7px;margin-bottom:20px}
+    .field label{font-size:.68rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+    .field input{width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--line-strong);border-radius:2px;font-size:1rem;font-family:inherit;color:var(--text);outline:none;transition:border-color .2s var(--ease),box-shadow .2s var(--ease);background:#fff}
+    .field input:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(201,168,106,.25)}
+    .field input.error{border-color:var(--error)}
     .pin-wrap{position:relative}
-    .pin-wrap input{width:100%;padding:13px 46px 13px 14px;border:1.5px solid #E2D9F3;border-radius:10px;font-size:1rem;font-family:inherit;color:#1C1927;outline:none;transition:border-color .15s;background:#fff;letter-spacing:.1em}
-    .pin-wrap input:focus{border-color:#5B2D8E;box-shadow:0 0 0 3px rgba(91,45,142,.1)}
-    .pin-wrap input.error{border-color:#dc2626}
-    #email:focus{border-color:#5B2D8E;box-shadow:0 0 0 3px rgba(91,45,142,.1)}
-    #email.error{border-color:#dc2626}
-    .toggle-vis{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#7C6899;padding:4px;line-height:0}
-    .toggle-vis:hover{color:#2D1B4E}
+    .pin-wrap input{padding-right:48px;letter-spacing:.1em}
+    .toggle-vis{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);padding:8px;line-height:0}
+    .toggle-vis:hover{color:var(--ink)}
 
-    .error-msg{display:none;color:#dc2626;font-size:.82rem;font-weight:600;margin-top:-16px;margin-bottom:16px;padding:10px 13px;background:#FEF2F2;border-radius:8px;border-left:3px solid #dc2626}
+    .error-msg{display:none;color:var(--error);font-size:.86rem;margin-top:-6px;margin-bottom:18px;padding:10px 13px;background:var(--error-bg);border-left:3px solid var(--error)}
     .error-msg.show{display:block}
 
-    .btn-login{width:100%;padding:14px;background:#2D1B4E;color:#fff;border:none;border-radius:10px;font-family:inherit;font-size:.95rem;font-weight:700;letter-spacing:.03em;cursor:pointer;transition:background .15s;display:flex;align-items:center;justify-content:center;gap:8px}
-    .btn-login:hover:not(:disabled){background:#4a2a7a}
+    .btn-login{width:100%;min-height:52px;padding:0 20px;background:var(--ink);color:#F4EFE6;border:1px solid var(--ink);border-radius:2px;font-family:inherit;font-size:.75rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;transition:background .3s var(--ease),border-color .3s var(--ease);display:flex;align-items:center;justify-content:center;gap:10px}
+    .btn-login:hover:not(:disabled){background:var(--plum-700);border-color:var(--plum-700)}
     .btn-login:disabled{opacity:.6;cursor:not-allowed}
 
-    .footer-note{margin-top:28px;text-align:center;font-size:.78rem;color:#9e90b0}
-    .footer-note a{color:#5B2D8E;text-decoration:none;font-weight:600}
-    .footer-note a:hover{text-decoration:underline}
+    .footer-note{margin-top:26px;text-align:center;font-size:.86rem;color:var(--muted)}
+    .footer-note a{color:var(--ink);text-underline-offset:.25em;text-decoration-color:var(--line-gold)}
+    .footer-note a:hover{text-decoration-color:var(--ink)}
 
-    .spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:none}
+    .spinner{width:16px;height:16px;border:2px solid rgba(244,239,230,.3);border-top-color:#F4EFE6;border-radius:50%;animation:spin .6s linear infinite;display:none}
     @keyframes spin{to{transform:rotate(360deg)}}
+    @media(max-width:480px){.card-header{padding:30px 24px 24px}.card-body{padding:28px 24px 26px}}
   </style>
 </head>
 <body>
   <div class="card">
     <div class="card-header">
-      <span class="logo">PHERAN</span>
-      <span class="badge">Admin Panel</span>
+      <img class="logo" src="/logo-cream.svg" alt="PHERAN" width="354" height="160">
+      <span class="badge">Admin</span>
     </div>
     <div class="card-body">
+      <h1 class="card-title">Welcome back</h1>
+      <p class="card-sub">Sign in to manage products, orders and the website.</p>
       <form id="login-form" autocomplete="off">
         <div class="field">
           <label for="email">Admin Email</label>
-          <input id="email" type="email" placeholder="you@pheran.ng" autocomplete="username" autofocus style="width:100%;padding:13px 14px;border:1.5px solid #E2D9F3;border-radius:10px;font-size:1rem;font-family:inherit;color:#1C1927;outline:none;transition:border-color .15s;background:#fff">
+          <input id="email" type="email" placeholder="you@pheran.ng" autocomplete="username" autofocus>
         </div>
         <div class="field">
           <label for="pin">Admin PIN</label>
@@ -74,7 +85,7 @@
         <div class="error-msg" id="error-msg"></div>
 
         <button type="submit" class="btn-login" id="submit-btn">
-          <span id="btn-text">Sign in to Admin</span>
+          <span id="btn-text">Sign in</span>
           <div class="spinner" id="spinner"></div>
         </button>
       </form>
@@ -105,7 +116,7 @@
     function setLoading(on) {
       submitBtn.disabled = on
       spinner.style.display = on ? 'block' : 'none'
-      btnText.textContent = on ? 'Signing in…' : 'Sign in to Admin'
+      btnText.textContent = on ? 'Signing in…' : 'Sign in'
     }
 
     function showError(msg) {
