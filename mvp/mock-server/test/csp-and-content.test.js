@@ -185,3 +185,20 @@ test('homepage video still plays on connections the browser rates 3g, but not on
   for (const e of ['slow-2g', '2g']) assert.ok(slow.test(e), e)
   for (const e of ['3g', '4g', '']) assert.ok(!slow.test(e), e)
 })
+
+test('admin uses the storefront look and keeps its section in the address', () => {
+  const read = f => fs.readFileSync(path.join(__dirname, '..', '..', 'admin', f), 'utf8')
+  for (const f of ['index.html', 'login.html']) {
+    const html = read(f)
+    assert.match(html, /family=Cormorant\+Garamond[^"]*&family=Jost/, f + ': storefront fonts')
+    assert.ok(!/family=Inter|'Inter'/.test(html), f + ': old Inter font gone')
+    assert.match(html, /src="\/logo-cream\.svg"/, f + ': storefront logo')
+    assert.match(html, /#140F1A/i, f + ': ink from the storefront palette')
+  }
+  const idx = read('index.html')
+  // the old bright purple and its pastel are gone
+  assert.ok(!/#5B2D8E;--pl:#EDE3F6|#EDE3F6|#2D1B4E/i.test(idx))
+  // the open section is written to and read back from the address
+  assert.match(idx, /history\.pushState\(null, '', '#' \+ name\)/)
+  assert.match(idx, /addEventListener\('hashchange'/)
+})

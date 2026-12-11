@@ -9,286 +9,371 @@
   <meta name="robots" content="noindex,nofollow">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="apple-touch-icon" href="/logo.jpeg">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@400;500&display=swap">
+  <meta name="theme-color" content="#140F1A">
   <style>
-  /* hover for the log-out button (was an inline onmouseover) */
-  #logout-btn:hover { background: rgba(239,68,68,0.38) !important; }
+    /* PHERAN Admin: the storefront's "quiet luxury" system (css/tokens.css) applied to
+       the admin, so both feel like one house: ink + plum + gold, cream paper,
+       Cormorant Garamond display type over Jost, square corners and hairline rules.
+       The short variable names (--p, --pm, --pl, --gray-*) are the ones the admin's
+       script writes into its templates, so they are kept and pointed at the new palette. */
     *{box-sizing:border-box;margin:0;padding:0}
     :root{
-      --p:#2D1B4E;--pm:#5B2D8E;--pl:#EDE3F6;--gold:#D4A96A;
-      --gray-50:#F9F8FC;--gray-100:#F0EBF9;--gray-200:#E2D9F3;
-      --gray-500:#7C6899;--gray-700:#3D2E5C;
-      --text:#1C1927;--text-2:#655D78;
-      --success:#16a34a;--danger:#dc2626;--warn:#D97706;
-      --radius:12px;--shadow:0 2px 16px rgba(45,27,78,0.10);
-    }
-    body{font-family:'Inter',sans-serif;background:var(--gray-50);color:var(--text);min-height:100vh}
+      --ink:#140F1A;--plum-900:#21142E;--plum-800:#2B1A3B;--plum-700:#3A2350;--plum-500:#5B2D8E;
+      --gold:#C9A86A;--gold-soft:#E3CFA4;--gold-text:#7A5C25;
+      --cream:#F4EFE6;--sand:#E9DFCF;--linen:#FAF7F1;--white:#FFFFFF;
+      --line:rgba(28,23,32,.12);--line-strong:rgba(28,23,32,.24);--line-gold:rgba(201,168,106,.45);
+      --on-dark:#F4EFE6;--on-dark-muted:rgba(244,239,230,.72);
+      --font-display:'Cormorant Garamond','Cormorant',Georgia,'Times New Roman',serif;
+      --font-body:'Jost','Helvetica Neue',Arial,system-ui,sans-serif;
+      --ease:cubic-bezier(.2,.7,.2,1);--shadow-soft:0 18px 50px rgba(20,15,26,.14);--shadow-drawer:0 0 60px rgba(20,15,26,.35);
 
-    /* TOP BAR */
-    .topbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:16px;background:var(--p);color:#fff;height:56px;padding:0 24px;box-shadow:0 1px 12px rgba(0,0,0,0.2)}
-    .topbar-logo{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:700;letter-spacing:.12em;color:#fff;text-decoration:none}
-    .topbar-badge{background:var(--gold);color:var(--p);font-size:0.68rem;font-weight:700;padding:2px 7px;border-radius:99px;letter-spacing:.06em;text-transform:uppercase}
+      /* names used by the admin script */
+      --p:var(--plum-900);--pm:var(--plum-700);--pl:var(--cream);
+      --gray-50:var(--linen);--gray-100:var(--cream);--gray-200:#E4DACB;
+      --gray-500:#8A7F8F;--gray-700:#4A4150;
+      --text:#1C1720;--text-2:#6E6475;
+      --success:#2F6B45;--success-bg:#E5EFE6;--danger:#A3312B;--danger-bg:#F6E3E0;
+      --warn:#8A5A12;--warn-bg:#F6EBD6;--info:#2F4F7A;--info-bg:#E3E9F2;
+      --radius:4px;--shadow:var(--shadow-soft);
+      --topbar-h:64px;
+    }
+    html{-webkit-text-size-adjust:100%}
+    body{font-family:var(--font-body);font-size:15px;line-height:1.5;background:var(--linen);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+    a{color:inherit}
+    :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+    ::selection{background:var(--gold-soft);color:var(--ink)}
+
+    /* TOP BAR: the storefront header's ink bar with a gold hairline */
+    .topbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:16px;background:var(--ink);color:var(--on-dark);height:var(--topbar-h);padding:0 28px;border-bottom:1px solid var(--line-gold)}
+    .topbar-logo{display:inline-flex;align-items:center;text-decoration:none;line-height:0}
+    .topbar-logo img{height:34px;width:auto;display:block}
+    .topbar-badge{color:var(--gold);font-size:.7rem;font-weight:500;letter-spacing:.24em;text-transform:uppercase;padding:4px 0 4px 14px;border-left:1px solid var(--line-gold)}
     .topbar-spacer{flex:1}
-    .topbar-btn{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);color:#fff;padding:6px 14px;border-radius:8px;font-size:0.85rem;font-weight:600;cursor:pointer;text-decoration:none;transition:background 150ms}
-    .topbar-btn:hover{background:rgba(255,255,255,0.22)}
+    .topbar-btn{display:inline-flex;align-items:center;gap:8px;min-height:38px;background:transparent;border:1px solid var(--line-gold);color:var(--on-dark);padding:0 16px;border-radius:2px;font:500 .72rem/1 var(--font-body);letter-spacing:.18em;text-transform:uppercase;cursor:pointer;text-decoration:none;white-space:nowrap;transition:border-color .2s var(--ease),color .2s var(--ease),background .2s var(--ease)}
+    .topbar-btn:hover{border-color:var(--gold);color:var(--gold)}
+    .topbar-btn.logout:hover{border-color:#E8A39C;color:#F6C9C3;background:rgba(163,49,43,.25)}
+    .topbar-btn:disabled{opacity:.6;cursor:default}
 
     /* SHELL */
-    .shell{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 56px)}
+    .shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - var(--topbar-h))}
 
-    /* SIDEBAR */
-    .sidebar{background:#fff;border-right:1px solid var(--gray-200);padding:20px 12px;display:flex;flex-direction:column;gap:4px}
-    .nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;font-size:0.88rem;font-weight:500;color:var(--text-2);text-decoration:none;cursor:pointer;border:none;background:transparent;width:100%;text-align:left;transition:all 150ms}
-    .nav-item:hover,.nav-item.active{background:var(--pl);color:var(--pm);font-weight:600}
-    .nav-icon{width:18px;height:18px;flex-shrink:0}
-    .nav-divider{height:1px;background:var(--gray-100);margin:10px 4px}
-    .sidebar-label{font-size:0.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gray-500);padding:8px 12px 4px}
+    /* SIDEBAR: like the storefront footer's link columns */
+    .sidebar{background:var(--white);border-right:1px solid var(--gray-200);padding:28px 0 24px;display:flex;flex-direction:column;gap:2px;position:sticky;top:var(--topbar-h);height:calc(100vh - var(--topbar-h));overflow-y:auto}
+    .nav-item{position:relative;display:flex;align-items:center;gap:12px;padding:10px 24px;font:400 .92rem/1.3 var(--font-body);color:var(--text-2);text-decoration:none;cursor:pointer;border:none;background:transparent;width:100%;text-align:left;transition:color .2s var(--ease),background .2s var(--ease)}
+    .nav-item:hover{color:var(--ink);background:var(--linen)}
+    .nav-item.active{color:var(--ink);font-weight:500;background:var(--cream)}
+    .nav-item.active::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:2px;background:var(--gold)}
+    .nav-icon{width:18px;height:18px;flex-shrink:0;opacity:.8}
+    .nav-item.active .nav-icon{opacity:1;color:var(--gold-text)}
+    .nav-divider{height:1px;background:var(--gray-200);margin:14px 24px}
+    .sidebar-label{font-size:.68rem;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-text);padding:6px 24px 8px}
+    .nav-count{margin-left:auto;background:var(--gold);color:var(--ink);font-size:.68rem;font-weight:500;min-width:20px;padding:1px 6px;border-radius:99px;text-align:center;display:none}
 
     /* MAIN */
-    .main{padding:28px 32px;overflow-y:auto}
-    .page-header{display:flex;align-items:center;gap:12px;margin-bottom:24px;flex-wrap:wrap}
-    .page-title{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:700;color:var(--p)}
-    .product-count{background:var(--pm);color:#fff;font-size:0.78rem;font-weight:700;padding:3px 9px;border-radius:99px}
+    .main{padding:36px 40px 64px;min-width:0}
+    .page-header{display:flex;align-items:center;gap:14px;margin-bottom:28px;padding-bottom:18px;border-bottom:1px solid var(--gray-200);flex-wrap:wrap}
+    .page-title{font-family:var(--font-display);font-size:2.25rem;font-weight:400;line-height:1.1;letter-spacing:.015em;color:var(--ink)}
+    .product-count{border:1px solid var(--line-gold);color:var(--gold-text);background:var(--white);font-size:.75rem;font-weight:500;padding:2px 10px;border-radius:99px;font-variant-numeric:tabular-nums}
     .header-actions{display:flex;gap:10px;margin-left:auto;align-items:center;flex-wrap:wrap}
+    .page-intro{color:var(--text-2);font-size:.9rem;line-height:1.6;max-width:760px;margin:-14px 0 24px}
+    .page-intro a{color:var(--ink);text-underline-offset:.2em;text-decoration-color:var(--line-gold)}
+    .page-intro a:hover{text-decoration-color:var(--ink)}
 
-    /* SEARCH */
-    .search-wrap{display:flex;align-items:center;background:#fff;border:1px solid var(--gray-200);border-radius:10px;padding:0 12px;gap:8px;height:38px}
-    .search-wrap input{border:none;outline:none;font-size:0.88rem;font-family:inherit;width:200px;color:var(--text);background:transparent}
+    /* SEARCH + FILTER CONTROLS */
+    .search-wrap{display:flex;align-items:center;background:var(--white);border:1px solid var(--line-strong);border-radius:2px;padding:0 12px;gap:8px;height:42px;transition:border-color .2s var(--ease)}
+    .search-wrap:focus-within{border-color:var(--ink)}
+    .search-wrap input{border:none;outline:none;font-size:.9rem;font-family:inherit;width:220px;color:var(--text);background:transparent;min-width:0}
     .search-wrap svg{color:var(--gray-500);flex-shrink:0}
+    .filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px;align-items:center}
+    .filter-bar .search-wrap{flex:1;min-width:200px}
+    .filter-bar .search-wrap input{width:100%}
+    .control,.status-select{height:42px;padding:0 12px;border:1px solid var(--line-strong);border-radius:2px;font:400 .88rem var(--font-body);color:var(--text);background:var(--white);outline:none;cursor:pointer;transition:border-color .2s var(--ease)}
+    .control:focus,.status-select:focus{border-color:var(--ink)}
+    .status-select{height:38px}
 
-    /* BUTTONS */
-    .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:10px;font-size:0.85rem;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:all 150ms;text-decoration:none}
-    .btn-primary{background:var(--pm);color:#fff}.btn-primary:hover{background:var(--p)}
-    .btn-secondary{background:#fff;color:var(--pm);border:1.5px solid var(--gray-200)}.btn-secondary:hover{border-color:var(--pm);background:var(--pl)}
-    .btn-danger{background:#FEE2E2;color:var(--danger);border:1.5px solid #FECACA}.btn-danger:hover{background:var(--danger);color:#fff}
-    .btn-ghost{background:transparent;color:var(--text-2);border:1.5px solid var(--gray-200)}.btn-ghost:hover{background:var(--gray-100)}
-    .btn-sm{padding:6px 12px;font-size:0.8rem}
+    /* BUTTONS: the storefront's .btn: square, uppercase, tracked */
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 20px;border-radius:2px;font:500 .72rem/1.2 var(--font-body);letter-spacing:.18em;text-transform:uppercase;cursor:pointer;border:1px solid transparent;text-decoration:none;white-space:nowrap;transition:background .25s var(--ease),color .25s var(--ease),border-color .25s var(--ease)}
+    .btn:disabled{opacity:.4;cursor:not-allowed}
+    .btn-primary{background:var(--ink);border-color:var(--ink);color:var(--on-dark)}
+    .btn-primary:hover:not(:disabled){background:var(--plum-700);border-color:var(--plum-700)}
+    .btn-gold{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+    .btn-gold:hover:not(:disabled){background:var(--gold-soft);border-color:var(--gold-soft)}
+    .btn-secondary{background:var(--white);color:var(--ink);border-color:var(--line-strong)}
+    .btn-secondary:hover:not(:disabled){border-color:var(--ink)}
+    .btn-ghost{background:transparent;color:var(--text);border-color:var(--line-strong)}
+    .btn-ghost:hover:not(:disabled){border-color:var(--ink);background:rgba(20,15,26,.04)}
+    .btn-danger{background:transparent;color:var(--danger);border-color:rgba(163,49,43,.4)}
+    .btn-danger:hover:not(:disabled){background:var(--danger);border-color:var(--danger);color:var(--white)}
+    .btn-sm{min-height:36px;padding:0 14px;font-size:.68rem;letter-spacing:.16em}
+    .btn svg{flex-shrink:0}
 
-    /* PRODUCT GRID */
-    .product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
-    .product-card{background:#fff;border:1.5px solid var(--gray-200);border-radius:14px;overflow:hidden;cursor:pointer;transition:all 200ms;position:relative;display:flex;flex-direction:column}
-    .product-card:hover{border-color:var(--pm);box-shadow:0 4px 20px rgba(91,45,142,0.15);transform:translateY(-2px)}
-    .product-card.selected{border-color:var(--pm);box-shadow:0 0 0 3px rgba(91,45,142,0.15)}
-    .card-img-wrap{position:relative;aspect-ratio:3/4;background:var(--gray-100);overflow:hidden;flex-shrink:0}
-    .card-img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 300ms ease}
-    .product-card:hover .card-img{transform:scale(1.04)}
-    .card-img-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:var(--gray-500);font-size:0.75rem;background:linear-gradient(135deg,var(--gray-100),var(--pl))}
-    .card-avail{position:absolute;top:8px;left:8px;font-size:0.65rem;font-weight:700;padding:2px 7px;border-radius:99px;text-transform:uppercase;letter-spacing:.04em}
-    .avail-in{background:#DCFCE7;color:#15803D}
-    .avail-limited{background:#FEF3C7;color:#92400E}
-    .avail-out{background:#FEE2E2;color:var(--danger)}
-    .card-img-count{position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.55);color:#fff;font-size:0.65rem;font-weight:600;padding:2px 6px;border-radius:6px}
-    .card-body{padding:12px;flex:1;display:flex;flex-direction:column;gap:6px}
-    .card-name{font-weight:700;font-size:0.9rem;line-height:1.3;color:var(--text)}
-    .card-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-    .card-price{font-weight:800;font-size:1rem;color:var(--p)}
-    .card-old{font-size:0.8rem;color:var(--gray-500);text-decoration:line-through}
-    .card-cat{font-size:0.7rem;background:var(--pl);color:var(--pm);padding:2px 7px;border-radius:99px;font-weight:700}
-    .card-stars{font-size:0.78rem;color:var(--gold);font-weight:600}
-    .card-detail{font-size:0.75rem;color:var(--text-2)}
+    /* PRODUCT GRID: storefront product cards */
+    .product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px}
+    .product-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:box-shadow .3s var(--ease),border-color .3s var(--ease);position:relative;display:flex;flex-direction:column}
+    .product-card:hover{border-color:var(--line-gold);box-shadow:var(--shadow-soft)}
+    .product-card.selected{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+    .card-img-wrap{position:relative;aspect-ratio:3/4;background:var(--cream);overflow:hidden;flex-shrink:0}
+    .card-img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .9s var(--ease)}
+    .product-card:hover .card-img{transform:scale(1.03)}
+    .card-img-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:var(--gray-500);font-size:.75rem;background:var(--cream)}
+    .card-avail{position:absolute;top:10px;left:10px;font-size:.62rem;font-weight:500;padding:3px 8px;border-radius:2px;text-transform:uppercase;letter-spacing:.14em;background:var(--white)}
+    .avail-in{color:var(--success)}
+    .avail-limited{color:var(--warn);background:var(--warn-bg)}
+    .avail-out{color:var(--danger);background:var(--danger-bg)}
+    .card-img-count{position:absolute;top:10px;right:10px;background:rgba(20,15,26,.7);color:var(--on-dark);font-size:.65rem;font-weight:500;padding:2px 7px;border-radius:2px}
+    .card-body{padding:14px 14px 12px;flex:1;display:flex;flex-direction:column;gap:6px}
+    .card-name{font-family:var(--font-display);font-weight:500;font-size:1.2rem;line-height:1.2;color:var(--ink)}
+    .card-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .card-price{font-weight:500;font-size:.95rem;color:var(--ink);font-variant-numeric:tabular-nums}
+    .card-old{font-size:.8rem;color:var(--gray-500);text-decoration:line-through}
+    .card-cat{font-size:.62rem;color:var(--gold-text);letter-spacing:.16em;text-transform:uppercase;font-weight:500}
+    .card-stars{font-size:.78rem;color:var(--gold-text)}
+    .card-detail{font-size:.78rem;color:var(--text-2)}
     .card-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
-    .card-tag{font-size:0.67rem;background:var(--gray-100);color:var(--text-2);padding:2px 5px;border-radius:4px}
-    .card-footer{padding:10px 12px;border-top:1px solid var(--gray-100);display:flex;gap:6px}
+    .card-tag{font-size:.68rem;border:1px solid var(--gray-200);color:var(--text-2);padding:1px 6px;border-radius:2px}
+    .card-footer{padding:10px 14px 14px;display:flex;gap:8px}
+    .card-footer .btn{flex:1}
 
-    /* EDIT PANEL */
-    .edit-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.32);z-index:200;display:none;backdrop-filter:blur(4px)}
+    /* EDIT PANEL: the storefront's slide-in drawer */
+    .edit-overlay{position:fixed;inset:0;background:rgba(20,15,26,.45);z-index:200;display:none}
     .edit-overlay.open{display:block}
-    .edit-panel{position:fixed;right:0;top:0;bottom:0;width:560px;max-width:100vw;background:#fff;z-index:201;display:flex;flex-direction:column;box-shadow:-4px 0 32px rgba(0,0,0,0.15);transform:translateX(100%);transition:transform 300ms cubic-bezier(.25,.46,.45,.94)}
-    .edit-panel.open{transform:translateX(0)}
-    .ep-header{display:flex;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid var(--gray-200);flex-shrink:0}
-    .ep-title{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:700;color:var(--p);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .ep-close{background:var(--gray-100);border:none;width:32px;height:32px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);font-size:1.1rem;transition:background 150ms;flex-shrink:0}
-    .ep-close:hover{background:var(--gray-200)}
-    .ep-body{flex:1;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:14px}
-    .ep-footer{padding:14px 24px;border-top:1px solid var(--gray-200);display:flex;gap:10px;flex-shrink:0;flex-wrap:wrap}
+    .edit-panel{position:fixed;right:0;top:0;bottom:0;width:580px;max-width:100vw;background:var(--white);z-index:201;display:flex;flex-direction:column;box-shadow:var(--shadow-drawer);transform:translateX(100%);transition:transform .4s var(--ease);visibility:hidden}
+    .edit-panel.open{transform:translateX(0);visibility:visible}
+    .ep-header{display:flex;align-items:center;gap:12px;padding:20px 28px;border-bottom:1px solid var(--gray-200);flex-shrink:0}
+    .ep-title{font-family:var(--font-display);font-size:1.6rem;font-weight:400;color:var(--ink);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .ep-close{background:transparent;border:1px solid var(--gray-200);width:40px;height:40px;border-radius:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text);font-size:1rem;transition:border-color .2s var(--ease);flex-shrink:0}
+    .ep-close:hover{border-color:var(--ink)}
+    .ep-body{flex:1;overflow-y:auto;padding:8px 28px 28px;display:flex;flex-direction:column;gap:16px}
+    .ep-footer{padding:16px 28px;border-top:1px solid var(--gray-200);display:flex;gap:10px;flex-shrink:0;flex-wrap:wrap;background:var(--linen)}
 
-    /* FORM */
-    .field{display:flex;flex-direction:column;gap:5px}
-    .field label{font-size:0.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-500)}
-    .field input,.field select,.field textarea{padding:9px 12px;border:1.5px solid var(--gray-200);border-radius:10px;font-size:0.88rem;font-family:inherit;color:var(--text);transition:border-color 150ms;outline:none;background:#fff}
-    .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--pm)}
-    .field textarea{resize:vertical;min-height:80px}
-    .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-    .field-hint{font-size:0.74rem;color:var(--gray-500);margin-top:1px}
-    .ep-section{font-size:0.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--pm);background:var(--pl);padding:5px 10px;border-radius:6px}
+    /* FORMS */
+    .field{display:flex;flex-direction:column;gap:6px}
+    .field label{font-size:.68rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--text-2)}
+    .field input,.field select,.field textarea{min-height:44px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:2px;font-size:.92rem;font-family:inherit;color:var(--text);transition:border-color .2s var(--ease),box-shadow .2s var(--ease);outline:none;background:var(--white)}
+    .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(201,168,106,.25)}
+    .field textarea{resize:vertical;min-height:110px;line-height:1.55}
+    .field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .field-hint{font-size:.78rem;color:var(--text-2);margin-top:1px}
+    .ep-section{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:.68rem;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-text)}
+    .ep-section::after{content:"";flex:1;height:1px;background:var(--gray-200)}
+    .cfg-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);padding:22px 24px}
+    .cfg-card .ep-section{margin:0 0 16px}
+    .cfg-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+    .cfg-sub{font-weight:500;color:var(--ink);font-size:.9rem}
 
     /* TAGS */
-    .tags-wrap{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border:1.5px solid var(--gray-200);border-radius:10px;min-height:42px;cursor:text;transition:border-color 150ms;background:#fff}
-    .tags-wrap:focus-within{border-color:var(--pm)}
-    .tag{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;background:var(--pl);color:var(--pm);border-radius:99px;font-size:0.78rem;font-weight:600}
-    .tag button{background:none;border:none;cursor:pointer;color:var(--pm);font-size:0.9rem;line-height:1;padding:0 1px;opacity:.7}
-    .tag button:hover{opacity:1}
-    .tag-input{border:none;outline:none;font-size:0.85rem;font-family:inherit;color:var(--text);min-width:80px;background:transparent}
+    .tags-wrap{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:2px;min-height:44px;cursor:text;transition:border-color .2s var(--ease);background:var(--white)}
+    .tags-wrap:focus-within{border-color:var(--ink)}
+    .tag{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;background:var(--cream);color:var(--ink);border:1px solid var(--gray-200);border-radius:2px;font-size:.8rem}
+    .tag button{background:none;border:none;cursor:pointer;color:var(--text-2);font-size:.95rem;line-height:1;padding:0 1px}
+    .tag button:hover{color:var(--danger)}
+    .tag-input{border:none;outline:none;font-size:.88rem;font-family:inherit;color:var(--text);min-width:80px;background:transparent}
 
-    /* IMAGE UPLOAD */
-    .img-previews{display:flex;gap:8px;flex-wrap:wrap;min-height:80px}
-    .img-thumb{position:relative;width:70px;height:88px;border-radius:8px;overflow:hidden;border:1.5px solid var(--gray-200);flex-shrink:0}
+    /* IMAGE + VIDEO UPLOAD */
+    .img-previews{display:flex;gap:10px;flex-wrap:wrap;min-height:80px}
+    .img-thumb{position:relative;width:76px;height:96px;border-radius:2px;overflow:hidden;border:1px solid var(--gray-200);flex-shrink:0;background:var(--cream)}
     .img-thumb img{width:100%;height:100%;object-fit:cover}
-    .img-thumb-del{position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:rgba(220,38,38,0.9);border:none;cursor:pointer;color:#fff;font-size:0.75rem;display:flex;align-items:center;justify-content:center;line-height:1}
+    .img-thumb-del{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(20,15,26,.75);border:none;cursor:pointer;color:var(--white);font-size:.8rem;display:flex;align-items:center;justify-content:center;line-height:1}
     .img-thumb-del:hover{background:var(--danger)}
-    .img-primary-badge{position:absolute;bottom:3px;left:3px;background:var(--gold);color:var(--p);font-size:0.58rem;font-weight:700;padding:1px 4px;border-radius:3px}
-    .img-upload-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:70px;height:88px;border:2px dashed var(--gray-200);border-radius:8px;cursor:pointer;color:var(--gray-500);font-size:0.72rem;font-weight:600;text-align:center;background:var(--gray-50);transition:all 150ms}
-    .img-upload-btn:hover{border-color:var(--pm);background:var(--pl);color:var(--pm)}
-    .url-row{display:flex;gap:6px;align-items:center}
-    .url-row input{flex:1;padding:8px 10px;border:1.5px solid var(--gray-200);border-radius:8px;font-size:0.83rem;font-family:inherit;outline:none}
-    .url-row input:focus{border-color:var(--pm)}
+    .img-primary-badge{position:absolute;bottom:0;left:0;right:0;background:rgba(20,15,26,.75);color:var(--gold);font-size:.56rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;padding:2px 0;text-align:center}
+    .img-upload-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:76px;height:96px;border:1px dashed var(--line-strong);border-radius:2px;cursor:pointer;color:var(--text-2);font-size:.68rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;text-align:center;background:var(--linen);transition:border-color .2s var(--ease),color .2s var(--ease)}
+    .img-upload-btn:hover{border-color:var(--ink);color:var(--ink)}
+    .img-upload-btn.wide{width:auto;height:auto;min-height:42px;flex-direction:row;padding:0 16px;gap:8px}
+    .url-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .url-row input{flex:1;min-width:160px;min-height:40px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:2px;font-size:.86rem;font-family:inherit;color:var(--text);outline:none;background:var(--white)}
+    .url-row input:focus{border-color:var(--ink)}
+    .video-wrap{display:none;margin-bottom:10px;position:relative;border-radius:2px;overflow:hidden;background:#000}
+    .video-wrap video{width:100%;max-height:220px;display:block}
+    .video-remove{position:absolute;top:8px;right:8px;background:rgba(20,15,26,.8);border:1px solid var(--line-gold);color:var(--on-dark);border-radius:2px;padding:5px 10px;font:500 .66rem var(--font-body);letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+    .video-remove:hover{background:var(--danger);border-color:var(--danger)}
 
-    /* TOAST */
-    .toast-wrap{position:fixed;bottom:24px;right:24px;z-index:500;display:flex;flex-direction:column;gap:8px;pointer-events:none}
-    .toast{background:var(--p);color:#fff;padding:12px 18px;border-radius:12px;font-size:0.86rem;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,0.2);pointer-events:auto;display:flex;align-items:center;gap:10px;animation:slideUp .25s ease;max-width:320px}
-    .toast.success{background:var(--success)}.toast.error{background:var(--danger)}
-    @keyframes slideUp{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
+    /* TOAST: the storefront's ink notice with a gold rule */
+    .toast-wrap{position:fixed;bottom:24px;right:24px;z-index:600;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+    .toast{background:var(--ink);color:var(--on-dark);padding:14px 18px;border-radius:2px;border-left:3px solid var(--gold);font-size:.88rem;box-shadow:var(--shadow-soft);pointer-events:auto;display:flex;align-items:center;gap:10px;animation:slideUp .3s var(--ease);max-width:340px}
+    .toast.success{border-left-color:#6FBF8A}.toast.error{border-left-color:#E07A70}
+    @keyframes slideUp{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
 
-    /* EMPTY */
-    .empty{text-align:center;padding:64px 24px;color:var(--gray-500);grid-column:1/-1}
-    .empty svg{width:44px;height:44px;margin-bottom:12px;opacity:.5}
-    .empty strong{display:block;margin-bottom:4px}
-    .empty p{font-size:0.85rem}
+    /* EMPTY STATES */
+    .empty{text-align:center;padding:72px 24px;color:var(--text-2);grid-column:1/-1}
+    .empty svg{width:44px;height:44px;margin-bottom:14px;opacity:.45}
+    .empty strong{display:block;margin-bottom:4px;font-family:var(--font-display);font-size:1.4rem;font-weight:400;color:var(--ink)}
+    .empty p{font-size:.88rem}
 
-    @media(max-width:900px){.shell{grid-template-columns:1fr}.sidebar{display:none}.main{padding:20px 16px}}
-    @media(max-width:600px){.edit-panel{width:100%}.product-grid{grid-template-columns:repeat(2,1fr)}}
-
-    /* PHONES: the sidebar is hidden below 900px, so the sections move to a
-       scrollable tab row under the top bar, and the top bar's buttons shrink
-       to icons so Log out stays on screen. */
+    /* PHONES + TABLETS: the sidebar becomes a scrollable tab row under the top
+       bar, and the top bar's buttons shrink to icons so Log out stays on screen. */
     .tb-icon{display:none}
     .mobile-tabs{display:none}
-    .mobile-tab{flex:0 0 auto;min-height:44px;padding:0 14px;border:none;background:none;border-radius:8px;font:600 .85rem 'Inter',sans-serif;color:var(--text-2);cursor:pointer;white-space:nowrap}
-    .mobile-tab.active{background:var(--pl);color:var(--p)}
+    .mobile-tab{flex:0 0 auto;min-height:46px;padding:0 14px;border:none;border-bottom:2px solid transparent;background:none;font:500 .7rem var(--font-body);letter-spacing:.16em;text-transform:uppercase;color:var(--text-2);cursor:pointer;white-space:nowrap}
+    .mobile-tab.active{color:var(--ink);border-bottom-color:var(--gold)}
     @media(max-width:900px){
-      .mobile-tabs{display:flex;gap:4px;position:sticky;top:56px;z-index:90;background:#fff;border-bottom:1px solid var(--gray-200);padding:6px 10px;overflow-x:auto;scrollbar-width:none}
+      .shell{grid-template-columns:1fr}
+      .sidebar{display:none}
+      .main{padding:24px 18px 56px}
+      .mobile-tabs{display:flex;gap:2px;position:sticky;top:var(--topbar-h);z-index:90;background:var(--white);border-bottom:1px solid var(--gray-200);padding:0 8px;overflow-x:auto;scrollbar-width:none}
       .mobile-tabs::-webkit-scrollbar{display:none}
       .cfg-cols{grid-template-columns:1fr !important}
+      .page-title{font-size:1.9rem}
     }
     @media(max-width:600px){
-      .topbar{gap:8px;padding:0 12px}
-      .topbar-logo{font-size:1.15rem;letter-spacing:.1em}
+      :root{--topbar-h:56px}
+      .topbar{gap:10px;padding:0 14px}
+      .topbar-logo img{height:28px}
+      .topbar-badge{padding-left:10px;letter-spacing:.18em}
       .tb-text{display:none}
       .tb-icon{display:block}
+      .topbar-btn{min-width:42px;min-height:40px;padding:0 10px;justify-content:center}
+      .edit-panel{width:100%}
+      .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+      .card-name{font-size:1.05rem}
+      .card-footer{flex-direction:column}
+      .page-header{gap:10px}
+      .header-actions{margin-left:0;width:100%}
+      .header-actions .search-wrap{flex:1}
+      .header-actions .search-wrap input{width:100%}
+      .field-row{grid-template-columns:1fr}
       .cfg-row .cfg-icon{width:40px}
       .cfg-row .cfg-price{width:84px}
       #section-custom .cfg-row{gap:6px}
-      .topbar-btn,#logout-btn{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:40px;padding:0 10px !important}
+      .cfg-card{padding:18px 16px}
+      .ep-header,.ep-footer{padding-left:18px;padding-right:18px}
+      .ep-body{padding:8px 18px 24px}
     }
 
     /* ORDERS */
-    .order-card{background:#fff;border:1.5px solid var(--gray-200);border-radius:14px;overflow:hidden;transition:box-shadow .15s}
-    .order-card:hover{box-shadow:0 4px 20px rgba(45,27,78,.08)}
-    .order-card.pending{border-left:4px solid var(--warn)}
-    .order-card.confirmed{border-left:4px solid var(--success)}
-    .order-head{display:flex;align-items:center;gap:12px;padding:16px 20px;cursor:pointer;flex-wrap:wrap;gap:10px}
-    .order-id{font-family:monospace;font-weight:700;font-size:.9rem;color:var(--p)}
-    .order-badge{font-size:.68rem;font-weight:700;padding:3px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.05em}
-    .badge-pending{background:#FEF3C7;color:#92400E}
-    .badge-confirmed{background:#DCFCE7;color:#15803D}
-    .badge-processing{background:#DBEAFE;color:#1D4ED8}
-    .badge-dispatched{background:#EDE9FE;color:#6D28D9}
-    .badge-delivered{background:#D1FAE5;color:#065F46}
-    .badge-cancelled{background:#FEE2E2;color:var(--danger)}
-    .order-meta{display:flex;gap:16px;flex:1;flex-wrap:wrap;font-size:.82rem;color:var(--text-2)}
-    .order-total-chip{margin-left:auto;font-weight:800;color:var(--p);font-size:.95rem}
-    .order-body{border-top:1px solid var(--gray-100);padding:16px 20px;display:none;flex-direction:column;gap:12px}
+    .orders-list{display:flex;flex-direction:column;gap:12px}
+    .order-card{background:var(--white);border:1px solid var(--gray-200);border-left:3px solid var(--gray-200);border-radius:var(--radius);overflow:hidden;transition:box-shadow .3s var(--ease)}
+    .order-card:hover{box-shadow:var(--shadow-soft)}
+    .order-card.pending{border-left-color:var(--gold)}
+    .order-card.confirmed{border-left-color:var(--success)}
+    .order-head{display:flex;align-items:center;padding:16px 20px;cursor:pointer;flex-wrap:wrap;gap:10px 14px}
+    .order-id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:500;font-size:.86rem;color:var(--ink);letter-spacing:.02em}
+    .order-badge{font-size:.62rem;font-weight:500;padding:3px 8px;border-radius:2px;text-transform:uppercase;letter-spacing:.14em}
+    .badge-pending{background:var(--warn-bg);color:var(--warn)}
+    .badge-confirmed{background:var(--success-bg);color:var(--success)}
+    .badge-processing{background:var(--info-bg);color:var(--info)}
+    .badge-dispatched{background:var(--sand);color:var(--plum-700)}
+    .badge-delivered{background:var(--success-bg);color:var(--success)}
+    .badge-cancelled{background:var(--danger-bg);color:var(--danger)}
+    .order-meta{display:flex;gap:16px;flex:1;flex-wrap:wrap;font-size:.84rem;color:var(--text-2)}
+    .order-total-chip{margin-left:auto;font-weight:500;color:var(--ink);font-size:.98rem;font-variant-numeric:tabular-nums}
+    .order-body{border-top:1px solid var(--gray-200);padding:18px 20px;display:none;flex-direction:column;gap:14px;background:var(--linen)}
     .order-body.open{display:flex}
-    .order-items-list{display:flex;flex-direction:column;gap:8px}
-    .order-item-row{display:flex;align-items:center;gap:10px;font-size:.82rem}
-    .order-item-row img{width:40px;height:50px;object-fit:cover;border-radius:6px;background:var(--gray-100)}
-    .order-actions{display:flex;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--gray-100)}
+    .order-items-list{display:flex;flex-direction:column;gap:10px}
+    .order-item-row{display:flex;align-items:center;gap:12px;font-size:.86rem}
+    .order-item-row img{width:44px;height:56px;object-fit:cover;border-radius:2px;background:var(--cream)}
+    .order-actions{display:flex;gap:8px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--gray-200)}
     .order-info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
-    .order-info-cell{background:var(--gray-50);border-radius:8px;padding:8px 12px}
-    .oic-label{font-size:.68rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--gray-500);margin-bottom:2px}
-    .oic-val{font-size:.83rem;color:var(--text)}
-    .status-select{padding:7px 10px;border:1.5px solid var(--gray-200);border-radius:9px;font-size:.8rem;font-family:inherit;color:var(--text);outline:none;background:#fff;cursor:pointer}
-    .status-select:focus{border-color:var(--pm)}
+    .order-info-cell{background:var(--white);border:1px solid var(--gray-200);border-radius:2px;padding:9px 12px}
+    .oic-label{font-size:.62rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--text-2);margin-bottom:3px}
+    .oic-val{font-size:.86rem;color:var(--text);word-break:break-word}
 
-    /* CUSTOM CONFIG ROWS */
+    /* CUSTOM ORDER SETTINGS */
     .cfg-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
     .cfg-cols > *{min-width:0} /* lets the columns shrink below their inputs' natural width */
-    .cfg-row input{padding:8px 10px;border:1.5px solid var(--gray-200);border-radius:9px;font-size:0.85rem;font-family:inherit;color:var(--text);outline:none;background:#fff}
-    .cfg-row input:focus{border-color:var(--pm)}
+    .cfg-row input{min-height:40px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:2px;font-size:.88rem;font-family:inherit;color:var(--text);outline:none;background:var(--white)}
+    .cfg-row input:focus{border-color:var(--ink)}
     .cfg-icon{width:48px;text-align:center;flex-shrink:0}
     .cfg-label{flex:1;min-width:0}
     .cfg-price{width:110px;flex-shrink:0}
-    .cfg-row-del{background:#FEE2E2;color:var(--danger);border:1.5px solid #FECACA;width:32px;height:32px;border-radius:9px;cursor:pointer;flex-shrink:0;font-size:0.9rem;line-height:1}
+    .cfg-row-del{background:transparent;color:var(--danger);border:1px solid rgba(163,49,43,.35);width:36px;height:36px;border-radius:2px;cursor:pointer;flex-shrink:0;font-size:.9rem;line-height:1}
+    .cfg-row-del:hover{background:var(--danger);color:var(--white);border-color:var(--danger)}
+
     /* SITE CONTENT */
-    .sc-card{background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius);padding:18px;margin-bottom:16px}
-    .sc-card h2{font-size:1rem;font-weight:700;color:var(--text);margin-bottom:4px}
-    .sc-hint{color:var(--text-2);font-size:.8rem;line-height:1.5;margin-bottom:14px}
-    .sc-in{padding:8px 10px;border:1.5px solid var(--gray-200);border-radius:9px;font-family:inherit;font-size:.85rem;color:var(--text);background:#fff;outline:none;min-width:0;width:100%}
-    .sc-in:focus{border-color:var(--pm)}
-    .sc-del-grid{display:grid;grid-template-columns:90px minmax(0,1.2fr) minmax(0,1fr) 120px;gap:8px;align-items:center}
-    .sc-del-head{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-2)}
-    .sc-money{display:flex;align-items:center;gap:4px}
-    .sc-money span{color:var(--text-2);font-size:.85rem}
-    .sc-free{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:.88rem}
-    .sc-free input[type=number]{width:130px}
-    .sc-group{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-2);margin:16px 0 0}
-    .sc-slot{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--gray-100)}
-    .sc-thumb{width:88px;height:110px;object-fit:cover;border-radius:8px;background:var(--gray-100);display:block}
-    .sc-slot-name{font-weight:600;font-size:.88rem;color:var(--text)}
-    .sc-badge{font-size:.7rem;font-weight:700;color:var(--pm);background:var(--pl);padding:1px 7px;border-radius:99px;margin-left:6px;white-space:nowrap}
-    .sc-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+    .sc-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);padding:24px;margin-bottom:18px}
+    .sc-card h2{font-family:var(--font-display);font-size:1.5rem;font-weight:400;color:var(--ink);margin-bottom:6px}
+    .sc-hint{color:var(--text-2);font-size:.86rem;line-height:1.6;margin-bottom:16px}
+    .sc-hint.warn{color:var(--warn)}
+    .sc-in{min-height:40px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:2px;font-family:inherit;font-size:.88rem;color:var(--text);background:var(--white);outline:none;min-width:0;width:100%}
+    .sc-in:focus{border-color:var(--ink)}
+    .sc-del-grid{display:grid;grid-template-columns:90px minmax(0,1.2fr) minmax(0,1fr) 120px;gap:10px;align-items:center}
+    .sc-del-head{font-size:.62rem;font-weight:500;text-transform:uppercase;letter-spacing:.18em;color:var(--text-2)}
+    .sc-money{display:flex;align-items:center;gap:6px}
+    .sc-money span{color:var(--text-2);font-size:.88rem}
+    .sc-free{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;font-size:.9rem}
+    .sc-free label{display:flex;align-items:center;gap:8px;cursor:pointer}
+    .sc-free input[type=checkbox]{accent-color:var(--ink);width:16px;height:16px}
+    .sc-free input[type=number]{width:140px}
+    .sc-group{font-size:.66rem;font-weight:500;text-transform:uppercase;letter-spacing:.24em;color:var(--gold-text);margin:20px 0 0}
+    .sc-slot{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--gray-200)}
+    .sc-thumb{width:88px;height:110px;object-fit:cover;border-radius:2px;background:var(--cream);display:block}
+    .sc-slot-name{font-weight:500;font-size:.92rem;color:var(--ink)}
+    .sc-badge{font-size:.6rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-text);border:1px solid var(--line-gold);padding:1px 7px;border-radius:2px;margin-left:8px;white-space:nowrap;align-self:center}
+    .sc-alt{margin-top:8px}
+    .sc-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
     .sc-file{position:relative;overflow:hidden}
     .sc-file input{position:absolute;inset:0;opacity:0;cursor:pointer}
-    .sc-video{width:100%;max-width:420px;max-height:240px;border-radius:10px;background:#000;display:block;margin-bottom:10px}
+    .sc-video{width:100%;max-width:420px;max-height:240px;border-radius:2px;background:#000;display:block;margin-bottom:12px}
     @media(max-width:600px){
+      .sc-card{padding:18px 16px}
       .sc-del-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
       .sc-del-grid .sc-del-head{display:none}
       .sc-del-grid .sc-rowlabel{grid-column:1/-1;margin-top:6px}
       .sc-del-grid .sc-money{grid-column:1/-1}
     }
-    .cfg-row-del:hover{background:var(--danger);color:#fff}
+
+    /* SAVE BAR: settings pages keep Save in reach while scrolling */
+    .save-bar{position:sticky;top:var(--topbar-h);z-index:80;background:var(--linen);padding-top:20px;margin-top:-20px}
+    @media(max-width:900px){.save-bar{top:calc(var(--topbar-h) + 47px)}}
 
     /* TRAFFIC */
-    .tr-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
-    .tr-tile{background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius);padding:14px 16px}
-    .tr-tile-label{font-size:.75rem;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.05em}
-    .tr-tile-val{font-size:1.6rem;font-weight:700;color:var(--p);margin-top:4px;font-variant-numeric:tabular-nums}
-    .tr-tile-hint{font-size:.75rem;color:var(--text-2);margin-top:2px}
-    .tr-card{background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius);padding:16px 18px;min-width:0}
-    .tr-card h2{font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:10px}
-    .tr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:12px}
+    .tr-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+    .tr-tile{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);padding:18px 20px}
+    .tr-tile-label{font-size:.64rem;font-weight:500;color:var(--gold-text);text-transform:uppercase;letter-spacing:.2em}
+    .tr-tile-val{font-family:var(--font-display);font-size:2.4rem;font-weight:400;line-height:1.1;color:var(--ink);margin-top:6px;font-variant-numeric:lining-nums tabular-nums}
+    .tr-tile-val.small{font-size:1.4rem;padding-top:8px}
+    .tr-tile-hint{font-size:.78rem;color:var(--text-2);margin-top:2px}
+    .tr-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);padding:20px 22px;min-width:0}
+    .tr-card h2{font-family:var(--font-display);font-size:1.3rem;font-weight:400;color:var(--ink);margin-bottom:12px}
+    .tr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}
     .tr-chart svg{display:block;width:100%;height:auto}
-    .tr-chart .bar{fill:var(--pm)}
-    .tr-chart .bar:hover{fill:var(--p)}
+    .tr-chart .bar{fill:var(--plum-700)}
+    .tr-chart .bar:hover{fill:var(--gold)}
     .tr-chart text{font-size:11px;fill:var(--text-2);font-family:inherit}
     .tr-chart .grid{stroke:var(--gray-200);stroke-width:1}
     .tr-list{list-style:none;display:flex;flex-direction:column;gap:6px}
-    .tr-row{position:relative;display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;font-size:.85rem;overflow:hidden}
-    .tr-row-bar{position:absolute;inset:0 auto 0 0;background:var(--pl);border-radius:6px;z-index:0}
+    .tr-row{position:relative;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:2px;font-size:.86rem;overflow:hidden}
+    .tr-row-bar{position:absolute;inset:0 auto 0 0;background:var(--cream);border-radius:2px;z-index:0}
     .tr-row > span:not(.tr-row-bar){position:relative;z-index:1}
     .tr-row-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .tr-row-num{font-variant-numeric:tabular-nums;font-weight:600;color:var(--text)}
-    .tr-row-sub{font-variant-numeric:tabular-nums;color:var(--text-2);font-size:.75rem;min-width:56px;text-align:right}
-    .ac-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius);overflow:hidden;font-size:.85rem}
-    .ac-table th{text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-2);padding:10px 14px;border-bottom:1px solid var(--gray-200);background:var(--gray-50,#fafafa)}
-    .ac-table td{padding:10px 14px;border-bottom:1px solid var(--gray-100,#f1f1f1);vertical-align:top}
+    .tr-row-num{font-variant-numeric:tabular-nums;font-weight:500;color:var(--ink)}
+    .tr-row-sub{font-variant-numeric:tabular-nums;color:var(--text-2);font-size:.76rem;min-width:56px;text-align:right}
+    .tr-empty{color:var(--text-2);font-size:.86rem;padding:6px 0}
+    .tr-note{background:var(--warn-bg);border:1px solid rgba(138,90,18,.25);color:#5E3F0E;border-radius:var(--radius);padding:14px 16px;font-size:.86rem;line-height:1.55;margin-bottom:18px}
+    .tr-note code{background:var(--white);padding:1px 5px;border-radius:2px;font-size:.8rem}
+
+    /* ACTIVITY */
+    .ac-table{width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);overflow:hidden;font-size:.88rem}
+    .ac-table th{text-align:left;font-size:.62rem;font-weight:500;text-transform:uppercase;letter-spacing:.18em;color:var(--text-2);padding:12px 16px;border-bottom:1px solid var(--gray-200);background:var(--linen)}
+    .ac-table td{padding:12px 16px;border-bottom:1px solid var(--gray-200);vertical-align:top}
     .ac-table tr:last-child td{border-bottom:0}
-    .ac-what{font-weight:600;color:var(--text)}
-    .ac-sub{color:var(--text-2);font-size:.78rem;margin-top:2px;word-break:break-word}
-    .ac-bad .ac-what{color:#b42318}
+    .ac-what{font-weight:500;color:var(--ink)}
+    .ac-sub{color:var(--text-2);font-size:.8rem;margin-top:2px;word-break:break-word}
+    .ac-bad .ac-what{color:var(--danger)}
     @media (max-width:640px){
       .ac-table thead{display:none}
       .ac-table,.ac-table tbody,.ac-table tr,.ac-table td{display:block;width:100%}
       .ac-table tr{border-bottom:1px solid var(--gray-200);padding:8px 0}
-      .ac-table td{border:0;padding:2px 14px}
+      .ac-table td{border:0;padding:2px 16px}
     }
-    .tr-empty{color:var(--text-2);font-size:.85rem;padding:6px 0}
-    .tr-note{background:#FFF8EC;border:1px solid #F3D9AE;color:#6B4A12;border-radius:var(--radius);padding:14px 16px;font-size:.85rem;line-height:1.5;margin-bottom:16px}
-    .tr-note code{background:#fff;padding:1px 5px;border-radius:4px;font-size:.8rem}
+
+    @media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important}}
   </style>
 <script src="/on.js?v=20261214"></script>
 </head>
 <body>
 
 <header class="topbar">
-  <a class="topbar-logo" href="#">PHERAN</a>
+  <a class="topbar-logo" href="#products" aria-label="PHERAN admin home"><img src="/logo-cream.svg" alt="PHERAN" width="354" height="160"></a>
   <span class="topbar-badge">Admin</span>
   <div class="topbar-spacer"></div>
   <a href="https://pheran.ng/" target="_blank" rel="noopener" class="topbar-btn" aria-label="View site (opens in a new tab)">
-    <svg class="tb-icon" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
-    <span class="tb-text">View Site ↗</span>
+    <svg class="tb-icon" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
+    <span class="tb-text">View site ↗</span>
   </a>
-  <button id="logout-btn" aria-label="Log out" data-onclick="adminLogout()" style="display:inline-flex;align-items:center;gap:6px;padding:7px 15px;background:rgba(239,68,68,0.22);border:1.5px solid rgba(239,68,68,0.55);color:#fecaca;border-radius:8px;font-size:0.85rem;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s;white-space:nowrap">
-    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75"/></svg>
+  <button id="logout-btn" class="topbar-btn logout" type="button" aria-label="Log out" data-onclick="adminLogout()">
+    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75"/></svg>
     <span class="tb-text">Log out</span>
   </button>
 </header>
@@ -311,7 +396,7 @@
     </button>
     <button class="nav-item" id="nav-orders" data-onclick="showSection('orders')">
       <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25ZM6.75 12h.008v.008H6.75V12Zm0 3h.008v.008H6.75V15Zm0 3h.008v.008H6.75V18Z"/></svg>
-      Orders <span id="orders-badge" style="margin-left:auto;background:var(--warn);color:#fff;font-size:.68rem;font-weight:700;padding:1px 6px;border-radius:99px;display:none"></span>
+      Orders <span id="orders-badge" class="nav-count" title="Orders awaiting payment"></span>
     </button>
     <button class="nav-item" id="nav-traffic" data-onclick="showSection('traffic')">
       <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"/></svg>
@@ -380,12 +465,12 @@
         </div>
       </div>
       <!-- Search & filter bar -->
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;align-items:center">
-        <div class="search-wrap" style="flex:1;min-width:200px">
+      <div class="filter-bar">
+        <div class="search-wrap">
           <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-          <input id="orders-search" type="search" placeholder="Search by email or name…" data-oninput="debounceLoadOrders()" style="width:100%">
+          <input id="orders-search" type="search" placeholder="Search by email or name…" aria-label="Search orders by email or name" data-oninput="debounceLoadOrders()">
         </div>
-        <select id="orders-status-filter" data-onchange="loadOrders()" style="padding:7px 12px;border:1px solid var(--gray-200);border-radius:9px;font-size:.85rem;font-family:inherit;color:var(--text);outline:none;background:#fff;height:38px">
+        <select id="orders-status-filter" class="control" aria-label="Filter by status" data-onchange="loadOrders()">
           <option value="all">All Statuses</option>
           <option value="pending_payment">Awaiting Payment</option>
           <option value="confirmed">Payment Confirmed</option>
@@ -394,22 +479,23 @@
           <option value="delivered">Delivered</option>
           <option value="cancelled">Cancelled</option>
         </select>
-        <input id="orders-from" type="date" data-onchange="loadOrders()" title="From date" style="padding:7px 10px;border:1px solid var(--gray-200);border-radius:9px;font-size:.85rem;font-family:inherit;color:var(--text);outline:none;background:#fff;height:38px">
-        <input id="orders-to" type="date" data-onchange="loadOrders()" title="To date" style="padding:7px 10px;border:1px solid var(--gray-200);border-radius:9px;font-size:.85rem;font-family:inherit;color:var(--text);outline:none;background:#fff;height:38px">
-        <button class="btn btn-ghost btn-sm" data-onclick="clearOrderFilters()" title="Clear filters" style="height:38px">✕</button>
+        <input id="orders-from" class="control" type="date" data-onchange="loadOrders()" title="From date" aria-label="From date">
+        <input id="orders-to" class="control" type="date" data-onchange="loadOrders()" title="To date" aria-label="To date">
+        <button class="btn btn-ghost" data-onclick="clearOrderFilters()" title="Clear filters">Clear</button>
       </div>
 
-      <div id="orders-empty" style="display:none;text-align:center;padding:60px 20px;color:var(--text-2)">
-        <svg width="40" height="40" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1" style="opacity:.3;margin-bottom:12px"><path d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25Z"/></svg>
-        <p>No orders yet.</p>
+      <div id="orders-empty" class="empty" style="display:none">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1" aria-hidden="true"><path d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25Z"/></svg>
+        <strong>No orders here</strong>
+        <p>New orders appear as soon as a customer checks out. Clear the filters to see every order.</p>
       </div>
 
-      <div id="orders-list" style="display:flex;flex-direction:column;gap:12px"></div>
+      <div id="orders-list" class="orders-list"></div>
     </div>
 
     <!-- Site content section -->
     <div id="section-site" style="display:none">
-      <div class="page-header">
+      <div class="page-header save-bar">
         <h1 class="page-title">Site content</h1>
         <div class="header-actions">
           <button class="btn btn-primary" id="save-site-btn" data-onclick="saveSiteSettings()" disabled>
@@ -418,7 +504,7 @@
           </button>
         </div>
       </div>
-      <p class="sc-hint" style="margin-top:-14px">Delivery prices, the homepage video and the photos on the homepage, About page and guides. Uploads are kept as drafts until you press <strong>Save changes</strong>; then the website shows them straight away. Product photos and videos are edited under Products.</p>
+      <p class="page-intro">Delivery prices, the homepage video and the photos on the homepage, About page and guides. Uploads are kept as drafts until you press <strong>Save changes</strong>; then the website shows them straight away. Product photos and videos are edited under Products.</p>
       <div id="site-body"><p class="sc-hint">Loading…</p></div>
     </div>
 
@@ -430,7 +516,7 @@
           <button class="btn btn-secondary" data-onclick="loadActivity()">Refresh</button>
         </div>
       </div>
-      <p class="sc-hint" style="margin-top:-14px">Sign-ins, failed sign-ins and changes made in this admin, newest first. Check here if you ever suspect someone else has your PIN.</p>
+      <p class="page-intro">Sign-ins, failed sign-ins and changes made in this admin, newest first. Check here if you ever suspect someone else has your PIN.</p>
       <div id="activity-body"><p class="sc-hint">Loading…</p></div>
     </div>
 
@@ -439,7 +525,7 @@
       <div class="page-header">
         <h1 class="page-title">Traffic</h1>
         <div class="header-actions">
-          <select id="traffic-days" class="status-select" data-onchange="loadTraffic()" aria-label="Date range" style="height:38px">
+          <select id="traffic-days" class="control" data-onchange="loadTraffic()" aria-label="Date range">
             <option value="1">Today</option>
             <option value="7">Last 7 days</option>
             <option value="30" selected>Last 30 days</option>
@@ -454,7 +540,7 @@
         <div class="tr-tile"><div class="tr-tile-label">Visitors</div><div class="tr-tile-val" id="tr-visitors">…</div><div class="tr-tile-hint">each person counted once a day</div></div>
         <div class="tr-tile"><div class="tr-tile-label">Page views</div><div class="tr-tile-val" id="tr-views">…</div><div class="tr-tile-hint" id="tr-ppv">&nbsp;</div></div>
         <div class="tr-tile"><div class="tr-tile-label">On the site now</div><div class="tr-tile-val" id="tr-now">…</div><div class="tr-tile-hint">visitors in the last 30 minutes</div></div>
-        <div class="tr-tile"><div class="tr-tile-label">Top country</div><div class="tr-tile-val" id="tr-topc" style="font-size:1.15rem;padding-top:6px">…</div><div class="tr-tile-hint" id="tr-topc-hint">&nbsp;</div></div>
+        <div class="tr-tile"><div class="tr-tile-label">Top country</div><div class="tr-tile-val small" id="tr-topc">…</div><div class="tr-tile-hint" id="tr-topc-hint">&nbsp;</div></div>
       </div>
       <div class="tr-card tr-chart">
         <h2 id="tr-chart-title">Visitors per day</h2>
@@ -472,42 +558,42 @@
 
     <!-- Custom Orders config section -->
     <div id="section-custom" style="display:none">
-      <div class="page-header">
+      <div class="page-header save-bar">
         <h1 class="page-title">Custom Orders</h1>
         <div class="header-actions">
           <button class="btn btn-primary" id="save-custom-btn" data-onclick="saveCustomConfig()" disabled>
             <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path d="M4.5 12.75l6 6 9-13.5"/></svg>
-            Save Changes
+            Save changes
           </button>
         </div>
       </div>
-      <p style="color:var(--text-2);font-size:0.85rem;margin:-14px 0 20px">Controls the garment types, fabrics, prices, and delivery options shown on the <a href="https://pheran.ng/custom" target="_blank" style="color:var(--pm);font-weight:600">Custom-Made page</a>.</p>
+      <p class="page-intro">Controls the garment types, fabrics, prices and delivery options shown on the <a href="https://pheran.ng/custom" target="_blank" rel="noopener">Custom-Made page</a>.</p>
 
-      <div class="cfg-cols" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start">
-        <div style="background:#fff;border:1.5px solid var(--gray-200);border-radius:14px;padding:20px">
-          <div class="ep-section" style="margin-bottom:14px">1. Choose Your Garment</div>
-          <div id="garment-rows"><p style="font-size:0.85rem;color:var(--text-2)">Loading…</p></div>
-          <button class="btn btn-secondary btn-sm" id="add-garment-btn" style="margin-top:8px" data-onclick="addGarmentRow()" disabled>+ Add Garment Type</button>
+      <div class="cfg-cols">
+        <div class="cfg-card">
+          <div class="ep-section">1. Choose your garment</div>
+          <div id="garment-rows"><p class="sc-hint">Loading…</p></div>
+          <button class="btn btn-secondary btn-sm" id="add-garment-btn" style="margin-top:10px" data-onclick="addGarmentRow()" disabled>+ Add garment type</button>
         </div>
 
-        <div style="background:#fff;border:1.5px solid var(--gray-200);border-radius:14px;padding:20px">
-          <div class="ep-section" style="margin-bottom:14px">2. Select Your Fabric</div>
-          <div id="fabric-rows"><p style="font-size:0.85rem;color:var(--text-2)">Loading…</p></div>
-          <button class="btn btn-secondary btn-sm" id="add-fabric-btn" style="margin-top:8px" data-onclick="addFabricRow()" disabled>+ Add Fabric Type</button>
+        <div class="cfg-card">
+          <div class="ep-section">2. Select your fabric</div>
+          <div id="fabric-rows"><p class="sc-hint">Loading…</p></div>
+          <button class="btn btn-secondary btn-sm" id="add-fabric-btn" style="margin-top:10px" data-onclick="addFabricRow()" disabled>+ Add fabric type</button>
         </div>
       </div>
 
-      <div style="background:#fff;border:1.5px solid var(--gray-200);border-radius:14px;padding:20px;margin-top:20px">
-        <div class="ep-section" style="margin-bottom:14px">5. Delivery Expectation</div>
-        <div class="cfg-cols" style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div class="cfg-card" style="margin-top:20px">
+        <div class="ep-section">5. Delivery expectation</div>
+        <div class="cfg-cols">
           <div style="display:flex;flex-direction:column;gap:12px">
-            <div class="field-hint" style="font-weight:700;color:var(--text);text-transform:none;font-size:0.82rem">Standard delivery</div>
+            <div class="cfg-sub">Standard delivery</div>
             <div class="field"><label>Label</label><input id="cfg-standard-label" placeholder="Standard"></div>
             <div class="field"><label>Timeframe</label><input id="cfg-standard-days" placeholder="10–14 business days"></div>
             <div class="field"><label>Description</label><input id="cfg-standard-desc" placeholder="Our recommended timeframe…"></div>
           </div>
           <div style="display:flex;flex-direction:column;gap:12px">
-            <div class="field-hint" style="font-weight:700;color:var(--text);text-transform:none;font-size:0.82rem">Rush delivery</div>
+            <div class="cfg-sub">Rush delivery</div>
             <div class="field"><label>Label</label><input id="cfg-rush-label" placeholder="Rush"></div>
             <div class="field"><label>Timeframe</label><input id="cfg-rush-days" placeholder="5–7 business days"></div>
             <div class="field"><label>Description</label><input id="cfg-rush-desc" placeholder="Priority handling…"></div>
@@ -521,15 +607,15 @@
 
 <!-- OVERLAY + PANEL -->
 <div class="edit-overlay" id="edit-overlay" data-onclick="closePanel()"></div>
-<div class="edit-panel" id="edit-panel">
+<div class="edit-panel" id="edit-panel" role="dialog" aria-modal="true" aria-labelledby="ep-title">
   <div class="ep-header">
     <div class="ep-title" id="ep-title">Product</div>
-    <button class="ep-close" data-onclick="closePanel()">✕</button>
+    <button class="ep-close" type="button" aria-label="Close" data-onclick="closePanel()">✕</button>
   </div>
   <div class="ep-body">
     <input type="hidden" id="ep-id">
 
-    <div class="ep-section">Basic Info</div>
+    <div class="ep-section">Basic info</div>
 
     <div class="field">
       <label>Product Name *</label>
@@ -579,7 +665,7 @@
       <div class="field"></div>
     </div>
 
-    <div class="ep-section">Sizes &amp; Colours</div>
+    <div class="ep-section">Sizes &amp; colours</div>
 
     <div class="field">
       <label>Sizes</label>
@@ -620,24 +706,24 @@
 
     <div class="ep-section">Video (optional)</div>
 
-    <div id="video-preview-wrap" style="display:none;margin-bottom:10px;position:relative;border-radius:10px;overflow:hidden;background:#000">
-      <video id="video-preview" controls style="width:100%;max-height:220px;display:block"></video>
-      <button data-onclick="removeVideo()" style="position:absolute;top:8px;right:8px;background:rgba(220,38,38,0.9);border:none;color:#fff;border-radius:6px;padding:4px 10px;font-size:0.78rem;font-weight:600;cursor:pointer">Remove</button>
+    <div id="video-preview-wrap" class="video-wrap">
+      <video id="video-preview" controls></video>
+      <button class="video-remove" type="button" data-onclick="removeVideo()">Remove</button>
     </div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-      <label class="img-upload-btn" for="hidden-video" id="video-upload-label" style="width:auto;height:auto;flex-direction:row;padding:9px 16px;font-size:0.82rem;gap:6px">
+    <div class="url-row">
+      <label class="img-upload-btn wide" for="hidden-video" id="video-upload-label">
         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9A2.25 2.25 0 0 0 13.5 5.25h-9A2.25 2.25 0 0 0 3 7.5v9A2.25 2.25 0 0 0 4.5 18.75Z"/></svg>
-        Upload Video
+        Upload video
       </label>
       <input type="file" id="hidden-video" accept="video/mp4,video/webm,video/quicktime" data-onchange="handleVideoUpload(event)" style="display:none">
-      <span style="color:var(--text-2);font-size:0.8rem">or paste URL:</span>
-      <input id="ep-video" placeholder="https://supabase.co/… or ../videos/…" data-oninput="updateVideoPreview(this.value)" style="flex:1;padding:8px 10px;border:1.5px solid var(--gray-200);border-radius:8px;font-size:0.83rem;font-family:inherit;color:var(--text);outline:none">
+      <span class="field-hint" style="margin:0">or paste a link:</span>
+      <input id="ep-video" aria-label="Video link" placeholder="https://… or ../videos/…" data-oninput="updateVideoPreview(this.value)">
     </div>
-    <div class="field-hint" style="margin-top:4px">MP4 / WebM / MOV · max 80 MB · shown as a lookbook video on the product page</div>
+    <div class="field-hint">MP4 / WebM / MOV · max 80 MB · shown as a lookbook video on the product page</div>
   </div>
 
   <div class="ep-footer">
-    <button class="btn btn-primary" data-onclick="saveProduct()" style="flex:1">
+    <button class="btn btn-primary" type="button" data-onclick="saveProduct()" style="flex:1">
       <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path d="M4.5 12.75l6 6 9-13.5"/></svg>
       Save Changes
     </button>
@@ -649,7 +735,7 @@
   </div>
 </div>
 
-<div class="toast-wrap" id="toast-wrap"></div>
+<div class="toast-wrap" id="toast-wrap" role="status" aria-live="polite"></div>
 
 <script>
 let allProducts = []
@@ -1027,7 +1113,7 @@ async function loadActivity() {
     const j = await r.json()
     if (!j.ok) throw new Error(j.error || 'Could not load activity')
     const note = j.storage === 'memory-table-missing'
-      ? '<p class="sc-hint" style="color:#b54708">Showing only activity since the server last restarted. To keep a permanent record, run <code>audit-setup.sql</code> once in the Supabase SQL editor.</p>'
+      ? '<p class="sc-hint warn">Showing only activity since the server last restarted. To keep a permanent record, run <code>audit-setup.sql</code> once in the Supabase SQL editor.</p>'
       : ''
     if (!j.entries.length) { body.innerHTML = note + '<p class="sc-hint">No activity yet.</p>'; return }
     body.innerHTML = note + '<table class="ac-table"><thead><tr><th>When</th><th>What</th><th>Where</th><th>Device</th></tr></thead><tbody>' +
@@ -1046,7 +1132,11 @@ async function loadActivity() {
 }
 
 /* ── Section switching ─────────────────────────────────────────────── */
-function showSection(name) {
+const ADMIN_SECTIONS = ['products', 'orders', 'traffic', 'custom', 'site', 'activity']
+function showSection(name, fromHistory) {
+  if (!ADMIN_SECTIONS.includes(name)) name = 'products'
+  if (!fromHistory && location.hash !== '#' + name) history.pushState(null, '', '#' + name)
+  window.scrollTo(0, 0)
   document.getElementById('section-products').style.display = name === 'products' ? '' : 'none'
   document.getElementById('section-orders').style.display   = name === 'orders'   ? '' : 'none'
   document.getElementById('section-custom').style.display   = name === 'custom'   ? '' : 'none'
@@ -1130,7 +1220,7 @@ function renderSiteSettings() {
       <img class="sc-thumb" src="${esc(siteThumb(o ? o.url : s.def))}" alt="" loading="lazy">
       <div>
         <div class="sc-slot-name">${esc(s.name)}${o ? '<span class="sc-badge">Replaced</span>' : ''}</div>
-        ${o ? `<input class="sc-in" style="margin-top:8px" maxlength="200" placeholder="Describe the photo (for screen readers and Google)" aria-label="Description of the ${esc(s.name)} photo" value="${esc(o.alt || '')}" data-oninput="siteSetAlt('${key}',this)">` : ''}
+        ${o ? `<input class="sc-in sc-alt" maxlength="200" placeholder="Describe the photo (for screen readers and Google)" aria-label="Description of the ${esc(s.name)} photo" value="${esc(o.alt || '')}" data-oninput="siteSetAlt('${key}',this)">` : ''}
         <div class="sc-actions">
           <label class="btn btn-ghost btn-sm sc-file">${o ? 'Replace again' : 'Replace'}<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" data-onchange="siteReplaceImage('${key}', this)"></label>
           ${o ? `<button class="btn btn-ghost btn-sm" type="button" data-onclick="siteResetImage('${key}')">Use original</button>` : ''}
@@ -1149,7 +1239,7 @@ function renderSiteSettings() {
         ${row('express', 'Express')}
       </div>
       <div class="sc-free">
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="sc-free-on" ${free ? 'checked' : ''} data-onchange="siteSetFree(this.checked)"> Free standard delivery on orders over</label>
+        <label><input type="checkbox" id="sc-free-on" ${free ? 'checked' : ''} data-onchange="siteSetFree(this.checked)"> Free standard delivery on orders over</label>
         <div class="sc-money"><span>₦</span><input class="sc-in" id="sc-free-amount" type="number" min="0" step="1000" aria-label="Free delivery threshold in naira" value="${free ? d.freeOver : siteFreeAmount}" ${free ? '' : 'disabled'} data-oninput="siteSetFreeAmount(this)"></div>
       </div>
     </div>
@@ -1159,7 +1249,7 @@ function renderSiteSettings() {
       <video class="sc-video" src="${esc(video || '/media/hero.mp4')}" muted loop playsinline controls preload="metadata"></video>
       <div class="sc-actions">
         <label class="btn btn-ghost btn-sm sc-file">${video ? 'Replace again' : 'Replace video'}<input type="file" accept="video/mp4,video/webm,video/quicktime" data-onchange="siteReplaceVideo(this)"></label>
-        ${video ? '<button class="btn btn-ghost btn-sm" type="button" data-onclick="siteResetVideo()">Use original</button><span class="sc-badge" style="align-self:center">Replaced</span>' : ''}
+        ${video ? '<button class="btn btn-ghost btn-sm" type="button" data-onclick="siteResetVideo()">Use original</button><span class="sc-badge">Replaced</span>' : ''}
       </div>
     </div>
     <div class="sc-card">
@@ -1490,7 +1580,7 @@ async function loadOrders() {
     allOrders = d.orders || []
     const pending = allOrders.filter(o => o.status === 'pending_payment').length
     const badge = document.getElementById('orders-badge')
-    if (pending > 0) { badge.textContent = pending; badge.style.display = '' }
+    if (pending > 0) { badge.textContent = pending; badge.style.display = 'inline-block' }
     else badge.style.display = 'none'
     document.getElementById('orders-count-badge').textContent = d.total ?? allOrders.length
     renderOrders()
@@ -1592,6 +1682,9 @@ async function updateOrderStatus(orderId, status) {
 }
 
 loadProducts()
+// hashchange covers Back/Forward and links to #section (pushState itself fires no hashchange)
+window.addEventListener('hashchange', () => showSection(location.hash.slice(1), true))
+if (location.hash && location.hash !== '#products') showSection(location.hash.slice(1), true)
 
 async function adminLogout() {
   const btn = document.getElementById('logout-btn')
