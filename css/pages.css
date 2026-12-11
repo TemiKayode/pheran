@@ -786,6 +786,11 @@ main.product-page { display: grid; grid-template-columns: minmax(0, 1.15fr) minm
 .inline-shop-card .isc-label { margin-bottom: 2px; }
 .isc-title { font-family: var(--font-display); font-size: 1.25rem; }
 .isc-price { font-size: var(--fs-sm); color: var(--muted); }
+.inline-shop-card + .inline-shop-card { margin-top: calc(-1 * var(--s-3)); }
+/* Guides: the short answer up top, and the Q&A block at the end */
+.guide-body .guide-answer { color: var(--text); border-left: 2px solid var(--gold, #C9A86A); padding-left: var(--s-4); margin-bottom: var(--s-6); }
+.guide-qa .qa-q { font-size: 1.2rem; margin-top: var(--s-5); }
+.guide-qa .qa-a { margin-top: var(--s-2); }
 .guide-cta { background: var(--plum-900); color: var(--on-dark); padding: clamp(32px, 5vw, 56px); text-align: center; margin-top: var(--s-8); }
 .guide-cta h3 { font-size: 2rem; }
 .guide-cta p { color: var(--on-dark-muted) !important; margin-inline: auto !important; }

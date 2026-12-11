@@ -36,7 +36,8 @@
   <link rel="stylesheet" href="/css/tokens.css?v=20261211">
   <link rel="stylesheet" href="/css/base.css?v=20261211">
   <link rel="stylesheet" href="/css/components.css?v=20261211">
-  <link rel="stylesheet" href="/css/pages.css?v=20261211">
+  <link rel="stylesheet" href="/css/pages.css?v=20261215">
+<script src="/on.js?v=20261214"></script>
 </head>
 <body>
 
@@ -130,7 +131,7 @@
 
   <!-- Gallery lightbox -->
   <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Look details" style="display:none">
-    <button class="lightbox-close" type="button" aria-label="Close" onclick="document.getElementById('lightbox').style.display='none';const v=document.getElementById('lb-vid');if(v){v.pause();v.src=''}">✕</button>
+    <button class="lightbox-close" type="button" aria-label="Close" data-onclick="closeLightbox()">✕</button>
     <div class="lightbox-inner">
       <img id="lb-img" src="" alt="">
       <video id="lb-vid" src="" controls muted playsinline style="display:none"></video>
@@ -263,19 +264,23 @@
       masonry.innerHTML = visible.map((item,idx)=>{
         const vidBadge = item.isVideo ? `<div class="gi-play" aria-hidden="true">${playIcon}</div>` : ''
         return `
-        <div class="gallery-item" data-idx="${idx}" data-filter="${item.filter}" onclick="openLightbox(${idx})">
+        <div class="gallery-item" data-idx="${idx}" data-filter="${item.filter}" data-onclick="openLightbox(${idx})">
           <img src="${item.img}" alt="${item.title}" loading="lazy" width="600" height="800">
           ${vidBadge}
           <div class="gallery-item-overlay">
-            <button type="button" class="gi-title" onclick="event.stopPropagation();openLightbox(${idx})">${item.title}</button>
+            <button type="button" class="gi-title" data-onclick="event.stopPropagation();openLightbox(${idx})">${item.title}</button>
             <div class="gi-link">${item.desc}</div>
-            <button class="gi-save" onclick="event.stopPropagation();toggleFave(${idx},this)" aria-label="Save look">${savedFaves.includes(idx)?heartFilled:heartOutline}</button>
+            <button class="gi-save" data-onclick="event.stopPropagation();toggleFave(${idx},this)" aria-label="Save look">${savedFaves.includes(idx)?heartFilled:heartOutline}</button>
           </div>
         </div>`
       }).join('')
       document.getElementById('gallery-load-more').style.display=visibleCount>=filtered.length?'none':'inline-flex'
     }
 
+    function closeLightbox(){
+      document.getElementById('lightbox').style.display='none'
+      const v=document.getElementById('lb-vid'); if(v){ v.pause(); v.src='' }
+    }
     function openLightbox(idx){
       const filtered = activeFilter==='all'?galleryItems:galleryItems.filter(i=>i.filter===activeFilter)
       const item=filtered[idx]
@@ -346,7 +351,7 @@
   <script src="/icons.js?v=20261211"></script>
 
   <script src="/mobile-menu.js?v=20261211"></script>
-  <script src="/script.js?v=20261214"></script>
+  <script src="/script.js?v=20261215"></script>
 </body>
 </html>
 

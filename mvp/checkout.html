@@ -25,7 +25,8 @@
   <link rel="stylesheet" href="/css/tokens.css?v=20261211">
   <link rel="stylesheet" href="/css/base.css?v=20261211">
   <link rel="stylesheet" href="/css/components.css?v=20261211">
-  <link rel="stylesheet" href="/css/pages.css?v=20261211">
+  <link rel="stylesheet" href="/css/pages.css?v=20261215">
+<script src="/on.js?v=20261214"></script>
 </head>
 <body>
 
@@ -394,7 +395,7 @@
         ${ph?`<div class="review-row"><span class="review-label">Phone</span><span>${esc(ph)}</span></div>`:''}
         <div class="review-row"><span class="review-label">Deliver to</span><span>${esc(ad)}, ${esc(ct)}, ${esc(st)}</span></div>
         <div class="review-row"><span class="review-label">Delivery</span><span>${dm==='express'?'Express (1–2 days)':'Standard (3–5 days)'}</span></div>
-        <div class="review-row"><button type="button" class="link-btn" onclick="goStep(1)">← Edit details</button></div>`
+        <div class="review-row"><button type="button" class="link-btn" data-onclick="goStep(1)">← Edit details</button></div>`
       // Set order reference placeholder in bank card
       document.getElementById('bd-ref').textContent='(Generated on order placement)'
       renderSummary()

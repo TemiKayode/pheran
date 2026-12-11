@@ -1,4 +1,9 @@
+# One file, one "User-agent: *" group. This replaces Cloudflare's managed
+# robots.txt block (switch it off in Cloudflare once this is live): search and
+# AI-search crawlers may index and cite the site; AI training crawlers may not.
+
 User-agent: *
+Content-Signal: search=yes,ai-train=no,use=reference
 Allow: /
 Disallow: /admin
 Disallow: /api
@@ -6,5 +11,40 @@ Disallow: /cart
 Disallow: /checkout
 Disallow: /order-confirmed
 Disallow: /account
+
+# AI training and data-collection crawlers (the same list Cloudflare blocked)
+User-agent: Amazonbot
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: CCBot
+User-agent: ClaudeBot
+User-agent: Diffbot
+User-agent: Google-Extended
+User-agent: GPTBot
+User-agent: omgili
+User-agent: anthropic-ai
+User-agent: Claude-Web
+User-agent: cohere-ai
+User-agent: MistralAI-Training
+User-agent: meta-externalagent
+User-agent: GoogleOther
+User-agent: Baiduspider
+User-agent: PetalBot
+User-agent: AwarioSmartBot
+User-agent: AwarioRssBot
+User-agent: Google-CloudVertexBot
+User-agent: QualifiedBot
+User-agent: Cotoyogi
+User-agent: ICC-Crawler
+User-agent: atlassian-bot
+User-agent: FishBot
+User-agent: BorderxBot
+User-agent: NavuBot
+User-agent: SemrushBot-SWA
+User-agent: WARDBot
+User-agent: magpie-crawler
+User-agent: KimiBot
+User-agent: CitibotSiteCrawler
+Disallow: /
 
 Sitemap: https://pheran.ng/sitemap.xml
