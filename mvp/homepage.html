@@ -483,15 +483,15 @@
     if (note) note.textContent = 'Welcome to the PHERAN list.'
   })
 
-  /* Hero video: desktop + motion allowed, skipped on Data Saver and 2G. Mobile keeps the poster.
-     3G is allowed: browsers rate many ordinary Nigerian connections "3g", and the video only
-     replaces the still once it is actually playing, so a slow load just keeps the still. */
+  /* Hero video: every screen size, unless the visitor prefers reduced motion, has Data Saver on
+     or is on 2G. 3G is allowed: browsers rate many ordinary Nigerian connections "3g". The video
+     starts only after the page has loaded, so it never slows the first view, and it replaces the
+     still only once it is actually playing, so a slow load just keeps the still. */
   ;(function () {
     var hero = document.getElementById('home-hero'); if (!hero) return
     var video = hero.querySelector('.hero-video'), toggle = document.getElementById('hero-video-toggle')
     var c = navigator.connection || {}
-    var ok = window.matchMedia('(min-width: 1024px)').matches &&
-             !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+    var ok = !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
              !c.saveData && !/(^|-)2g$/.test(c.effectiveType || '')
     if (!ok || !video) return
     // The hero video can be replaced in admin → Site content (served as window.PHERAN_SITE).
@@ -502,7 +502,8 @@
     })
     video.poster = SITE.heroPoster || '/media/hero-poster.webp'
     video.addEventListener('playing', function () { video.hidden = false; hero.classList.add('has-video'); var p = hero.querySelector('.home-hero-media picture'); if (p) p.style.display = 'none' }, { once: true })
-    video.load(); var pr = video.play(); if (pr && pr.catch) pr.catch(function () {})
+    function start() { video.load(); var pr = video.play(); if (pr && pr.catch) pr.catch(function () {}) }
+    if (document.readyState === 'complete') start(); else window.addEventListener('load', start, { once: true })
     toggle.addEventListener('click', function () {
       if (video.paused) { video.play(); toggle.setAttribute('aria-pressed', 'false'); toggle.setAttribute('aria-label', 'Pause background video'); toggle.innerHTML = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="2.4" height="10"/><rect x="9.6" y="3" width="2.4" height="10"/></svg>' }
       else { video.pause(); toggle.setAttribute('aria-pressed', 'true'); toggle.setAttribute('aria-label', 'Play background video'); toggle.innerHTML = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>' }
