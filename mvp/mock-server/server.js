@@ -917,6 +917,7 @@ app.put('/api/admin/product-order', requireAdminAuth, async (req, res) => {
     const settings = siteMerge({ ...getSite(), productOrder: ids })
     settings.updatedAt = new Date().toISOString()
     await saveSite(settings)
+    indexNow(['/shop', '/'])
     res.json({ ok: true, productOrder: settings.productOrder })
   } catch (e) {
     reportError(e)
@@ -1298,6 +1299,42 @@ const _STATIC_ROUTES = [
   { path: '/guides/bespoke-evening-gown-cost-lagos',     freq: 'monthly', priority: '0.6' },
   { path: '/guides/custom-dresses-ibadan',               freq: 'monthly', priority: '0.6' },
 ]
+// ── IndexNow ─────────────────────────────────────────────────────────────
+// Tells Bing (and the other IndexNow search engines) straight away when a
+// product page is added, changed or removed, instead of waiting for a crawl.
+// The key is public by design: search engines check it against the file
+// served below. Runs only on the live site (Railway's production environment),
+// or when INDEXNOW=on; INDEXNOW_ENDPOINT lets the tests catch the calls.
+const INDEXNOW_KEY = /^[A-Za-z0-9-]{8,128}$/.test(process.env.INDEXNOW_KEY || '') ? process.env.INDEXNOW_KEY : 'f0a0b06d238e25a174bcc557cdb1e0ce'
+const INDEXNOW_ON = process.env.INDEXNOW === 'on' || (process.env.INDEXNOW !== 'off' && process.env.RAILWAY_ENVIRONMENT_NAME === 'production')
+const INDEXNOW_ENDPOINT = process.env.INDEXNOW_ENDPOINT || 'https://api.indexnow.org/indexnow'
+const INDEXNOW_WAIT = Math.max(0, Number(process.env.INDEXNOW_WAIT_MS) || 10000)
+app.get('/' + INDEXNOW_KEY + '.txt', (_req, res) => {
+  res.type('text/plain').send(INDEXNOW_KEY)
+})
+let _indexNowQueue = new Set(), _indexNowTimer = null
+// Collects the paths changed by a save, then sends them together a few seconds
+// later, so a burst of edits is one request.
+function indexNow(paths) {
+  if (!INDEXNOW_ON) return
+  for (const p of paths) if (p) _indexNowQueue.add('https://pheran.ng' + p)
+  if (_indexNowTimer || !_indexNowQueue.size) return
+  _indexNowTimer = setTimeout(async () => {
+    const urlList = [..._indexNowQueue].slice(0, 10000)
+    _indexNowQueue = new Set(); _indexNowTimer = null
+    try {
+      const r = await fetch(INDEXNOW_ENDPOINT, {
+        method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        body: JSON.stringify({ host: 'pheran.ng', key: INDEXNOW_KEY, keyLocation: 'https://pheran.ng/' + INDEXNOW_KEY + '.txt', urlList }),
+        signal: AbortSignal.timeout(15000),
+      })
+      if (r.status >= 300) console.warn('[indexnow] ' + r.status + ' for ' + urlList.length + ' URLs')
+      else console.log('[indexnow] sent ' + urlList.length + ' URLs')
+    } catch (e) { console.warn('[indexnow] failed:', e.message) }
+  }, INDEXNOW_WAIT)
+  _indexNowTimer.unref?.()
+}
+
 app.get('/sitemap.xml', (_req, res) => {
   try {
     const products = loadData()
@@ -1981,6 +2018,7 @@ app.post('/api/products/admin', requireAdminAuth, (req, res)=>{
     const body = req.body || {}
     const products = loadNewestFirst().slice()
     const existingIndex = products.findIndex(p => p.id === body.id)
+    const oldPath = existingIndex >= 0 ? productPath(products[existingIndex]) : null
     // Validate and sanitize all fields — bounds prevent prototype pollution and XSS vectors
     const VALID_CATEGORIES = ['Dresses','Tops','Bottoms','Two-piece','Accessories','General']
     const VALID_AVAIL = ['In Stock','Made to Order','Limited Stock','Out of Stock']
@@ -2014,6 +2052,8 @@ app.post('/api/products/admin', requireAdminAuth, (req, res)=>{
       products.unshift(product)
     }
     saveProducts(products)
+    // A renamed product moves address: send the old one too, so Bing drops it.
+    indexNow([oldPath, productPath(product), '/shop', '/'])
     res.json({ ok:true, message: existingIndex >= 0 ? 'Product updated' : 'Product created', product })
   } catch(e){
     reportError(e)
@@ -2025,8 +2065,11 @@ app.delete('/api/products/admin', requireAdminAuth, async (req, res)=>{
   try{
     const { id } = req.body || {}
     if(!id) return res.status(400).json({ ok:false, error:'missing id' })
+    const gone = loadNewestFirst().find(p => p.id === id)
+    const gonePath = gone ? productPath(gone) : null
     const products = loadNewestFirst().filter(p => p.id !== id)
     saveProducts(products)
+    indexNow([gonePath, '/shop', '/'])
     // saveProducts() only upserts the remaining rows — it never deletes, so the row
     // must be removed from Supabase explicitly or syncFromSupabase() resurrects it
     // on the next server restart/deploy.
