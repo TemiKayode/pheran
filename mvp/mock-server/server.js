@@ -746,6 +746,12 @@ function deliveryFeeFor(method, subtotal) {
 }
 function renderSitePage(html) {
   const s = getSite(), t = siteTexts(s.delivery)
+  // Hand-written links in the HTML (homepage panels, guides) use /product?id=;
+  // serve them as the clean address so visitors and crawlers skip the redirect.
+  html = html.replace(/href="\/product\?id=([^"&]+)"/g, (m, id) => {
+    const p = loadData().find(x => x.id === decodeURIComponent(id))
+    return p ? `href="${productPath(p)}"` : m
+  })
   html = html.replace(/(<([a-z][a-z0-9]*)\b[^>]*\sdata-site="([a-z-]+)"[^>]*>)[^<]*(<\/\2>)/g,
     (m, open, _tag, key, close) => key in t ? open + escHtml(t[key]) + close : m)
   html = html.replace(/<picture data-slot="([a-z0-9-]+)"[^>]*>[\s\S]*?<\/picture>|<img data-slot="([a-z0-9-]+)"[^>]*>/g, (m, pk, ik) => {
@@ -852,16 +858,71 @@ function getProductPageTemplate() {
 function escAttr(s) {
   return String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
+
+// ── Clean product addresses ──────────────────────────────────────────────
+// Each product lives at /product/<name-from-its-title>, e.g.
+// /product/red-beaded-off-shoulder-gown. The address is worked out from the
+// current catalogue rather than stored, so renaming a product moves it; the old
+// /product?id=... form (and a bare id after /product/) still redirect to it.
+// Two products with the same title: the older one keeps the plain name and the
+// newer one gets -2, -3, so adding a product never moves an existing one.
+function slugify(str) {
+  return String(str || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '').slice(0, 80).replace(/-+$/, '')
+}
+let _slugsFor = null, _slugById = new Map(), _idBySlug = new Map()
+function productSlugs() {
+  const list = loadData()
+  if (_slugsFor !== list) {
+    _slugById = new Map(); _idBySlug = new Map()
+    // loadData() is newest first, so walk it backwards: oldest claims a name first.
+    for (let i = list.length - 1; i >= 0; i--) {
+      const p = list[i]
+      const base = slugify(p.title) || slugify(p.id) || 'item'
+      let slug = base, n = 2
+      while (_idBySlug.has(slug)) slug = base + '-' + n++
+      _slugById.set(p.id, slug); _idBySlug.set(slug, p.id)
+    }
+    _slugsFor = list
+  }
+  return { list, bySlug: _idBySlug, byId: _slugById }
+}
+function productPath(p) {
+  const slug = p && productSlugs().byId.get(p.id)
+  return slug ? '/product/' + slug : '/product?id=' + encodeURIComponent(p?.id || '')
+}
+function withProductUrls(list) {
+  return (list || []).map(p => ({ ...p, url: productPath(p) }))
+}
 app.get('/product', (req, res) => {
+  const id = String(req.query.id || '')
+  const product = id ? loadData().find(p => p.id === id) : null
+  // Old-style links (shared on WhatsApp, indexed by Google) move to the clean
+  // address. 301 so search engines carry the page's standing over to it.
+  if (product) return res.redirect(301, productPath(product))
+  sendProductPage(res, null, !!id)
+})
+app.get('/product/:slug', (req, res) => {
+  const raw = String(req.params.slug || '')
+  const { list, bySlug } = productSlugs()
+  const id = bySlug.get(raw)
+  if (id) return sendProductPage(res, list.find(p => p.id === id), true)
+  // Not the current address: a different case, a product id, or a name from
+  // before a rename that still matches an id. Redirect when it resolves.
+  const lower = raw.toLowerCase()
+  const byId = list.find(p => p.id === raw) || (bySlug.has(lower) && list.find(p => p.id === bySlug.get(lower)))
+  if (byId) return res.redirect(301, productPath(byId))
+  sendProductPage(res, null, true)
+})
+function sendProductPage(res, product, wanted) {
   try {
-    const id = String(req.query.id || '')
-    const product = id ? loadData().find(p => p.id === id) : null
     let html = getProductPageTemplate()
     if (product) {
       const title = `${product.title} — PHERAN`
       const desc = (product.description || `Shop ${product.title} from PHERAN, Nigeria's premium fashion house.`).slice(0, 160)
       const image = product.images?.[0] || 'https://pheran.ng/img-red-gown-front.jpg'
-      const url = `https://pheran.ng/product?id=${encodeURIComponent(product.id)}`
+      const url = 'https://pheran.ng' + productPath(product)
       html = html
         .replace('<title>PHERAN — Product</title>', `<title>${escAttr(title)}</title>`)
         .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${escAttr(desc)}">`)
@@ -927,8 +988,10 @@ app.get('/product', (req, res) => {
           { '@type': 'ListItem', position: 3, name: product.title, item: url },
         ],
       }
+      // The page script reads the product id from here: the clean address has no ?id=.
+      html = html.replace('<body class="product-page">', `<body class="product-page" data-product-id="${escAttr(product.id)}">`)
       html = html.replace('</head>', `<script type="application/ld+json">${JSON.stringify(productLd)}</script>\n<script type="application/ld+json">${JSON.stringify(breadcrumbLd)}</script>\n</head>`)
-    } else if (id) {
+    } else if (wanted) {
       // A specific product was requested but doesn't exist (deleted, bad link) —
       // 404 instead of silently serving generic content as if it were fine.
       res.status(404)
@@ -939,7 +1002,7 @@ app.get('/product', (req, res) => {
   } catch (e) {
     res.sendFile(path.join(_MVR, 'product.html'))
   }
-})
+}
 
 // ─── Responsive product images ────────────────────────────────────────────────
 // Product photos are stored full size in Supabase Storage, and the Free plan has
@@ -1063,7 +1126,7 @@ app.get('/shop', (req, res) => {
       const cards = sortList(applyFilters(loadData(), params), 'popular').slice(0, 12).map((p, i) => {
         const u = p.images?.[0], ss = u && imgSrcset(u)
         const img = u ? `<img class="card-img-base" src="${escAttr(imgUrl(u, 640))}"${ss ? ` srcset="${escAttr(ss)}" sizes="${SHOP_CARD_SIZES}"` : ''} alt="${escAttr(p.title)}" loading="${i < 4 ? 'eager' : 'lazy'}"${i < 2 ? ' fetchpriority="high"' : ''} width="800" height="1000">` : ''
-        const href = `/product?id=${encodeURIComponent(p.id)}`
+        const href = productPath(p)
         return `<article class="product-card"><a class="card-media" style="display:block" href="${escAttr(href)}" tabindex="-1" aria-hidden="true">${img}</a>` +
           (p.category ? `<div class="card-eyebrow">${escHtml(p.category)}</div>` : '') +
           `<h3><a href="${escAttr(href)}">${escHtml(p.title)}</a></h3><div class="card-meta"><div class="price">${fmtNaira(p.price)}</div></div></article>`
@@ -1098,7 +1161,7 @@ app.get('/sitemap.xml', (_req, res) => {
     const products = loadData()
     const urls = [
       ..._STATIC_ROUTES.map(r => ({ loc: `https://pheran.ng${r.path}`, freq: r.freq, priority: r.priority })),
-      ...products.map(p => ({ loc: `https://pheran.ng/product?id=${encodeURIComponent(p.id)}`, freq: 'weekly', priority: '0.8',
+      ...products.map(p => ({ loc: 'https://pheran.ng' + productPath(p), freq: 'weekly', priority: '0.8',
         lastmod: (() => { const t = p.updated_at ? Date.parse(p.updated_at) : productTime(p); return t > 0 ? new Date(t).toISOString().slice(0, 10) : null })() })),
     ]
     const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
@@ -1544,7 +1607,8 @@ function qsKey(obj){
   return JSON.stringify(out)
 }
 
-const DATA_PATH = path.join(__dirname, '..', 'data.json')
+// PRODUCTS_DATA_PATH lets the test suite point at its own copy of the catalogue.
+const DATA_PATH = process.env.PRODUCTS_DATA_PATH || path.join(__dirname, '..', 'data.json')
 let cached = null
 const COO_PATH = path.join(__dirname, 'cooccurrence.json')
 let cooc = null
@@ -1721,7 +1785,7 @@ app.get('/api/products', (req, res)=>{
     const start = decodeCursor(params.cursor) || 0
     const slice = sorted.slice(start, start + perPage)
     const next = (start + perPage) < sorted.length ? encodeCursor(start + perPage) : null
-    return res.json({ products: slice, facets, total: sorted.length, cursor: params.cursor, nextCursor: next })
+    return res.json({ products: withProductUrls(slice), facets, total: sorted.length, cursor: params.cursor, nextCursor: next })
   }
 
   const total = sorted.length
@@ -1729,8 +1793,8 @@ app.get('/api/products', (req, res)=>{
   page = Math.min(Math.max(1, page), totalPages)
   const start = (page-1)*perPage
   const slice = sorted.slice(start, start+perPage)
-  const resp = { products: slice, facets, total, page, perPage }
-  if(recommendations) resp.recommendations = recommendations
+  const resp = { products: withProductUrls(slice), facets, total, page, perPage }
+  if(recommendations) resp.recommendations = withProductUrls(recommendations)
   const bodyStr = JSON.stringify(resp)
   try{ PRODUCT_CACHE.set(key, { ts: Date.now(), body: bodyStr }) }catch(e){}
   CACHE_STATS.totalResponseBytes += bodyStr.length

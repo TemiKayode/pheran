@@ -13,7 +13,7 @@ const page = async p => (await fetch(server.baseUrl + p)).text()
 const lds = html => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]))
 
 test('product page content is in the HTML, not only after JavaScript', async () => {
-  const html = await page('/product?id=evening-gown-005')
+  const html = await page('/product/red-beaded-off-shoulder-gown')
   assert.match(html, /<h1 id="p-title">Red Beaded Off-Shoulder Gown<\/h1>/)
   assert.match(html, /<span id="p-price">₦150,000<\/span>/)
   assert.doesNotMatch(html, /<p id="p-desc">Product description<\/p>/)
@@ -25,7 +25,7 @@ test('product page content is in the HTML, not only after JavaScript', async () 
 
 test('shop HTML lists the first page of products as links', async () => {
   const html = await page('/shop')
-  const links = new Set([...html.matchAll(/href="\/product\?id=([^"]+)"/g)].map(m => m[1]))
+  const links = new Set([...html.matchAll(/href="\/product\/([a-z0-9-]+)"/g)].map(m => m[1]))
   assert.ok(links.size >= 6, `got ${links.size} product links`)
   assert.match(html, /<article class="product-card">/)
   // a filtered view isn't pre-rendered (the script renders it)

@@ -188,7 +188,7 @@
 
 
   <script src="/icons.js?v=20261211"></script>
-  <script src="/script.js?v=20261213"></script>
+  <script src="/script.js?v=20261214"></script>
   <script>
     function formatCurr(v){return new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(Number(v||0))}
     function getCart(){
@@ -281,11 +281,11 @@
       grid.innerHTML=picks.map(p=>`
         <div class="recommendation-card" data-product-id="${esc(p.id)}">
           <div class="card-media"><img src="${esc(p.images[0])}" alt="${esc(p.title)}" loading="lazy" width="800" height="1000"></div>
-          <h3><a href="/product?id=${encodeURIComponent(p.id)}">${esc(p.title)}</a></h3>
+          <h3><a href="${esc(typeof p.url==='string'&&p.url.startsWith('/product/')?p.url:'/product?id='+encodeURIComponent(p.id))}">${esc(p.title)}</a></h3>
           <div class="price">${formatCurr(p.price)}</div>
         </div>`).join('')
       grid.querySelectorAll('.recommendation-card').forEach(el=>{
-        el.addEventListener('click',()=>{window.location.href='/product?id='+el.dataset.productId})
+        el.addEventListener('click',()=>{window.location.href=el.querySelector('h3 a').href})
       })
     }
 
