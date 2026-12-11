@@ -122,6 +122,18 @@
     .avail-in{color:var(--success)}
     .avail-limited{color:var(--warn);background:var(--warn-bg)}
     .avail-out{color:var(--danger);background:var(--danger-bg)}
+    /* Reordering: a small bar on each photo; drag the middle grip, or use the arrows */
+    .move-ctl{position:absolute;left:10px;bottom:10px;display:flex;background:var(--white);border:1px solid var(--line-strong);border-radius:2px;box-shadow:0 1px 4px rgba(20,15,26,.12);z-index:2}
+    .move-ctl button{width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:var(--ink);cursor:pointer;padding:0}
+    .move-ctl button+button{border-left:1px solid var(--line)}
+    .move-ctl button:hover:not(:disabled){background:var(--cream)}
+    .move-ctl button:disabled{color:var(--gray-300,#ccc);cursor:default}
+    .move-ctl button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+    .move-ctl .move-handle{cursor:grab;touch-action:none}
+    .product-grid.searching .move-ctl{display:none}
+    .product-card.dragging{opacity:.55;border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+    body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
+    .order-hint{font-size:.8rem;color:var(--text-2);margin:-14px 0 18px}
     .card-img-count{position:absolute;top:10px;right:10px;background:rgba(20,15,26,.7);color:var(--on-dark);font-size:.65rem;font-weight:500;padding:2px 7px;border-radius:2px}
     .card-body{padding:14px 14px 12px;flex:1;display:flex;flex-direction:column;gap:6px}
     .card-name{font-family:var(--font-display);font-weight:500;font-size:1.2rem;line-height:1.2;color:var(--ink)}
@@ -445,6 +457,7 @@
           </button>
         </div>
       </div>
+      <p class="order-hint" id="order-hint">Drag the grip <span aria-hidden="true">⠿</span> on a photo, or use its arrows, to change the order products show in the shop. New products appear first until you move them.</p>
       <div class="product-grid" id="product-grid"></div>
     </div>
 
@@ -776,7 +789,7 @@ function renderGrid(products) {
     return
   }
 
-  grid.innerHTML = products.map(p => {
+  grid.innerHTML = products.map((p, i) => {
     const img = p.images && p.images[0]
     const availClass = p.availability === 'Limited' ? 'avail-limited' : p.availability === 'Out of Stock' ? 'avail-out' : 'avail-in'
     const availLabel = p.availability || 'In Stock'
@@ -784,13 +797,18 @@ function renderGrid(products) {
     const imgCount = (p.images || []).length
 
     return `
-    <div class="product-card" data-onclick="openEdit('${esc(p.id)}')">
+    <div class="product-card" data-id="${esc(p.id)}" data-onclick="openEdit('${esc(p.id)}')">
       <div class="card-img-wrap">
         ${img
           ? `<img class="card-img" src="${esc(imgPath(img))}" alt="${esc(p.title)}" loading="lazy" data-onerror="imgPlaceholder(this)">`
           : `<div class="card-img-placeholder"><svg width="36" height="36" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"/></svg><span>No image</span></div>`}
         <span class="card-avail ${availClass}">${esc(availLabel)}</span>
         ${imgCount > 1 ? `<span class="card-img-count">${imgCount} photos</span>` : ''}
+        <div class="move-ctl" data-onclick="event.stopPropagation()">
+          <button type="button" aria-label="Move ${esc(p.title)} earlier" title="Move earlier" data-onclick="moveProduct('${esc(p.id)}', -1)"${i === 0 ? ' disabled' : ''}><svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M15.75 19.5 8.25 12l7.5-7.5"/></svg></button>
+          <button type="button" class="move-handle" aria-label="Drag to move ${esc(p.title)}. Arrow keys move it too." title="Drag to move"><svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button>
+          <button type="button" aria-label="Move ${esc(p.title)} later" title="Move later" data-onclick="moveProduct('${esc(p.id)}', 1)"${i === products.length - 1 ? ' disabled' : ''}><svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg></button>
+        </div>
       </div>
       <div class="card-body">
         <div class="card-name">${esc(p.title)}</div>
@@ -817,6 +835,10 @@ function renderGrid(products) {
 
 function filterProducts() {
   const q = document.getElementById('search-input').value.toLowerCase()
+  document.getElementById('product-grid').classList.toggle('searching', !!q)
+  document.getElementById('order-hint').textContent = q
+    ? 'Clear the search to change the order products show in.'
+    : ORDER_HINT
   renderGrid(q
     ? allProducts.filter(p =>
         p.title.toLowerCase().includes(q) ||
@@ -825,6 +847,101 @@ function filterProducts() {
         (p.colors || []).join(' ').toLowerCase().includes(q))
     : allProducts)
 }
+
+/* ── Order ─────────────────────────────────
+   The order here is the order the shop and homepage show. Moving a product
+   saves the whole order (once moves pause for a moment). */
+const ORDER_HINT = document.getElementById('order-hint').textContent
+let orderTimer = null
+function saveOrderSoon() {
+  clearTimeout(orderTimer)
+  orderTimer = setTimeout(saveOrder, 500)
+}
+async function saveOrder() {
+  try {
+    const res = await fetch('/api/admin/product-order', {
+      method: 'PUT', credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids: allProducts.map(p => p.id) })
+    })
+    if (res.status === 401) { toast('Session expired — refresh and log in again', 'error'); return }
+    const json = await res.json()
+    if (!json.ok) throw new Error(json.error || 'HTTP ' + res.status)
+    toast('Order saved — the shop shows it within a few seconds', 'success')
+  } catch (e) {
+    toast('Could not save the order: ' + e.message, 'error')
+    loadProducts()
+  }
+}
+function moveProduct(id, by) {
+  const from = allProducts.findIndex(p => p.id === id)
+  const to = Math.max(0, Math.min(allProducts.length - 1, from + by))
+  if (from < 0 || to === from) return
+  const [p] = allProducts.splice(from, 1)
+  allProducts.splice(to, 0, p)
+  // Keep focus on the control that was used, so the arrows can be pressed again.
+  const active = document.activeElement
+  const which = active && active.closest('.move-ctl') ? [...active.parentNode.children].indexOf(active) : -1
+  renderGrid(allProducts)
+  const card = document.querySelector('.product-card[data-id="' + CSS.escape(id) + '"]')
+  if (card) {
+    const btns = card.querySelectorAll('.move-ctl button')
+    const target = btns[which] && !btns[which].disabled ? btns[which] : btns[1]
+    if (which >= 0 && target) target.focus()
+    card.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }
+  saveOrderSoon()
+}
+;(function () {
+  const grid = document.getElementById('product-grid')
+  let drag = null
+  grid.addEventListener('keydown', e => {
+    const h = e.target.closest('.move-handle')
+    if (!h) return
+    const id = h.closest('.product-card').dataset.id
+    const by = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1, Home: -1e6, End: 1e6 }[e.key]
+    if (!by) return
+    e.preventDefault()
+    moveProduct(id, by)
+  })
+  grid.addEventListener('pointerdown', e => {
+    const h = e.target.closest('.move-handle')
+    if (!h || e.button > 0 || grid.classList.contains('searching')) return
+    e.preventDefault()
+    const card = h.closest('.product-card')
+    h.setPointerCapture(e.pointerId)
+    drag = { card, handle: h, before: allProducts.map(p => p.id).join() }
+    card.classList.add('dragging')
+    document.body.classList.add('is-dragging')
+  })
+  grid.addEventListener('pointermove', e => {
+    if (!drag) return
+    // Scroll when the pointer nears the top or bottom of the window.
+    if (e.clientY < 70) window.scrollBy(0, -14)
+    else if (e.clientY > innerHeight - 70) window.scrollBy(0, 14)
+    const el = document.elementFromPoint(e.clientX, e.clientY)
+    const over = el && el.closest('.product-card')
+    if (!over || over === drag.card || over.parentNode !== grid) return
+    const cards = [...grid.children]
+    grid.insertBefore(drag.card, cards.indexOf(over) > cards.indexOf(drag.card) ? over.nextSibling : over)
+  })
+  function end() {
+    if (!drag) return
+    const { card, before } = drag
+    drag = null
+    card.classList.remove('dragging')
+    document.body.classList.remove('is-dragging')
+    const ids = [...grid.querySelectorAll('.product-card')].map(c => c.dataset.id)
+    if (ids.join() === before) return
+    const byId = new Map(allProducts.map(p => [p.id, p]))
+    allProducts = ids.map(id => byId.get(id)).filter(Boolean)
+    renderGrid(allProducts)
+    saveOrderSoon()
+  }
+  grid.addEventListener('pointerup', end)
+  grid.addEventListener('pointercancel', end)
+  grid.addEventListener('lostpointercapture', end)
+})()
 
 /* ── Panel ─────────────────────────────────── */
 function openPanel(title, isNew) {
@@ -1085,7 +1202,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel()
 const AC_LABELS = {
   login: 'Signed in', login_fail: 'Failed sign-in', lockout: 'Locked out after too many failed sign-ins', logout: 'Signed out',
   product_save: 'Saved product', product_delete: 'Deleted product', order_status: 'Changed order status',
-  order_payment: 'Updated order payment', orders_export: 'Exported orders', site_content: 'Saved site content',
+  order_payment: 'Updated order payment', orders_export: 'Exported orders', site_content: 'Saved site content', product_order: 'Changed product order',
   upload: 'Uploaded files', custom_orders_settings: 'Saved custom-order settings', cache: 'Cleared product cache',
 }
 function acDevice(ua) {
