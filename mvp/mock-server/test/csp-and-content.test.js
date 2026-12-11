@@ -164,3 +164,15 @@ test('Ibadan guide: studio address, live delivery text, linked from the footer a
   }
   assert.match(await (await get('/sitemap.xml')).text(), /<loc>https:\/\/pheran\.ng\/guides\/custom-dresses-ibadan<\/loc>/)
 })
+
+test('admin links to the storefront go to pheran.ng, not back into admin.pheran.ng', () => {
+  // On admin.pheran.ng a relative / is the admin panel itself, so storefront links must be absolute.
+  for (const f of ['index.html', 'login.html']) {
+    const html = fs.readFileSync(path.join(__dirname, '..', '..', 'admin', f), 'utf8')
+    const rel = [...html.matchAll(/href="((?:\.\.\/|\/)(?!admin|css|api)[^"]*)"/g)].map(m => m[1]).filter(h => !/\.(css|js|svg|png|jpe?g|ico)(\?|$)/.test(h))
+    assert.deepEqual(rel, [], f)
+  }
+  const idx = fs.readFileSync(path.join(__dirname, '..', '..', 'admin', 'index.html'), 'utf8')
+  assert.match(idx, /href="https:\/\/pheran\.ng\/" target="_blank" rel="noopener" class="topbar-btn"/)
+  assert.match(idx, /href="https:\/\/pheran\.ng\/shop"/)
+})

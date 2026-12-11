@@ -283,7 +283,7 @@
   <a class="topbar-logo" href="#">PHERAN</a>
   <span class="topbar-badge">Admin</span>
   <div class="topbar-spacer"></div>
-  <a href="/" target="_blank" class="topbar-btn" aria-label="View site (opens in a new tab)">
+  <a href="https://pheran.ng/" target="_blank" rel="noopener" class="topbar-btn" aria-label="View site (opens in a new tab)">
     <svg class="tb-icon" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
     <span class="tb-text">View Site ↗</span>
   </a>
@@ -333,11 +333,11 @@
     </button>
     <div class="nav-divider"></div>
     <div class="sidebar-label">Quick Links</div>
-    <a class="nav-item" href="../category.html" target="_blank">
+    <a class="nav-item" href="https://pheran.ng/shop" target="_blank" rel="noopener">
       <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
       Shop Page
     </a>
-    <a class="nav-item" href="../homepage.html" target="_blank">
+    <a class="nav-item" href="https://pheran.ng/" target="_blank" rel="noopener">
       <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg>
       Homepage
     </a>
@@ -481,7 +481,7 @@
           </button>
         </div>
       </div>
-      <p style="color:var(--text-2);font-size:0.85rem;margin:-14px 0 20px">Controls the garment types, fabrics, prices, and delivery options shown on the <a href="../custom.html" target="_blank" style="color:var(--pm);font-weight:600">Custom-Made page</a>.</p>
+      <p style="color:var(--text-2);font-size:0.85rem;margin:-14px 0 20px">Controls the garment types, fabrics, prices, and delivery options shown on the <a href="https://pheran.ng/custom" target="_blank" style="color:var(--pm);font-weight:600">Custom-Made page</a>.</p>
 
       <div class="cfg-cols" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start">
         <div style="background:#fff;border:1.5px solid var(--gray-200);border-radius:14px;padding:20px">
@@ -723,7 +723,7 @@ function renderGrid(products) {
       </div>
       <div class="card-footer">
         <button class="btn btn-secondary btn-sm" style="flex:1" data-onclick="event.stopPropagation();openEdit('${esc(p.id)}')">Edit</button>
-        <a class="btn btn-ghost btn-sm" href="../product.html?id=${esc(p.id)}" target="_blank" data-onclick="event.stopPropagation()">View ↗</a>
+        <a class="btn btn-ghost btn-sm" href="https://pheran.ng/product?id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener" data-onclick="event.stopPropagation()">View ↗</a>
       </div>
     </div>`
   }).join('')
