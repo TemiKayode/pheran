@@ -1155,7 +1155,7 @@ function renderSiteSettings() {
     </div>
     <div class="sc-card">
       <h2>Homepage video</h2>
-      <p class="sc-hint">Plays behind the homepage headline on computers. Phones show the hero image below instead, to save data. Use a short MP4 (10–20 seconds, ideally under 10 MB).</p>
+      <p class="sc-hint">Plays behind the homepage headline on computers. Phones, Data Saver and 2G connections show the <strong>Hero image</strong> below instead, so when you change the video, replace that image too with a still from the new video. Use a short MP4 (10–20 seconds, ideally under 10 MB); some browsers can’t play .mov files.</p>
       <video class="sc-video" src="${esc(video || '/media/hero.mp4')}" muted loop playsinline controls preload="metadata"></video>
       <div class="sc-actions">
         <label class="btn btn-ghost btn-sm sc-file">${video ? 'Replace again' : 'Replace video'}<input type="file" accept="video/mp4,video/webm,video/quicktime" data-onchange="siteReplaceVideo(this)"></label>

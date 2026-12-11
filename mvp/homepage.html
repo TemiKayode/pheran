@@ -483,14 +483,16 @@
     if (note) note.textContent = 'Welcome to the PHERAN list.'
   })
 
-  /* Hero video: desktop + good connection + motion allowed only. Mobile keeps the poster. */
+  /* Hero video: desktop + motion allowed, skipped on Data Saver and 2G. Mobile keeps the poster.
+     3G is allowed: browsers rate many ordinary Nigerian connections "3g", and the video only
+     replaces the still once it is actually playing, so a slow load just keeps the still. */
   ;(function () {
     var hero = document.getElementById('home-hero'); if (!hero) return
     var video = hero.querySelector('.hero-video'), toggle = document.getElementById('hero-video-toggle')
     var c = navigator.connection || {}
     var ok = window.matchMedia('(min-width: 1024px)').matches &&
              !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
-             !c.saveData && !/(^|-)2g$|^3g$/.test(c.effectiveType || '')
+             !c.saveData && !/(^|-)2g$/.test(c.effectiveType || '')
     if (!ok || !video) return
     // The hero video can be replaced in admin → Site content (served as window.PHERAN_SITE).
     var SITE = window.PHERAN_SITE || {}

@@ -176,3 +176,12 @@ test('admin links to the storefront go to pheran.ng, not back into admin.pheran.
   assert.match(idx, /href="https:\/\/pheran\.ng\/" target="_blank" rel="noopener" class="topbar-btn"/)
   assert.match(idx, /href="https:\/\/pheran\.ng\/shop"/)
 })
+
+test('homepage video still plays on connections the browser rates 3g, but not on 2G or Data Saver', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', '..', 'homepage.html'), 'utf8')
+  const m = html.match(/!c\.saveData && !(\/.*?\/)\.test\(c\.effectiveType/)
+  assert.ok(m, 'connection check not found')
+  const slow = eval(m[1])
+  for (const e of ['slow-2g', '2g']) assert.ok(slow.test(e), e)
+  for (const e of ['3g', '4g', '']) assert.ok(!slow.test(e), e)
+})
