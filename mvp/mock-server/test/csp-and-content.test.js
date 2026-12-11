@@ -184,6 +184,10 @@ test('homepage video still plays on connections the browser rates 3g, but not on
   const slow = eval(m[1])
   for (const e of ['slow-2g', '2g']) assert.ok(slow.test(e), e)
   for (const e of ['3g', '4g', '']) assert.ok(!slow.test(e), e)
+  // phones get the video too, and it waits for the page to finish loading
+  const block = html.slice(html.indexOf('/* Hero video:'), html.indexOf('if (!ok || !video) return'))
+  assert.ok(!/min-width/.test(block), 'video limited by screen width')
+  assert.match(html, /window\.addEventListener\('load', start/)
 })
 
 test('admin uses the storefront look and keeps its section in the address', () => {
