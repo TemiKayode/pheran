@@ -434,6 +434,7 @@ const AUDIT_ROUTES = [
   ['PATCH', /^\/api\/admin\/orders\/([^/]+)\/payment$/, 'order_payment', (r, m) => [m[1], { confirmed: r.body?.confirmed !== false }]],
   ['GET', /^\/api\/admin\/orders\/export$/, 'orders_export', r => [null, { query: r.query }]],
   ['PUT', /^\/api\/admin\/site-settings$/, 'site_content', () => [null]],
+  ['PUT', /^\/api\/admin\/product-order$/, 'product_order', r => [null, { count: Array.isArray(r.body?.ids) ? r.body.ids.length : 0 }]],
   ['POST', /^\/api\/upload$/, 'upload', r => [null, { files: (r.files || []).map(f => String(f.originalname).slice(0, 80)).slice(0, 10) }]],
   ['POST', /^\/api\/custom-config$/, 'custom_orders_settings', () => [null]],
   ['POST', /^\/api\/cache\/(clear|prune)$/, 'cache', (r, m) => [m[1]]],
@@ -703,10 +704,13 @@ function siteMerge(raw) {
     if (v && url(v.url)) images[k] = { url: url(v.url), alt: _siteStr(v.alt, 200) }
   }
   const video = url(raw.hero?.video)
+  const productOrder = [...new Set((Array.isArray(raw.productOrder) ? raw.productOrder : [])
+    .filter(id => typeof id === 'string' && /^[\w-]{1,100}$/.test(id)))].slice(0, 2000)
   return {
     delivery: { standard: opt(rd.standard, D.standard), express: opt(rd.express, D.express), freeOver: _siteMoney(rd.freeOver, D.freeOver, 100000000) },
     hero: { video: /\.(mp4|webm|mov)$/i.test(video) ? video : '' },
     images,
+    productOrder,
     updatedAt: _siteStr(raw.updatedAt, 40) || null,
   }
 }
@@ -776,8 +780,10 @@ async function refreshSite() {
     } else if (fs.existsSync(SITE_LOCAL_PATH)) {
       raw = JSON.parse(fs.readFileSync(SITE_LOCAL_PATH, 'utf8'))
     }
+    const before = JSON.stringify(getSite().productOrder)
     _site = siteMerge(raw)
     _siteVersion = version
+    if (JSON.stringify(_site.productOrder) !== before) PRODUCT_CACHE.clear()
   } catch (e) { console.warn('[site] could not load settings:', e.message) }
 }
 let _siteChecking = false
@@ -798,7 +804,9 @@ async function saveSite(settings) {
   } else {
     fs.writeFileSync(SITE_LOCAL_PATH, body)
   }
+  const orderChanged = JSON.stringify(getSite().productOrder) !== JSON.stringify(settings.productOrder)
   _site = settings
+  if (orderChanged) PRODUCT_CACHE.clear()
 }
 setInterval(() => { siteChanged() }, Math.max(500, Number(process.env.SITE_CHECK_MS) || 3000)).unref()
 // Full reload every minute anyway, as before, in case a version check fails.
@@ -887,13 +895,32 @@ app.get('/api/admin/site-settings', requireAdminAuth, async (req, res) => {
 })
 app.put('/api/admin/site-settings', requireAdminAuth, async (req, res) => {
   try {
-    const settings = siteMerge(req.body)
+    // The product order is saved from the Products section; a Site content page
+    // opened before a reorder must not put the old order back.
+    await refreshSite()
+    const settings = siteMerge({ ...req.body, productOrder: getSite().productOrder })
     settings.updatedAt = new Date().toISOString()
     await saveSite(settings)
     res.json({ ok: true, settings })
   } catch (e) {
     reportError(e)
     res.status(500).json({ ok: false, error: 'Could not save: ' + e.message })
+  }
+})
+// The order products show in, in the shop, on the homepage and in the admin.
+// Kept with the site settings so every copy of the server picks it up.
+app.put('/api/admin/product-order', requireAdminAuth, async (req, res) => {
+  try {
+    const ids = Array.isArray(req.body?.ids) ? req.body.ids : null
+    if (!ids) return res.status(400).json({ ok: false, error: 'missing ids' })
+    await refreshSite()
+    const settings = siteMerge({ ...getSite(), productOrder: ids })
+    settings.updatedAt = new Date().toISOString()
+    await saveSite(settings)
+    res.json({ ok: true, productOrder: settings.productOrder })
+  } catch (e) {
+    reportError(e)
+    res.status(500).json({ ok: false, error: 'Could not save the order: ' + e.message })
   }
 })
 
@@ -972,10 +999,12 @@ function slugify(str) {
 }
 let _slugsFor = null, _slugById = new Map(), _idBySlug = new Map()
 function productSlugs() {
-  const list = loadData()
+  // Newest first, not the admin's display order, so moving a product never
+  // changes which of two same-named products keeps the plain address.
+  const list = loadNewestFirst()
   if (_slugsFor !== list) {
     _slugById = new Map(); _idBySlug = new Map()
-    // loadData() is newest first, so walk it backwards: oldest claims a name first.
+    // The list is newest first, so walk it backwards: oldest claims a name first.
     for (let i = list.length - 1; i >= 0; i--) {
       const p = list[i]
       const base = slugify(p.title) || slugify(p.id) || 'item'
@@ -1763,12 +1792,32 @@ function loadCooc(){
   try{ cooc = JSON.parse(fs.readFileSync(COO_PATH,'utf8')||'{}') }catch(e){ cooc = {} }
   return cooc
 }
-function loadData(){
-  if(cached) return cached
-  const raw = fs.readFileSync(DATA_PATH, 'utf8')
-  const js = JSON.parse(raw)
-  cached = newestFirst(js.products || [])
+// The catalogue newest first, as stored. Product addresses and saves use this.
+function loadNewestFirst(){
+  if(!cached){
+    const raw = fs.readFileSync(DATA_PATH, 'utf8')
+    const js = JSON.parse(raw)
+    cached = newestFirst(js.products || [])
+  }
   return cached
+}
+// The catalogue in the order shoppers see it.
+function loadData(){
+  return inAdminOrder(loadNewestFirst())
+}
+// The admin can drag products into the order they want (Products section).
+// Products placed there follow that order; any product not placed yet (one
+// added since) comes first, newest first, so a new product still shows at the top.
+let _orderFor = null, _orderList = null, _ordered = null
+function inAdminOrder(list){
+  const order = getSite().productOrder || []
+  if(!order.length) return list
+  if(_orderFor === list && _orderList === order) return _ordered
+  const pos = new Map(order.map((id, i) => [id, i]))
+  const fresh = list.filter(p => !pos.has(p.id))
+  const placed = list.filter(p => pos.has(p.id)).sort((a, b) => pos.get(a.id) - pos.get(b.id))
+  _orderFor = list; _orderList = order; _ordered = fresh.concat(placed)
+  return _ordered
 }
 async function ensureStorageBucket(){
   if(!supabase) return
@@ -1930,7 +1979,7 @@ app.get('/api/products', (req, res)=>{
 app.post('/api/products/admin', requireAdminAuth, (req, res)=>{
   try{
     const body = req.body || {}
-    const products = loadData()
+    const products = loadNewestFirst().slice()
     const existingIndex = products.findIndex(p => p.id === body.id)
     // Validate and sanitize all fields — bounds prevent prototype pollution and XSS vectors
     const VALID_CATEGORIES = ['Dresses','Tops','Bottoms','Two-piece','Accessories','General']
@@ -1976,7 +2025,7 @@ app.delete('/api/products/admin', requireAdminAuth, async (req, res)=>{
   try{
     const { id } = req.body || {}
     if(!id) return res.status(400).json({ ok:false, error:'missing id' })
-    const products = loadData().filter(p => p.id !== id)
+    const products = loadNewestFirst().filter(p => p.id !== id)
     saveProducts(products)
     // saveProducts() only upserts the remaining rows — it never deletes, so the row
     // must be removed from Supabase explicitly or syncFromSupabase() resurrects it
