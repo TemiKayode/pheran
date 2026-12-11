@@ -6,6 +6,9 @@ User-agent: *
 Content-Signal: search=yes,ai-train=no,use=reference
 Allow: /
 Disallow: /admin
+# The public catalogue feed is what the shop and product pages render from;
+# crawlers that run JavaScript need it to see the pages as visitors do.
+Allow: /api/products
 Disallow: /api
 Disallow: /cart
 Disallow: /checkout

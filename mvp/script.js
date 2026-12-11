@@ -429,9 +429,17 @@ function renderProductDetail(products){
     document.querySelector('meta[property="og:image"]')?.setAttribute('content', product.images[0])
     document.querySelector('meta[name="twitter:image"]')?.setAttribute('content', product.images[0])
   }
-  const productUrl = 'https://pheran.ng' + productHref(product)
-  document.querySelector('meta[property="og:url"]')?.setAttribute('content', productUrl)
-  document.querySelector('link[rel="canonical"]')?.setAttribute('href', productUrl)
+  // On a server-rendered clean address the canonical and og:url are already
+  // right; don't overwrite them. (When /api is unreachable, e.g. for a crawler
+  // obeying robots.txt, the fallback catalogue has no clean urls and this used
+  // to put the old ?id= address back.)
+  const productUrl = document.body.dataset.productId && location.pathname.startsWith('/product/')
+    ? 'https://pheran.ng' + location.pathname
+    : 'https://pheran.ng' + productHref(product)
+  if(!document.body.dataset.productId){
+    document.querySelector('meta[property="og:url"]')?.setAttribute('content', productUrl)
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', productUrl)
+  }
   if(title) title.textContent = product.title
   if(stickyTitle) stickyTitle.textContent = product.title
   if(price) price.textContent = formatCurrency(product.price)

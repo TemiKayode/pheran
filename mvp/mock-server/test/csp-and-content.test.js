@@ -113,3 +113,19 @@ test('guides: short answer first, Q&A with FAQPage markup, product cards from th
   // product-1796941296521 isn't in this catalogue: its card is left out, not shown empty
   assert.ok(!owambe.includes('product-1796941296521'))
 })
+
+test('robots.txt: one general group; the catalogue feed is crawlable, the rest of /api is not', async () => {
+  const txt = (await (await get('/robots.txt')).text()).replace(/\r\n/g, '\n')
+  assert.equal((txt.match(/^User-agent: \*$/gm) || []).length, 1)
+  const general = txt.split(/^User-agent: \*$/m)[1].split(/\n\s*\n/)[0]
+  assert.match(general, /^Allow: \/api\/products$/m)
+  assert.match(general, /^Disallow: \/api$/m)
+  assert.match(general, /^Disallow: \/admin$/m)
+  assert.match(txt, /User-agent: GPTBot[\s\S]*?Disallow: \/\n/)
+})
+
+test('product script keeps the server canonical on clean addresses', () => {
+  const js = fs.readFileSync(path.join(MVP, 'script.js'), 'utf8')
+  // canonical/og:url are only written when the page was not server-rendered
+  assert.match(js, /if\(!document\.body\.dataset\.productId\)\{\s*document\.querySelector\('meta\[property="og:url"\]'\)/)
+})
