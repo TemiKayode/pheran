@@ -631,7 +631,7 @@ setInterval(() => { flushPageViews() }, 10000).unref()
 process.once('SIGTERM', () => { flushPageViews().finally(() => process.exit(0)) })
 const _TRAFFIC_PAGES = new Set(['/', '/shop', '/product', '/cart', '/checkout', '/order-confirmed', '/account',
   '/policies', '/support', '/gallery', '/custom', '/about', '/guides/what-to-wear-to-an-owambe',
-  '/guides/custom-aso-oke-dress-nigeria', '/guides/bespoke-evening-gown-cost-lagos'])
+  '/guides/custom-aso-oke-dress-nigeria', '/guides/bespoke-evening-gown-cost-lagos', '/guides/custom-dresses-ibadan'])
 app.use((req, res, next) => {
   if (req.method === 'GET' && _TRAFFIC_PAGES.has(req.path) && !(req.headers.host || '').startsWith('admin.')) {
     res.on('finish', () => { if (res.statusCode === 200) { try { recordPageView(req) } catch (e) {} } })
@@ -876,6 +876,7 @@ const _PAGES = {
   '/guides/what-to-wear-to-an-owambe': 'guide-owambe.html',
   '/guides/custom-aso-oke-dress-nigeria': 'guide-aso-oke.html',
   '/guides/bespoke-evening-gown-cost-lagos': 'guide-gown-pricing.html',
+  '/guides/custom-dresses-ibadan': 'guide-ibadan.html',
 }
 // Preserves ?id=... etc. when redirecting legacy .html links to their clean path —
 // dropping the query string here sent every /product.html?id=X click to a bare
@@ -1225,6 +1226,7 @@ const _STATIC_ROUTES = [
   { path: '/guides/what-to-wear-to-an-owambe',          freq: 'monthly', priority: '0.6' },
   { path: '/guides/custom-aso-oke-dress-nigeria',        freq: 'monthly', priority: '0.6' },
   { path: '/guides/bespoke-evening-gown-cost-lagos',     freq: 'monthly', priority: '0.6' },
+  { path: '/guides/custom-dresses-ibadan',               freq: 'monthly', priority: '0.6' },
 ]
 app.get('/sitemap.xml', (_req, res) => {
   try {

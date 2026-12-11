@@ -86,7 +86,7 @@ test('shop ?q= search filters the server-rendered grid and the API', async () =>
 })
 
 test('guides: short answer first, Q&A with FAQPage markup, product cards from the live catalogue', async () => {
-  for (const g of ['what-to-wear-to-an-owambe', 'custom-aso-oke-dress-nigeria', 'bespoke-evening-gown-cost-lagos']) {
+  for (const g of ['what-to-wear-to-an-owambe', 'custom-aso-oke-dress-nigeria', 'bespoke-evening-gown-cost-lagos', 'custom-dresses-ibadan']) {
     const html = await (await get('/guides/' + g)).text()
     assert.match(html, /<p class="guide-answer"><strong>In short:<\/strong>/, g)
     const faq = ldOf(html).find(x => x['@type'] === 'FAQPage')
@@ -146,4 +146,21 @@ test('homepage business markup gives the Ibadan studio address and hours', async
   assert.doesNotMatch(html, /studio in Lagos/)
   const about = await (await get('/about')).text()
   assert.match(about, /<title>About PHERAN: Ibadan Fashion House<\/title>/)
+})
+
+test('Ibadan guide: studio address, live delivery text, linked from the footer and listed in the sitemap', async () => {
+  const html = await (await get('/guides/custom-dresses-ibadan')).text()
+  assert.match(html, /<link rel="canonical" href="https:\/\/pheran\.ng\/guides\/custom-dresses-ibadan">/)
+  assert.match(html, /<h1>Custom Aso-Oke, Adire and Lace Dresses in Ibadan<\/h1>/)
+  const art = ldOf(html).find(x => x['@type'] === 'Article')
+  assert.equal(art.about.address.addressLocality, 'Ibadan')
+  assert.equal(art.about.address.postalCode, '200132')
+  // delivery lines come from the admin's Site content settings, not the hand-written placeholders
+  for (const key of ['std-line', 'exp-line', 'free-line']) assert.match(html, new RegExp('data-site="' + key + '">[^<]+<'))
+  // cards for products that exist are filled in (the test catalogue holds only some of the four)
+  assert.ok((html.match(/class="inline-shop-card"/g) || []).length >= 1)
+  for (const page of ['/', '/gallery', '/guides/what-to-wear-to-an-owambe']) {
+    assert.match(await (await get(page)).text(), /href="\/guides\/custom-dresses-ibadan"/, page)
+  }
+  assert.match(await (await get('/sitemap.xml')).text(), /<loc>https:\/\/pheran\.ng\/guides\/custom-dresses-ibadan<\/loc>/)
 })
