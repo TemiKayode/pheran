@@ -25,7 +25,8 @@
   <link rel="stylesheet" href="/css/tokens.css?v=20261211">
   <link rel="stylesheet" href="/css/base.css?v=20261211">
   <link rel="stylesheet" href="/css/components.css?v=20261211">
-  <link rel="stylesheet" href="/css/pages.css?v=20261211">
+  <link rel="stylesheet" href="/css/pages.css?v=20261215">
+<script src="/on.js?v=20261214"></script>
 </head>
 <body>
 
@@ -80,14 +81,14 @@
         <p class="section-label auth-eyebrow">Client account</p>
         <h2>Welcome to <em>PHERAN</em></h2>
         <div class="auth-tabs" role="tablist">
-          <button class="auth-tab active" id="tab-signin" type="button" role="tab" aria-selected="true" onclick="showTab('signin')">Sign in</button>
-          <button class="auth-tab" id="tab-signup" type="button" role="tab" aria-selected="false" onclick="showTab('signup')">Create account</button>
+          <button class="auth-tab active" id="tab-signin" type="button" role="tab" aria-selected="true" data-onclick="showTab('signin')">Sign in</button>
+          <button class="auth-tab" id="tab-signup" type="button" role="tab" aria-selected="false" data-onclick="showTab('signup')">Create account</button>
         </div>
 
         <div id="form-signin" role="tabpanel" aria-labelledby="tab-signin">
           <div class="auth-field"><label for="si-email">Email</label><input id="si-email" type="email" placeholder="adaeze@email.com" autocomplete="email"></div>
           <div class="auth-field"><label for="si-password">Password</label><input id="si-password" type="password" placeholder="••••••••" autocomplete="current-password"></div>
-          <div class="auth-row"><button type="button" class="link-btn" id="forgot-link" onclick="showTab('forgot')">Forgot password?</button></div>
+          <div class="auth-row"><button type="button" class="link-btn" id="forgot-link" data-onclick="showTab('forgot')">Forgot password?</button></div>
           <button class="auth-submit" id="signin-btn" type="button">Sign in</button>
           <div id="signin-msg" class="form-msg" role="alert"></div>
         </div>
@@ -110,7 +111,7 @@
           <div class="auth-field"><label for="fp-email">Email</label><input id="fp-email" type="email" placeholder="adaeze@email.com" autocomplete="email"></div>
           <button class="auth-submit" id="forgot-btn" type="button">Send reset link</button>
           <div id="forgot-msg" class="form-msg" role="status"></div>
-          <p class="center"><button type="button" class="link-btn auth-back" onclick="showTab('signin')">← Back to sign in</button></p>
+          <p class="center"><button type="button" class="link-btn auth-back" data-onclick="showTab('signin')">← Back to sign in</button></p>
         </div>
 
         <div class="auth-alt"><a href="/shop">Continue as guest →</a></div>
@@ -143,11 +144,11 @@
 
       <div class="account-layout">
         <nav class="account-nav" aria-label="Account sections">
-          <button class="account-nav-item active" type="button" data-panel="orders" onclick="showPanel('orders')"><span class="an-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.25 7.5l-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z"/></svg></span>My orders</button>
-          <button class="account-nav-item" type="button" data-panel="saved" onclick="showPanel('saved')"><span class="an-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg></span>Saved items</button>
-          <button class="account-nav-item" type="button" data-panel="profile" onclick="showPanel('profile')"><span class="an-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg></span>Profile</button>
-          <button class="account-nav-item" type="button" data-panel="returns" onclick="showPanel('returns')"><span class="an-icon"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3"/></svg></span>Returns</button>
-          <button class="account-nav-item" type="button" data-panel="preferences" onclick="showPanel('preferences')"><span class="an-icon"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75"/></svg></span>Preferences</button>
+          <button class="account-nav-item active" type="button" data-panel="orders" data-onclick="showPanel('orders')"><span class="an-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.25 7.5l-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z"/></svg></span>My orders</button>
+          <button class="account-nav-item" type="button" data-panel="saved" data-onclick="showPanel('saved')"><span class="an-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg></span>Saved items</button>
+          <button class="account-nav-item" type="button" data-panel="profile" data-onclick="showPanel('profile')"><span class="an-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg></span>Profile</button>
+          <button class="account-nav-item" type="button" data-panel="returns" data-onclick="showPanel('returns')"><span class="an-icon"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3"/></svg></span>Returns</button>
+          <button class="account-nav-item" type="button" data-panel="preferences" data-onclick="showPanel('preferences')"><span class="an-icon"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75"/></svg></span>Preferences</button>
         </nav>
         <div>
           <div class="account-panel active" id="panel-orders">
@@ -442,7 +443,7 @@
                 <p class="form-note">
                   Click the link in the email to activate your account, then come back here to sign in.
                 </p>
-                <button class="auth-submit" type="button" onclick="showTab('signin')">Go to sign in</button>
+                <button class="auth-submit" type="button" data-onclick="showTab('signin')">Go to sign in</button>
               </div>`
           } else {
             currentUserId=d.user.id; showDashboard(d.user)

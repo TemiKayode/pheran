@@ -36,7 +36,8 @@
   <link rel="stylesheet" href="/css/tokens.css?v=20261211">
   <link rel="stylesheet" href="/css/base.css?v=20261211">
   <link rel="stylesheet" href="/css/components.css?v=20261211">
-  <link rel="stylesheet" href="/css/pages.css?v=20261211">
+  <link rel="stylesheet" href="/css/pages.css?v=20261215">
+<script src="/on.js?v=20261214"></script>
 </head>
 <body>
 
@@ -138,19 +139,19 @@
     <div class="faq-section" id="faq-orders">
       <h2>Orders &amp; Delivery</h2>
       <div class="faq-item open">
-        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">How long does delivery take? <span class="faq-arrow" aria-hidden="true"></span></button>
+        <button type="button" class="faq-q" data-onclick="toggleFaq(this)" aria-expanded="false">How long does delivery take? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a"><span data-site="faq-times">Standard delivery takes 3–5 business days. Express delivery takes 1–2 business days.</span> Custom-made pieces take 10–14 business days (or 5–7 with rush processing). Delivery is available across all states in Nigeria. International shipping is also available — contact us on WhatsApp for a delivery quote. Business days are Monday to Saturday.</div>
       </div>
       <div class="faq-item">
-        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">How do I track my order? <span class="faq-arrow" aria-hidden="true"></span></button>
+        <button type="button" class="faq-q" data-onclick="toggleFaq(this)" aria-expanded="false">How do I track my order? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">Once your order is dispatched, you'll receive an SMS and email with a tracking link. You can also view your order status in your <a href="/account#orders">account dashboard</a>.</div>
       </div>
       <div class="faq-item">
-        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">What if my order arrives damaged? <span class="faq-arrow" aria-hidden="true"></span></button>
+        <button type="button" class="faq-q" data-onclick="toggleFaq(this)" aria-expanded="false">What if my order arrives damaged? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">We're so sorry if this happens. Please take photos of the damage and contact our team within 48 hours of delivery at support@pheran.ng or on WhatsApp. We'll arrange a replacement or full refund immediately.</div>
       </div>
       <div class="faq-item">
-        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">Is there free delivery? <span class="faq-arrow" aria-hidden="true"></span></button>
+        <button type="button" class="faq-q" data-onclick="toggleFaq(this)" aria-expanded="false">Is there free delivery? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a"><span data-site="faq-free">Yes! Orders over ₦100,000 qualify for free standard delivery. Express delivery is always ₦3,500 regardless of order value.</span></div>
       </div>
     </div>
@@ -158,19 +159,19 @@
     <div class="faq-section" id="faq-returns">
       <h2>Returns &amp; Exchanges</h2>
       <div class="faq-item open">
-        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">What is your return policy? <span class="faq-arrow" aria-hidden="true"></span></button>
+        <button type="button" class="faq-q" data-onclick="toggleFaq(this)" aria-expanded="false">What is your return policy? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">We accept returns within 24 hours of delivery for ready-to-wear items that are unworn, unwashed, and in their original packaging with tags attached. Simply initiate your return through your account or contact our team.</div>
       </div>
       <div class="faq-item">
-        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">Can I return a custom-made piece? <span class="faq-arrow" aria-hidden="true"></span></button>
+        <button type="button" class="faq-q" data-onclick="toggleFaq(this)" aria-expanded="false">Can I return a custom-made piece? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">Custom-made pieces are made specifically to your measurements and specifications, so we cannot offer returns unless there is a quality issue on our part. If you receive a garment that doesn't match your specifications, we will remake it at no charge.</div>
       </div>
       <div class="faq-item">
-        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">How do I start a return? <span class="faq-arrow" aria-hidden="true"></span></button>
+        <button type="button" class="faq-q" data-onclick="toggleFaq(this)" aria-expanded="false">How do I start a return? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">Go to your <a href="/account#orders">Orders page</a> and select the order you'd like to return. Click "Request Return" and follow the steps. You'll receive a return label within 24 hours. Once we receive your item, we'll process your refund within 5 business days.</div>
       </div>
       <div class="faq-item">
-        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">How long do refunds take? <span class="faq-arrow" aria-hidden="true"></span></button>
+        <button type="button" class="faq-q" data-onclick="toggleFaq(this)" aria-expanded="false">How long do refunds take? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">Refunds are processed within 5 business days of receiving your return. Funds typically appear in your account within 3–7 additional business days depending on your bank.</div>
       </div>
     </div>
@@ -178,11 +179,11 @@
     <div class="faq-section" id="faq-sizing">
       <h2>Sizing Guide</h2>
       <div class="faq-item open">
-        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">How do PHERAN sizes run? <span class="faq-arrow" aria-hidden="true"></span></button>
+        <button type="button" class="faq-q" data-onclick="toggleFaq(this)" aria-expanded="false">How do PHERAN sizes run? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">PHERAN sizing is true to standard UK/European sizing. If you are between sizes, we recommend sizing up for a more relaxed fit or sizing down for a more fitted silhouette.</div>
       </div>
       <div class="faq-item">
-        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">How do I measure myself? <span class="faq-arrow" aria-hidden="true"></span></button>
+        <button type="button" class="faq-q" data-onclick="toggleFaq(this)" aria-expanded="false">How do I measure myself? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">Use a soft measuring tape. Measure your bust at its fullest point, your waist at the narrowest point (usually 2 inches above your belly button), and your hips at their widest point. For custom pieces, we also need your shoulder width and desired garment length.</div>
       </div>
       <p class="size-chart-note">
@@ -198,15 +199,15 @@
     <div class="faq-section" id="faq-custom">
       <h2>Custom-Made Service</h2>
       <div class="faq-item open">
-        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">How does the custom-made process work? <span class="faq-arrow" aria-hidden="true"></span></button>
+        <button type="button" class="faq-q" data-onclick="toggleFaq(this)" aria-expanded="false">How does the custom-made process work? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">You configure your piece (garment type, fabric, style details, measurements) using our <a href="/custom">Custom Designer</a>. After placing your order, our team contacts you within 24 hours to confirm all details. Your piece is then handcrafted and delivered within 10–14 business days.</div>
       </div>
       <div class="faq-item">
-        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">Can I see fabric samples before ordering? <span class="faq-arrow" aria-hidden="true"></span></button>
+        <button type="button" class="faq-q" data-onclick="toggleFaq(this)" aria-expanded="false">Can I see fabric samples before ordering? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">Yes! We can send fabric swatches to your address for a small fee of ₦1,500 (refunded if you proceed with a custom order). Contact us to request swatches for any fabric shown in our configurator.</div>
       </div>
       <div class="faq-item">
-        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">What if the custom piece doesn't fit? <span class="faq-arrow" aria-hidden="true"></span></button>
+        <button type="button" class="faq-q" data-onclick="toggleFaq(this)" aria-expanded="false">What if the custom piece doesn't fit? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">We include one free alteration consultation with every custom piece. If the fit isn't right due to an error on our part, we'll fix it at no charge. For measurement errors on your end, we offer alterations at a nominal fee.</div>
       </div>
     </div>
@@ -214,15 +215,15 @@
     <div class="faq-section" id="faq-payment">
       <h2>Payment</h2>
       <div class="faq-item open">
-        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">What payment methods do you accept? <span class="faq-arrow" aria-hidden="true"></span></button>
+        <button type="button" class="faq-q" data-onclick="toggleFaq(this)" aria-expanded="false">What payment methods do you accept? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">We accept Visa, Mastercard, bank transfers, Paystack, and Flutterwave. All card payments are processed securely and your card details are never stored on our servers.</div>
       </div>
       <div class="faq-item">
-        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">Is it safe to pay on PHERAN? <span class="faq-arrow" aria-hidden="true"></span></button>
+        <button type="button" class="faq-q" data-onclick="toggleFaq(this)" aria-expanded="false">Is it safe to pay on PHERAN? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">Absolutely. All transactions are encrypted using industry-standard SSL/TLS. We partner with Paystack and Flutterwave — two of Nigeria's most trusted payment processors.</div>
       </div>
       <div class="faq-item">
-        <button type="button" class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">Do you offer instalment payments? <span class="faq-arrow" aria-hidden="true"></span></button>
+        <button type="button" class="faq-q" data-onclick="toggleFaq(this)" aria-expanded="false">Do you offer instalment payments? <span class="faq-arrow" aria-hidden="true"></span></button>
         <div class="faq-a">We offer payment in two instalments for orders above ₦50,000. Pay 50% upfront and the remainder before delivery. Contact our team to set this up for your order.</div>
       </div>
     </div>
@@ -381,7 +382,7 @@
   <script src="/icons.js?v=20261211"></script>
 
   <script src="/mobile-menu.js?v=20261211"></script>
-  <script src="/script.js?v=20261214"></script>
+  <script src="/script.js?v=20261215"></script>
 </body>
 </html>
 

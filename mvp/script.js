@@ -243,6 +243,9 @@ function initSearch(products){
   overlay.addEventListener('click',e=>{if(e.target===overlay) closeSearch()})
   document.addEventListener('keydown',e=>{if(e.key==='Escape') closeSearch()})
   let searchTimer = null
+  input?.addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&input.value.trim()&&document.activeElement===input){e.preventDefault();window.location.href='/shop?q='+encodeURIComponent(input.value.trim())}
+  })
   input?.addEventListener('input',()=>{
     clearTimeout(searchTimer)
     searchTimer = setTimeout(()=>{
@@ -266,7 +269,7 @@ function initSearch(products){
             <span>${esc(p.category)} · ${formatCurrency(p.price)}</span>
           </div>
         </div>`).join('') +
-        `<a class="search-see-all" href="/shop">See all products →</a>`
+        `<a class="search-see-all" href="/shop?q=${encodeURIComponent(input.value.trim())}">See all results →</a>`
       resultsEl.querySelectorAll('.search-result-item').forEach(el=>{
         const go=()=>{closeSearch();window.location.href=productHref(hits.find(h=>h.id===el.dataset.id)||{id:el.dataset.id})}
         el.addEventListener('click',go)
@@ -399,7 +402,6 @@ function renderProductDetail(products){
   const availabilityEl = document.getElementById('availability')
   const urgencyPill = document.getElementById('urgency-pill')
   const urgencyText = document.getElementById('urgency-text')
-  const socialProofLine = document.getElementById('social-proof-line')
   const stickyBar = document.getElementById('sticky-bar')
   const stickyTitle = document.getElementById('sticky-title')
   const stickyPrice = document.getElementById('sticky-price')
@@ -411,7 +413,7 @@ function renderProductDetail(products){
   let selectedSize = product.sizes?.[0]||''
 
   // Populate fields
-  document.title = product.title + ' — PHERAN'
+  document.title = product.title + ' — ' + formatCurrency(product.price) + ' — PHERAN'
   const ogTitle = document.querySelector('meta[property="og:title"]')
   if(ogTitle) ogTitle.setAttribute('content', product.title + ' — PHERAN')
   const ogDesc = document.querySelector('meta[property="og:description"]')
@@ -449,10 +451,6 @@ function renderProductDetail(products){
   if(urgencyPill&&urgencyText&&product.count<=8&&product.count>0){
     urgencyText.textContent = `Only ${product.count} left — selling fast`
     urgencyPill.style.display='inline-flex'
-  }
-  if(socialProofLine){
-    const viewers = Math.floor(Math.random()*12)+4
-    socialProofLine.textContent = `${viewers} people are viewing this right now`
   }
 
   // Thumbnails + optional video thumb
@@ -737,7 +735,7 @@ function renderCategory(products){
   const openFiltersBtn = document.getElementById('open-filters')
   const recentlyViewedWrap = document.getElementById('recently-viewed')
   let currentPage = 1
-  const perPage = 12
+  const perPage = 24 // matches the cards the server renders into /shop
   let currentCategory = ''
   const spinner = document.getElementById('loading-spinner')
   const sortSelect = document.getElementById('sort-select')
@@ -777,6 +775,7 @@ function renderCategory(products){
         pill.querySelector('.remove').addEventListener('click',()=>{
           if(key==='category') setCurrentCategory('')
           else if(key==='price'){priceMin.value='';priceMax.value=''}
+          else if(key==='search') shopQuery=''
           else document.querySelectorAll(`.filter-chip[data-value="${v}"]`).forEach(el=>el.classList.remove('active'))
           applyFilters()
         })
@@ -889,7 +888,7 @@ function renderCategory(products){
       </div>`
       document.getElementById('clear-empty-btn')?.addEventListener('click',()=>{
         document.querySelectorAll('.filter-chip').forEach(n=>n.classList.remove('active'))
-        priceMin.value='';priceMax.value='';currentPage=1;applyFilters()
+        priceMin.value='';priceMax.value='';currentPage=1;shopQuery='';applyFilters()
       })
       return
     }
@@ -998,6 +997,8 @@ function renderCategory(products){
     }
   }
 
+  // /shop?q=… (from the search box's "See all" / Enter, or a search engine's sitelinks box)
+  let shopQuery=(new URLSearchParams(window.location.search).get('q')||'').trim().slice(0,100)
   function buildParams(selSizes,selColors,selFabrics,min,max,page){
     const params={}
     if(currentCategory) params.category=currentCategory
@@ -1008,6 +1009,7 @@ function renderCategory(products){
     if(max!==Infinity) params.max=max
     params.page=page;params.perPage=perPage
     if(currentSort) params.sort=currentSort
+    if(shopQuery) params.q=shopQuery
     return params
   }
 
@@ -1024,6 +1026,7 @@ function renderCategory(products){
     currentSort=sortSelect?sortSelect.value:currentSort
     const state={size:selSizes,color:selColors,fabric:selFabrics}
     if(currentCategory) state.category=currentCategory
+    if(shopQuery) state.search=shopQuery
     if(priceMin?.value||priceMax?.value) state.price=`${priceMin.value||0}–${priceMax.value||''}`
     const params=buildParams(selSizes,selColors,selFabrics,min,max,currentPage)
     const serverResp=await fetchServerProducts(params)
@@ -1041,6 +1044,7 @@ function renderCategory(products){
       if(selSizes.length) filtered=filtered.filter(p=>p.sizes?.some(s=>selSizes.includes(s)))
       if(selColors.length) filtered=filtered.filter(p=>p.colors?.some(c=>selColors.includes(c)))
       if(selFabrics.length) filtered=filtered.filter(p=>selFabrics.includes(p.fabric))
+      if(shopQuery){const words=shopQuery.toLowerCase().split(/\s+/);filtered=filtered.filter(p=>{const hay=[p.title,p.category,p.fabric,(p.colors||[]).join(' '),p.description].join(' ').toLowerCase();return words.every(w=>hay.includes(w))})}
       if(currentSort==='price_asc') filtered.sort((a,b)=>a.price-b.price)
       else if(currentSort==='price_desc') filtered.sort((a,b)=>b.price-a.price)
       else if(currentSort==='rating_desc') filtered.sort((a,b)=>(b.rating||0)-(a.rating||0))
@@ -1074,7 +1078,7 @@ function renderCategory(products){
   applyBtn?.addEventListener('click',applyFilters)
   clearBtn?.addEventListener('click',()=>{
     document.querySelectorAll('.filter-chip').forEach(n=>n.classList.remove('active'))
-    priceMin.value='';priceMax.value='';currentPage=1;applyFilters()
+    priceMin.value='';priceMax.value='';currentPage=1;shopQuery='';applyFilters()
   })
   loadMoreBtn?.addEventListener('click',()=>{currentPage+=1;applyFilters()})
   priceMin?.addEventListener('input',debouncedApply)

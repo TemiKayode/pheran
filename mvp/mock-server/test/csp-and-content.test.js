@@ -1,0 +1,115 @@
+const { test, before, after } = require('node:test')
+const assert = require('node:assert/strict')
+const os = require('node:os')
+const path = require('node:path')
+const fs = require('node:fs')
+const { startServer } = require('./helpers')
+
+// Own catalogue copy: adds one of the products the guides link to, so the
+// card fill (and the dropping of cards for products that don't exist) is checked.
+const TMP = path.join(os.tmpdir(), `pheran-csp-${process.pid}`)
+const DATA = path.join(TMP, 'data.json')
+const MVP = path.join(__dirname, '..', '..')
+let server
+before(async () => {
+  fs.mkdirSync(TMP, { recursive: true })
+  const data = JSON.parse(fs.readFileSync(path.join(MVP, 'data.json'), 'utf8'))
+  const base = data.products.find(p => p.id === 'linen-dress-004')
+  data.products.push({ ...base, id: 'product-1796940643684', title: 'TT Aso Oke', price: 98000, fabric: 'Quality aso oke', category: 'Two-piece' })
+  data.products.find(p => p.id === 'evening-gown-005').price = 150000
+  fs.writeFileSync(DATA, JSON.stringify(data))
+  server = await startServer({ PRODUCTS_DATA_PATH: DATA, SITE_SETTINGS_PATH: path.join(TMP, 'site.json') })
+})
+after(async () => { await server.stop(); fs.rmSync(TMP, { recursive: true, force: true }) })
+
+const get = p => fetch(server.baseUrl + p, { redirect: 'manual' })
+const ldOf = html => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]))
+
+test('CSP: no unsafe-inline for scripts; inline scripts carry this response\'s nonce', async () => {
+  for (const p of ['/', '/shop', '/support', '/account', '/admin/login', '/product/red-beaded-off-shoulder-gown', '/no-such-page']) {
+    const res = await get(p)
+    const csp = res.headers.get('content-security-policy')
+    const scriptSrc = /script-src ([^;]*)/.exec(csp)[1]
+    assert.ok(!scriptSrc.includes("'unsafe-inline'"), p)
+    const nonce = /'nonce-([^']+)'/.exec(scriptSrc)[1]
+    const html = await res.text()
+    for (const [tag] of html.matchAll(/<script\b[^>]*>/g)) {
+      if (/\bsrc=|application\/(ld\+)?json/.test(tag)) continue
+      assert.ok(tag.includes(`nonce="${nonce}"`), `${p}: ${tag}`)
+    }
+  }
+  // a new nonce each time
+  const a = (await get('/')).headers.get('content-security-policy')
+  const b = (await get('/')).headers.get('content-security-policy')
+  assert.notEqual(a, b)
+})
+
+test('no inline event handlers left in any page (they would be blocked)', () => {
+  const files = fs.readdirSync(MVP).filter(f => f.endsWith('.html')).map(f => path.join(MVP, f))
+    .concat(fs.readdirSync(path.join(MVP, 'admin')).filter(f => f.endsWith('.html')).map(f => path.join(MVP, 'admin', f)))
+  for (const f of files) {
+    const html = fs.readFileSync(f, 'utf8')
+    const hit = /\s(on[a-z]+)=["']/.exec(html)
+    assert.equal(hit, null, `${path.basename(f)}: ${hit && hit[0]}`)
+  }
+})
+
+test('admin pages are not served from the repo-root path', async () => {
+  assert.equal((await get('/mvp/admin/index.html')).status, 403)
+  assert.equal((await get('/mvp/admin/products.html')).status, 403)
+  assert.equal((await get('/admin/index.html')).status, 401)
+})
+
+test('product page: price in the title, price meta tags, returns policy in the offer', async () => {
+  const html = await (await get('/product/red-beaded-off-shoulder-gown')).text()
+  assert.match(html, /<title>Red Beaded Off-Shoulder Gown — ₦150,000 — PHERAN<\/title>/)
+  assert.ok(html.includes('<meta property="product:price:amount" content="150000">'))
+  assert.ok(html.includes('<meta property="product:price:currency" content="NGN">'))
+  assert.ok(!html.includes('people are viewing'))
+  const offer = ldOf(html).find(x => x['@type'] === 'Product').offers
+  assert.equal(offer.hasMerchantReturnPolicy.merchantReturnDays, 1)
+  assert.equal(offer.hasMerchantReturnPolicy.applicableCountry, 'NG')
+})
+
+test('shop ?q= search filters the server-rendered grid and the API', async () => {
+  const html = await (await get('/shop?q=aso%20oke')).text()
+  const links = [...html.matchAll(/class="product-card[^"]*"[^>]*>[\s\S]*?href="(\/product\/[^"]+)"/g)].map(m => m[1])
+  const all = [...new Set([...html.matchAll(/href="(\/product\/[^"]+)"/g)].map(m => m[1]))]
+  assert.deepEqual(all, ['/product/tt-aso-oke'], JSON.stringify({ links, all }))
+  const api = await (await get('/api/products?q=LINEN&perPage=100')).json()
+  assert.ok(api.products.length > 0)
+  for (const p of api.products) assert.match([p.title, p.fabric, p.category, p.description].join(' '), /linen/i)
+  // the homepage now says the shop can be searched
+  const home = await (await get('/')).text()
+  const site = ldOf(home).flatMap(x => x['@graph'] || [x]).find(x => x['@type'] === 'WebSite')
+  assert.equal(site.potentialAction.target.urlTemplate, 'https://pheran.ng/shop?q={search_term_string}')
+})
+
+test('guides: short answer first, Q&A with FAQPage markup, product cards from the live catalogue', async () => {
+  for (const g of ['what-to-wear-to-an-owambe', 'custom-aso-oke-dress-nigeria', 'bespoke-evening-gown-cost-lagos']) {
+    const html = await (await get('/guides/' + g)).text()
+    assert.match(html, /<p class="guide-answer"><strong>In short:<\/strong>/, g)
+    const faq = ldOf(html).find(x => x['@type'] === 'FAQPage')
+    assert.ok(faq && faq.mainEntity.length >= 3, g)
+    for (const q of faq.mainEntity) assert.ok(q.name.endsWith('?') && q.acceptedAnswer.text.length > 40, g)
+    // every card that is left points at a real product, with its current price
+    for (const m of html.matchAll(/<a class="inline-shop-card" href="([^"]+)">[\s\S]*?<div class="isc-price">([^<]*)<\/div>/g)) {
+      assert.match(m[1], /^\/product\/[a-z0-9-]+$/, g)
+      assert.match(m[2], /^₦[\d,]+$/, g)
+    }
+    assert.ok(!html.includes('<div class="isc-title"></div>'), g + ': empty card')
+  }
+  const owambe = await (await get('/guides/what-to-wear-to-an-owambe')).text()
+  // the stale hand-written ₦189,000 is replaced by the catalogue price
+  assert.ok(!owambe.includes('₦189,000'))
+  assert.match(owambe, /href="\/product\/red-beaded-off-shoulder-gown">[\s\S]*?₦150,000/)
+  assert.match(owambe, /href="\/product\/tt-aso-oke">[\s\S]*?alt="TT Aso Oke"[\s\S]*?<div class="isc-title">TT Aso Oke<\/div>\s*<div class="isc-price">₦98,000/)
+  // card photos go through the resizer at a width it accepts
+  for (const [, src] of owambe.matchAll(/class="inline-shop-card"[^>]*>\s*<img src="([^"]+)"/g)) {
+    if (!src.startsWith('/img?')) continue
+    const r = await get(src.replace(/&amp;/g, '&'))
+    assert.notEqual(r.status, 400, src)
+  }
+  // product-1796941296521 isn't in this catalogue: its card is left out, not shown empty
+  assert.ok(!owambe.includes('product-1796941296521'))
+})

@@ -11,6 +11,8 @@
   <link rel="apple-touch-icon" href="/logo.jpeg">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
   <style>
+  /* hover for the log-out button (was an inline onmouseover) */
+  #logout-btn:hover { background: rgba(239,68,68,0.38) !important; }
     *{box-sizing:border-box;margin:0;padding:0}
     :root{
       --p:#2D1B4E;--pm:#5B2D8E;--pl:#EDE3F6;--gold:#D4A96A;
@@ -273,6 +275,7 @@
     .tr-note{background:#FFF8EC;border:1px solid #F3D9AE;color:#6B4A12;border-radius:var(--radius);padding:14px 16px;font-size:.85rem;line-height:1.5;margin-bottom:16px}
     .tr-note code{background:#fff;padding:1px 5px;border-radius:4px;font-size:.8rem}
   </style>
+<script src="/on.js?v=20261214"></script>
 </head>
 <body>
 
@@ -284,47 +287,47 @@
     <svg class="tb-icon" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
     <span class="tb-text">View Site ↗</span>
   </a>
-  <button id="logout-btn" aria-label="Log out" onclick="adminLogout()" style="display:inline-flex;align-items:center;gap:6px;padding:7px 15px;background:rgba(239,68,68,0.22);border:1.5px solid rgba(239,68,68,0.55);color:#fecaca;border-radius:8px;font-size:0.85rem;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s;white-space:nowrap" onmouseover="this.style.background='rgba(239,68,68,0.38)'" onmouseout="this.style.background='rgba(239,68,68,0.22)'">
+  <button id="logout-btn" aria-label="Log out" data-onclick="adminLogout()" style="display:inline-flex;align-items:center;gap:6px;padding:7px 15px;background:rgba(239,68,68,0.22);border:1.5px solid rgba(239,68,68,0.55);color:#fecaca;border-radius:8px;font-size:0.85rem;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s;white-space:nowrap">
     <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75"/></svg>
     <span class="tb-text">Log out</span>
   </button>
 </header>
 
 <nav class="mobile-tabs" aria-label="Admin sections">
-  <button class="mobile-tab active" data-section="products" aria-current="page" onclick="showSection('products')">Products</button>
-  <button class="mobile-tab" data-section="orders" onclick="showSection('orders')">Orders</button>
-  <button class="mobile-tab" data-section="traffic" onclick="showSection('traffic')">Traffic</button>
-  <button class="mobile-tab" data-section="custom" onclick="showSection('custom')">Custom Orders</button>
-  <button class="mobile-tab" data-section="site" onclick="showSection('site')">Site content</button>
-  <button class="mobile-tab" data-section="activity" onclick="showSection('activity')">Activity</button>
+  <button class="mobile-tab active" data-section="products" aria-current="page" data-onclick="showSection('products')">Products</button>
+  <button class="mobile-tab" data-section="orders" data-onclick="showSection('orders')">Orders</button>
+  <button class="mobile-tab" data-section="traffic" data-onclick="showSection('traffic')">Traffic</button>
+  <button class="mobile-tab" data-section="custom" data-onclick="showSection('custom')">Custom Orders</button>
+  <button class="mobile-tab" data-section="site" data-onclick="showSection('site')">Site content</button>
+  <button class="mobile-tab" data-section="activity" data-onclick="showSection('activity')">Activity</button>
 </nav>
 
 <div class="shell">
   <aside class="sidebar">
     <div class="sidebar-label">Catalogue</div>
-    <button class="nav-item active" id="nav-products" onclick="showSection('products')">
+    <button class="nav-item active" id="nav-products" data-onclick="showSection('products')">
       <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z"/></svg>
       Products
     </button>
-    <button class="nav-item" id="nav-orders" onclick="showSection('orders')">
+    <button class="nav-item" id="nav-orders" data-onclick="showSection('orders')">
       <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25ZM6.75 12h.008v.008H6.75V12Zm0 3h.008v.008H6.75V15Zm0 3h.008v.008H6.75V18Z"/></svg>
       Orders <span id="orders-badge" style="margin-left:auto;background:var(--warn);color:#fff;font-size:.68rem;font-weight:700;padding:1px 6px;border-radius:99px;display:none"></span>
     </button>
-    <button class="nav-item" id="nav-traffic" onclick="showSection('traffic')">
+    <button class="nav-item" id="nav-traffic" data-onclick="showSection('traffic')">
       <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"/></svg>
       Traffic
     </button>
     <div class="nav-divider"></div>
     <div class="sidebar-label">Configuration</div>
-    <button class="nav-item" id="nav-custom" onclick="showSection('custom')">
+    <button class="nav-item" id="nav-custom" data-onclick="showSection('custom')">
       <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.24-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.49l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.02-.397-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.43l1.004-.828c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.28Z"/><path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
       Custom Orders
     </button>
-    <button class="nav-item" id="nav-site" onclick="showSection('site')">
+    <button class="nav-item" id="nav-site" data-onclick="showSection('site')">
       <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"/></svg>
       Site content
     </button>
-    <button class="nav-item" id="nav-activity" onclick="showSection('activity')">
+    <button class="nav-item" id="nav-activity" data-onclick="showSection('activity')">
       <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
       Activity
     </button>
@@ -349,9 +352,9 @@
         <div class="header-actions">
           <div class="search-wrap">
             <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
-            <input id="search-input" placeholder="Search products…" oninput="filterProducts()">
+            <input id="search-input" placeholder="Search products…" data-oninput="filterProducts()">
           </div>
-          <button class="btn btn-primary" onclick="openNew()">
+          <button class="btn btn-primary" data-onclick="openNew()">
             <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path d="M12 4.5v15m7.5-7.5h-15"/></svg>
             New Product
           </button>
@@ -366,11 +369,11 @@
         <h1 class="page-title">Orders</h1>
         <span class="product-count" id="orders-count-badge">…</span>
         <div class="header-actions">
-          <button class="btn btn-ghost" onclick="exportOrdersCSV()" title="Download all orders as CSV">
+          <button class="btn btn-ghost" data-onclick="exportOrdersCSV()" title="Download all orders as CSV">
             <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
             Export CSV
           </button>
-          <button class="btn btn-ghost" onclick="loadOrders()">
+          <button class="btn btn-ghost" data-onclick="loadOrders()">
             <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
             Refresh
           </button>
@@ -380,9 +383,9 @@
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;align-items:center">
         <div class="search-wrap" style="flex:1;min-width:200px">
           <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-          <input id="orders-search" type="search" placeholder="Search by email or name…" oninput="debounceLoadOrders()" style="width:100%">
+          <input id="orders-search" type="search" placeholder="Search by email or name…" data-oninput="debounceLoadOrders()" style="width:100%">
         </div>
-        <select id="orders-status-filter" onchange="loadOrders()" style="padding:7px 12px;border:1px solid var(--gray-200);border-radius:9px;font-size:.85rem;font-family:inherit;color:var(--text);outline:none;background:#fff;height:38px">
+        <select id="orders-status-filter" data-onchange="loadOrders()" style="padding:7px 12px;border:1px solid var(--gray-200);border-radius:9px;font-size:.85rem;font-family:inherit;color:var(--text);outline:none;background:#fff;height:38px">
           <option value="all">All Statuses</option>
           <option value="pending_payment">Awaiting Payment</option>
           <option value="confirmed">Payment Confirmed</option>
@@ -391,9 +394,9 @@
           <option value="delivered">Delivered</option>
           <option value="cancelled">Cancelled</option>
         </select>
-        <input id="orders-from" type="date" onchange="loadOrders()" title="From date" style="padding:7px 10px;border:1px solid var(--gray-200);border-radius:9px;font-size:.85rem;font-family:inherit;color:var(--text);outline:none;background:#fff;height:38px">
-        <input id="orders-to" type="date" onchange="loadOrders()" title="To date" style="padding:7px 10px;border:1px solid var(--gray-200);border-radius:9px;font-size:.85rem;font-family:inherit;color:var(--text);outline:none;background:#fff;height:38px">
-        <button class="btn btn-ghost btn-sm" onclick="clearOrderFilters()" title="Clear filters" style="height:38px">✕</button>
+        <input id="orders-from" type="date" data-onchange="loadOrders()" title="From date" style="padding:7px 10px;border:1px solid var(--gray-200);border-radius:9px;font-size:.85rem;font-family:inherit;color:var(--text);outline:none;background:#fff;height:38px">
+        <input id="orders-to" type="date" data-onchange="loadOrders()" title="To date" style="padding:7px 10px;border:1px solid var(--gray-200);border-radius:9px;font-size:.85rem;font-family:inherit;color:var(--text);outline:none;background:#fff;height:38px">
+        <button class="btn btn-ghost btn-sm" data-onclick="clearOrderFilters()" title="Clear filters" style="height:38px">✕</button>
       </div>
 
       <div id="orders-empty" style="display:none;text-align:center;padding:60px 20px;color:var(--text-2)">
@@ -409,7 +412,7 @@
       <div class="page-header">
         <h1 class="page-title">Site content</h1>
         <div class="header-actions">
-          <button class="btn btn-primary" id="save-site-btn" onclick="saveSiteSettings()" disabled>
+          <button class="btn btn-primary" id="save-site-btn" data-onclick="saveSiteSettings()" disabled>
             <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path d="M4.5 12.75l6 6 9-13.5"/></svg>
             Save changes
           </button>
@@ -424,7 +427,7 @@
       <div class="page-header">
         <h1 class="page-title">Activity</h1>
         <div class="header-actions">
-          <button class="btn btn-secondary" onclick="loadActivity()">Refresh</button>
+          <button class="btn btn-secondary" data-onclick="loadActivity()">Refresh</button>
         </div>
       </div>
       <p class="sc-hint" style="margin-top:-14px">Sign-ins, failed sign-ins and changes made in this admin, newest first. Check here if you ever suspect someone else has your PIN.</p>
@@ -436,14 +439,14 @@
       <div class="page-header">
         <h1 class="page-title">Traffic</h1>
         <div class="header-actions">
-          <select id="traffic-days" class="status-select" onchange="loadTraffic()" aria-label="Date range" style="height:38px">
+          <select id="traffic-days" class="status-select" data-onchange="loadTraffic()" aria-label="Date range" style="height:38px">
             <option value="1">Today</option>
             <option value="7">Last 7 days</option>
             <option value="30" selected>Last 30 days</option>
             <option value="90">Last 90 days</option>
             <option value="365">Last 12 months</option>
           </select>
-          <button class="btn btn-ghost" onclick="loadTraffic()">Refresh</button>
+          <button class="btn btn-ghost" data-onclick="loadTraffic()">Refresh</button>
         </div>
       </div>
       <div id="traffic-note"></div>
@@ -472,7 +475,7 @@
       <div class="page-header">
         <h1 class="page-title">Custom Orders</h1>
         <div class="header-actions">
-          <button class="btn btn-primary" id="save-custom-btn" onclick="saveCustomConfig()" disabled>
+          <button class="btn btn-primary" id="save-custom-btn" data-onclick="saveCustomConfig()" disabled>
             <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path d="M4.5 12.75l6 6 9-13.5"/></svg>
             Save Changes
           </button>
@@ -484,13 +487,13 @@
         <div style="background:#fff;border:1.5px solid var(--gray-200);border-radius:14px;padding:20px">
           <div class="ep-section" style="margin-bottom:14px">1. Choose Your Garment</div>
           <div id="garment-rows"><p style="font-size:0.85rem;color:var(--text-2)">Loading…</p></div>
-          <button class="btn btn-secondary btn-sm" id="add-garment-btn" style="margin-top:8px" onclick="addGarmentRow()" disabled>+ Add Garment Type</button>
+          <button class="btn btn-secondary btn-sm" id="add-garment-btn" style="margin-top:8px" data-onclick="addGarmentRow()" disabled>+ Add Garment Type</button>
         </div>
 
         <div style="background:#fff;border:1.5px solid var(--gray-200);border-radius:14px;padding:20px">
           <div class="ep-section" style="margin-bottom:14px">2. Select Your Fabric</div>
           <div id="fabric-rows"><p style="font-size:0.85rem;color:var(--text-2)">Loading…</p></div>
-          <button class="btn btn-secondary btn-sm" id="add-fabric-btn" style="margin-top:8px" onclick="addFabricRow()" disabled>+ Add Fabric Type</button>
+          <button class="btn btn-secondary btn-sm" id="add-fabric-btn" style="margin-top:8px" data-onclick="addFabricRow()" disabled>+ Add Fabric Type</button>
         </div>
       </div>
 
@@ -517,11 +520,11 @@
 </div>
 
 <!-- OVERLAY + PANEL -->
-<div class="edit-overlay" id="edit-overlay" onclick="closePanel()"></div>
+<div class="edit-overlay" id="edit-overlay" data-onclick="closePanel()"></div>
 <div class="edit-panel" id="edit-panel">
   <div class="ep-header">
     <div class="ep-title" id="ep-title">Product</div>
-    <button class="ep-close" onclick="closePanel()">✕</button>
+    <button class="ep-close" data-onclick="closePanel()">✕</button>
   </div>
   <div class="ep-body">
     <input type="hidden" id="ep-id">
@@ -580,15 +583,15 @@
 
     <div class="field">
       <label>Sizes</label>
-      <div class="tags-wrap" id="sizes-wrap" onclick="document.getElementById('sizes-input').focus()">
-        <input class="tag-input" id="sizes-input" placeholder="Type + Enter  (XS, S, M, L…)" onkeydown="handleTagKey(event,'sizes')">
+      <div class="tags-wrap" id="sizes-wrap" data-onclick="focusById('sizes-input')">
+        <input class="tag-input" id="sizes-input" placeholder="Type + Enter  (XS, S, M, L…)" data-onkeydown="handleTagKey(event,'sizes')">
       </div>
       <div class="field-hint">Press Enter or comma to add each size</div>
     </div>
     <div class="field">
       <label>Colours</label>
-      <div class="tags-wrap" id="colors-wrap" onclick="document.getElementById('colors-input').focus()">
-        <input class="tag-input" id="colors-input" placeholder="Type + Enter  (Ivory, Sage…)" onkeydown="handleTagKey(event,'colors')">
+      <div class="tags-wrap" id="colors-wrap" data-onclick="focusById('colors-input')">
+        <input class="tag-input" id="colors-input" placeholder="Type + Enter  (Ivory, Sage…)" data-onkeydown="handleTagKey(event,'colors')">
       </div>
     </div>
 
@@ -600,11 +603,11 @@
         <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/></svg>
         Upload
       </label>
-      <input type="file" id="hidden-file" accept="image/*" multiple onchange="handleFileUpload(event)" style="display:none">
+      <input type="file" id="hidden-file" accept="image/*" multiple data-onchange="handleFileUpload(event)" style="display:none">
     </div>
     <div class="url-row">
       <input id="img-url-input" placeholder="Or type/paste image filename or URL, then press Add">
-      <button class="btn btn-secondary btn-sm" onclick="addImageUrl()">Add</button>
+      <button class="btn btn-secondary btn-sm" data-onclick="addImageUrl()">Add</button>
     </div>
     <div class="field-hint">First image is the main product photo. Click × to remove.</div>
 
@@ -619,27 +622,27 @@
 
     <div id="video-preview-wrap" style="display:none;margin-bottom:10px;position:relative;border-radius:10px;overflow:hidden;background:#000">
       <video id="video-preview" controls style="width:100%;max-height:220px;display:block"></video>
-      <button onclick="removeVideo()" style="position:absolute;top:8px;right:8px;background:rgba(220,38,38,0.9);border:none;color:#fff;border-radius:6px;padding:4px 10px;font-size:0.78rem;font-weight:600;cursor:pointer">Remove</button>
+      <button data-onclick="removeVideo()" style="position:absolute;top:8px;right:8px;background:rgba(220,38,38,0.9);border:none;color:#fff;border-radius:6px;padding:4px 10px;font-size:0.78rem;font-weight:600;cursor:pointer">Remove</button>
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
       <label class="img-upload-btn" for="hidden-video" id="video-upload-label" style="width:auto;height:auto;flex-direction:row;padding:9px 16px;font-size:0.82rem;gap:6px">
         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9A2.25 2.25 0 0 0 13.5 5.25h-9A2.25 2.25 0 0 0 3 7.5v9A2.25 2.25 0 0 0 4.5 18.75Z"/></svg>
         Upload Video
       </label>
-      <input type="file" id="hidden-video" accept="video/mp4,video/webm,video/quicktime" onchange="handleVideoUpload(event)" style="display:none">
+      <input type="file" id="hidden-video" accept="video/mp4,video/webm,video/quicktime" data-onchange="handleVideoUpload(event)" style="display:none">
       <span style="color:var(--text-2);font-size:0.8rem">or paste URL:</span>
-      <input id="ep-video" placeholder="https://supabase.co/… or ../videos/…" oninput="updateVideoPreview(this.value)" style="flex:1;padding:8px 10px;border:1.5px solid var(--gray-200);border-radius:8px;font-size:0.83rem;font-family:inherit;color:var(--text);outline:none">
+      <input id="ep-video" placeholder="https://supabase.co/… or ../videos/…" data-oninput="updateVideoPreview(this.value)" style="flex:1;padding:8px 10px;border:1.5px solid var(--gray-200);border-radius:8px;font-size:0.83rem;font-family:inherit;color:var(--text);outline:none">
     </div>
     <div class="field-hint" style="margin-top:4px">MP4 / WebM / MOV · max 80 MB · shown as a lookbook video on the product page</div>
   </div>
 
   <div class="ep-footer">
-    <button class="btn btn-primary" onclick="saveProduct()" style="flex:1">
+    <button class="btn btn-primary" data-onclick="saveProduct()" style="flex:1">
       <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path d="M4.5 12.75l6 6 9-13.5"/></svg>
       Save Changes
     </button>
-    <button class="btn btn-ghost btn-sm" onclick="closePanel()">Cancel</button>
-    <button class="btn btn-danger btn-sm" id="delete-btn" onclick="deleteProduct()" style="display:none">
+    <button class="btn btn-ghost btn-sm" data-onclick="closePanel()">Cancel</button>
+    <button class="btn btn-danger btn-sm" id="delete-btn" data-onclick="deleteProduct()" style="display:none">
       <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"/></svg>
       Delete
     </button>
@@ -695,10 +698,10 @@ function renderGrid(products) {
     const imgCount = (p.images || []).length
 
     return `
-    <div class="product-card" onclick="openEdit('${esc(p.id)}')">
+    <div class="product-card" data-onclick="openEdit('${esc(p.id)}')">
       <div class="card-img-wrap">
         ${img
-          ? `<img class="card-img" src="${esc(imgPath(img))}" alt="${esc(p.title)}" loading="lazy" onerror="this.parentElement.innerHTML='<div class=card-img-placeholder><svg width=36 height=36 fill=none stroke=currentColor viewBox=\\'0 0 24 24\\'><path stroke-linecap=\\'round\\' stroke-linejoin=\\'round\\' stroke-width=\\'1\\' d=\\'M2.25 15.75l5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z\\'/></svg>No image</div>'">`
+          ? `<img class="card-img" src="${esc(imgPath(img))}" alt="${esc(p.title)}" loading="lazy" data-onerror="imgPlaceholder(this)">`
           : `<div class="card-img-placeholder"><svg width="36" height="36" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"/></svg><span>No image</span></div>`}
         <span class="card-avail ${availClass}">${esc(availLabel)}</span>
         ${imgCount > 1 ? `<span class="card-img-count">${imgCount} photos</span>` : ''}
@@ -719,8 +722,8 @@ function renderGrid(products) {
         ${(p.colors || []).length ? `<div class="card-detail">${(p.colors).join(' · ')}</div>` : ''}
       </div>
       <div class="card-footer">
-        <button class="btn btn-secondary btn-sm" style="flex:1" onclick="event.stopPropagation();openEdit('${esc(p.id)}')">Edit</button>
-        <a class="btn btn-ghost btn-sm" href="../product.html?id=${esc(p.id)}" target="_blank" onclick="event.stopPropagation()">View ↗</a>
+        <button class="btn btn-secondary btn-sm" style="flex:1" data-onclick="event.stopPropagation();openEdit('${esc(p.id)}')">Edit</button>
+        <a class="btn btn-ghost btn-sm" href="../product.html?id=${esc(p.id)}" target="_blank" data-onclick="event.stopPropagation()">View ↗</a>
       </div>
     </div>`
   }).join('')
@@ -910,8 +913,8 @@ function removeImage(idx) { currentImages.splice(idx, 1); renderImagePreviews() 
 function renderImagePreviews() {
   document.getElementById('img-previews').innerHTML = currentImages.map((src, i) => `
     <div class="img-thumb">
-      <img src="${esc(imgPath(src))}" alt="img ${i+1}" onerror="this.style.opacity='.3'">
-      <button class="img-thumb-del" onclick="removeImage(${i})" type="button">×</button>
+      <img src="${esc(imgPath(src))}" alt="img ${i+1}" data-onerror="imgFade(this)">
+      <button class="img-thumb-del" data-onclick="removeImage(${i})" type="button">×</button>
       ${i === 0 ? '<span class="img-primary-badge">MAIN</span>' : ''}
     </div>`).join('')
 }
@@ -1071,6 +1074,15 @@ function showSection(name) {
 /* ── Site content ───────────────────────────────────────────────────── */
 let siteState = null, siteSlots = {}, siteDirty = false, siteFreeAmount = 100000
 window.addEventListener('beforeunload', e => { if (siteDirty) { e.preventDefault(); e.returnValue = '' } })
+// Small handlers that used to be inline code in onclick/onerror attributes
+// (the page's CSP no longer runs inline code; /on.js calls these by name).
+function focusById(id){ document.getElementById(id)?.focus() }
+function imgFade(el){ el.style.opacity = '.3' }
+function imgHide(el){ el.style.display = 'none' }
+function imgPlaceholder(el){
+  el.parentElement.innerHTML = '<div class="card-img-placeholder"><svg width="36" height="36" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"/></svg>No image</div>'
+}
+function siteSetAlt(key, el){ siteState.images[key].alt = el.value; siteMarkDirty() }
 function siteMarkDirty() { siteDirty = true; document.getElementById('save-site-btn').disabled = false }
 const siteThumb = u => /^https:\/\/[a-z0-9]{20}\.supabase\.co\/storage\/v1\/object\/public\//.test(u) ? '/img?w=320&u=' + encodeURIComponent(u) : u
 async function loadSiteSettings() {
@@ -1105,9 +1117,9 @@ function renderSiteSettings() {
   const d = siteState.delivery
   const row = (k, title) => `
     <div class="sc-rowlabel"><strong>${title}</strong></div>
-    <input class="sc-in" aria-label="${title}: name shown to customers" value="${esc(d[k].label)}" maxlength="60" oninput="siteSetDelivery('${k}','label',this)">
-    <input class="sc-in" aria-label="${title}: delivery time" value="${esc(d[k].eta)}" maxlength="60" oninput="siteSetDelivery('${k}','eta',this)">
-    <div class="sc-money"><span>₦</span><input class="sc-in" type="number" min="0" step="100" aria-label="${title}: price in naira" value="${d[k].fee}" oninput="siteSetDelivery('${k}','fee',this)"></div>`
+    <input class="sc-in" aria-label="${title}: name shown to customers" value="${esc(d[k].label)}" maxlength="60" data-oninput="siteSetDelivery('${k}','label',this)">
+    <input class="sc-in" aria-label="${title}: delivery time" value="${esc(d[k].eta)}" maxlength="60" data-oninput="siteSetDelivery('${k}','eta',this)">
+    <div class="sc-money"><span>₦</span><input class="sc-in" type="number" min="0" step="100" aria-label="${title}: price in naira" value="${d[k].fee}" data-oninput="siteSetDelivery('${k}','fee',this)"></div>`
   const free = d.freeOver > 0
   const video = siteState.hero.video
   const groups = {}
@@ -1118,10 +1130,10 @@ function renderSiteSettings() {
       <img class="sc-thumb" src="${esc(siteThumb(o ? o.url : s.def))}" alt="" loading="lazy">
       <div>
         <div class="sc-slot-name">${esc(s.name)}${o ? '<span class="sc-badge">Replaced</span>' : ''}</div>
-        ${o ? `<input class="sc-in" style="margin-top:8px" maxlength="200" placeholder="Describe the photo (for screen readers and Google)" aria-label="Description of the ${esc(s.name)} photo" value="${esc(o.alt || '')}" oninput="siteState.images['${key}'].alt=this.value;siteMarkDirty()">` : ''}
+        ${o ? `<input class="sc-in" style="margin-top:8px" maxlength="200" placeholder="Describe the photo (for screen readers and Google)" aria-label="Description of the ${esc(s.name)} photo" value="${esc(o.alt || '')}" data-oninput="siteSetAlt('${key}',this)">` : ''}
         <div class="sc-actions">
-          <label class="btn btn-ghost btn-sm sc-file">${o ? 'Replace again' : 'Replace'}<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onchange="siteReplaceImage('${key}', this)"></label>
-          ${o ? `<button class="btn btn-ghost btn-sm" type="button" onclick="siteResetImage('${key}')">Use original</button>` : ''}
+          <label class="btn btn-ghost btn-sm sc-file">${o ? 'Replace again' : 'Replace'}<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" data-onchange="siteReplaceImage('${key}', this)"></label>
+          ${o ? `<button class="btn btn-ghost btn-sm" type="button" data-onclick="siteResetImage('${key}')">Use original</button>` : ''}
         </div>
       </div>
     </div>`
@@ -1137,8 +1149,8 @@ function renderSiteSettings() {
         ${row('express', 'Express')}
       </div>
       <div class="sc-free">
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="sc-free-on" ${free ? 'checked' : ''} onchange="siteSetFree(this.checked)"> Free standard delivery on orders over</label>
-        <div class="sc-money"><span>₦</span><input class="sc-in" id="sc-free-amount" type="number" min="0" step="1000" aria-label="Free delivery threshold in naira" value="${free ? d.freeOver : siteFreeAmount}" ${free ? '' : 'disabled'} oninput="siteSetFreeAmount(this)"></div>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="sc-free-on" ${free ? 'checked' : ''} data-onchange="siteSetFree(this.checked)"> Free standard delivery on orders over</label>
+        <div class="sc-money"><span>₦</span><input class="sc-in" id="sc-free-amount" type="number" min="0" step="1000" aria-label="Free delivery threshold in naira" value="${free ? d.freeOver : siteFreeAmount}" ${free ? '' : 'disabled'} data-oninput="siteSetFreeAmount(this)"></div>
       </div>
     </div>
     <div class="sc-card">
@@ -1146,8 +1158,8 @@ function renderSiteSettings() {
       <p class="sc-hint">Plays behind the homepage headline on computers. Phones show the hero image below instead, to save data. Use a short MP4 (10–20 seconds, ideally under 10 MB).</p>
       <video class="sc-video" src="${esc(video || '/media/hero.mp4')}" muted loop playsinline controls preload="metadata"></video>
       <div class="sc-actions">
-        <label class="btn btn-ghost btn-sm sc-file">${video ? 'Replace again' : 'Replace video'}<input type="file" accept="video/mp4,video/webm,video/quicktime" onchange="siteReplaceVideo(this)"></label>
-        ${video ? '<button class="btn btn-ghost btn-sm" type="button" onclick="siteResetVideo()">Use original</button><span class="sc-badge" style="align-self:center">Replaced</span>' : ''}
+        <label class="btn btn-ghost btn-sm sc-file">${video ? 'Replace again' : 'Replace video'}<input type="file" accept="video/mp4,video/webm,video/quicktime" data-onchange="siteReplaceVideo(this)"></label>
+        ${video ? '<button class="btn btn-ghost btn-sm" type="button" data-onclick="siteResetVideo()">Use original</button><span class="sc-badge" style="align-self:center">Replaced</span>' : ''}
       </div>
     </div>
     <div class="sc-card">
@@ -1341,7 +1353,7 @@ function renderGarmentRows() {
       <input class="cfg-icon" value="${esc(g.icon||'')}" placeholder="👗" maxlength="4">
       <input class="cfg-label" value="${esc(g.label||'')}" placeholder="Garment name">
       <input class="cfg-price" type="number" min="0" value="${g.basePrice||0}" placeholder="Price">
-      <button class="cfg-row-del" type="button" onclick="removeGarmentRow(${i})">✕</button>
+      <button class="cfg-row-del" type="button" data-onclick="removeGarmentRow(${i})">✕</button>
     </div>`).join('')
 }
 function renderFabricRows() {
@@ -1351,7 +1363,7 @@ function renderFabricRows() {
       <input class="cfg-icon" value="${esc(f.icon||'')}" placeholder="🌟" maxlength="4">
       <input class="cfg-label" value="${esc(f.label||'')}" placeholder="Fabric name">
       <input class="cfg-price" type="number" min="0" value="${f.priceAdd||0}" placeholder="+Price">
-      <button class="cfg-row-del" type="button" onclick="removeFabricRow(${i})">✕</button>
+      <button class="cfg-row-del" type="button" data-onclick="removeFabricRow(${i})">✕</button>
     </div>`).join('')
 }
 
@@ -1502,7 +1514,7 @@ function renderOrders() {
     const badgeLabel = {pending_payment:'Awaiting Payment',confirmed:'Payment Confirmed',processing:'Processing',dispatched:'Dispatched',delivered:'Delivered',cancelled:'Cancelled'}[o.status] || o.status
     return `
     <div class="order-card ${isPending?'pending':o.status==='confirmed'?'confirmed':''}" id="oc-${esc(o.id)}">
-      <div class="order-head" onclick="toggleOrder('${esc(o.id)}')">
+      <div class="order-head" data-onclick="toggleOrder('${esc(o.id)}')">
         <span class="order-id">${esc(o.id)}</span>
         <span class="order-badge badge-${badgeClass}">${badgeLabel}</span>
         <div class="order-meta">
@@ -1523,14 +1535,14 @@ function renderOrders() {
           <div class="order-info-cell"><div class="oic-label">Delivery Fee</div><div class="oic-val">₦${Number(o.delivery_fee||o.deliveryFee||0).toLocaleString()}</div></div>
         </div>
         <div class="order-items-list">
-          ${items.map(i=>`<div class="order-item-row"><img src="${esc(i.image||'')}" alt="${esc(i.title||'')}" onerror="this.style.display='none'"><div><strong>${esc(i.title||'')}</strong><div style="color:var(--text-2)">${esc(i.color||'')} · ${esc(i.size||'')} · Qty ${Number(i.qty)||1} · ₦${Number(i.price||0).toLocaleString()}</div></div></div>`).join('')}
+          ${items.map(i=>`<div class="order-item-row"><img src="${esc(i.image||'')}" alt="${esc(i.title||'')}" data-onerror="imgHide(this)"><div><strong>${esc(i.title||'')}</strong><div style="color:var(--text-2)">${esc(i.color||'')} · ${esc(i.size||'')} · Qty ${Number(i.qty)||1} · ₦${Number(i.price||0).toLocaleString()}</div></div></div>`).join('')}
         </div>
         <div class="order-actions">
           ${isPending ? `
-            <button class="btn btn-primary btn-sm" onclick="confirmPayment('${esc(o.id)}',true)">✓ Confirm Payment Received</button>
-            <button class="btn btn-danger btn-sm" onclick="confirmPayment('${esc(o.id)}',false)">✕ Reject Payment</button>
+            <button class="btn btn-primary btn-sm" data-onclick="confirmPayment('${esc(o.id)}',true)">✓ Confirm Payment Received</button>
+            <button class="btn btn-danger btn-sm" data-onclick="confirmPayment('${esc(o.id)}',false)">✕ Reject Payment</button>
           ` : ''}
-          <select class="status-select" onchange="updateOrderStatus('${esc(o.id)}',this.value)">
+          <select class="status-select" data-onchange="updateOrderStatus('${esc(o.id)}',this.value)">
             <option value="" disabled ${!o.status?'selected':''}>Update status…</option>
             <option value="pending_payment" ${o.status==='pending_payment'?'selected':''}>Awaiting Payment</option>
             <option value="confirmed" ${o.status==='confirmed'?'selected':''}>Payment Confirmed</option>

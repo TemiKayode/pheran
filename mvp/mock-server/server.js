@@ -308,8 +308,46 @@ app.use(express.json({ limit: '1mb', type: ['application/json', 'text/plain'] })
 // cookie-parser must run before any middleware/route reads req.cookies (admin auth, etc.)
 try { app.use(require('cookie-parser')()) } catch (e) { console.warn('cookie-parser missing') }
 
+// Inline <script> blocks only run with this request's nonce, so injected HTML
+// (a product title with a <script> in it, say) can't run code. Every HTML
+// response is stamped here, whichever way it is sent: res.send, res.sendFile
+// or the static .html handler below.
+function addScriptNonce(html, nonce) {
+  // Inline code only: external files are covered by the host list, and JSON-LD
+  // / JSON data blocks are never executed.
+  return html.replace(/<script\b(?![^>]*\b(?:nonce|src)=)(?![^>]*\btype="application\/(?:ld\+)?json")/gi, `<script nonce="${nonce}"`)
+}
+function staticHtml(root) {
+  root = path.resolve(root)
+  return (req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next()
+    let p
+    try { p = decodeURIComponent(req.path) } catch { return next() }
+    if (p.endsWith('/')) p += 'index.html'
+    if (!p.toLowerCase().endsWith('.html')) return next()
+    const file = path.resolve(root, '.' + p)
+    if (!file.startsWith(root + path.sep)) return next()
+    fs.readFile(file, 'utf8', (err, html) => {
+      if (err) return next()
+      res.setHeader('Cache-Control', 'no-cache, must-revalidate')
+      res.type('html').send(html)
+    })
+  }
+}
+
 // Security headers — applied to every response
 app.use((req, res, next) => {
+  const nonce = crypto.randomBytes(16).toString('base64')
+  res.locals.cspNonce = nonce
+  const _send = res.send.bind(res)
+  res.send = body => _send(typeof body === 'string' && /^\s*(<!doctype|<html)/i.test(body) ? addScriptNonce(body, nonce) : body)
+  const _sendFile = res.sendFile.bind(res)
+  res.sendFile = (file, ...rest) => {
+    if (typeof file === 'string' && /\.html$/i.test(file)) {
+      try { return res.type('html').send(fs.readFileSync(file, 'utf8')) } catch {}
+    }
+    return _sendFile(file, ...rest)
+  }
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('X-Frame-Options', 'DENY')
   res.setHeader('X-XSS-Protection', '0') // modern browsers: disable legacy XSS auditor (CSP handles this)
@@ -327,7 +365,7 @@ app.use((req, res, next) => {
   // Content Security Policy
   res.setHeader('Content-Security-Policy', [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://js.sentry-cdn.com https://browser.sentry-cdn.com",          // inline scripts used in HTML pages; GTM loads gtag.js; Sentry's loader pulls the full SDK from browser.sentry-cdn.com
+    `script-src 'self' 'nonce-${nonce}' https://www.googletagmanager.com https://js.sentry-cdn.com https://browser.sentry-cdn.com`,          // inline scripts need this request's nonce; inline onclick= is gone (see /on.js); GTM loads gtag.js; Sentry's loader pulls the full SDK from browser.sentry-cdn.com
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data: blob: https://*.supabase.co https://mowkcvzulxdvfcyqftkd.supabase.co https://www.google-analytics.com https://www.googletagmanager.com https://www.google.com https://www.google.com.ng",
@@ -345,6 +383,9 @@ app.use((req, res, next) => {
   const p = req.path.toLowerCase()
   if (
     p.includes('/mock-server/') ||
+    // The admin pages are only served through /admin, behind the session check;
+    // the repo-root static handler would otherwise hand them out at /mvp/admin/.
+    p.startsWith('/mvp/admin') ||
     p.includes('/node_modules/') ||
     p.includes('.env') ||
     /\/users\.json($|\?)/.test(p) ||
@@ -680,10 +721,13 @@ function htmlText(s) {
 // so the two can't drift apart — including the delivery answers, which change
 // with the admin's Site content settings.
 function addFaqLd(html) {
-  if (!html.includes('class="faq-q"')) return html
-  const re = /<button[^>]*class="faq-q"[^>]*>([\s\S]*?)<span class="faq-arrow"[\s\S]*?<\/button>\s*<div class="faq-a">([\s\S]*?)<\/div>/g
+  if (!html.includes('class="faq-q"') && !html.includes('class="qa-q"')) return html
+  // Support page: <button class="faq-q">…</button><div class="faq-a">…</div>
+  // Guides: <h3 class="qa-q">…</h3><p class="qa-a">…</p>
+  const re = /<button[^>]*class="faq-q"[^>]*>([\s\S]*?)<span class="faq-arrow"[\s\S]*?<\/button>\s*<div class="faq-a">([\s\S]*?)<\/div>|<h3 class="qa-q">([\s\S]*?)<\/h3>\s*<p class="qa-a">([\s\S]*?)<\/p>/g
   const items = []
-  for (const m of html.matchAll(re)) {
+  for (let m of html.matchAll(re)) {
+    if (m[3] !== undefined) m = [m[0], m[3], m[4]]
     const q = htmlText(m[1]), a = htmlText(m[2])
     if (q && a) items.push({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })
   }
@@ -746,6 +790,19 @@ function deliveryFeeFor(method, subtotal) {
 }
 function renderSitePage(html) {
   const s = getSite(), t = siteTexts(s.delivery)
+  // Product cards in the guides: title, price and photo come from the live
+  // catalogue (hand-written prices went stale); a card for a product that is
+  // gone is left out.
+  html = html.replace(/<a class="inline-shop-card" href="\/product\?id=([^"&]+)">([\s\S]*?)<\/a>\n?/g, (m, id, inner) => {
+    const p = loadData().find(x => x.id === decodeURIComponent(id))
+    if (!p) return ''
+    inner = inner
+      .replace(/(<div class="isc-title">)[^<]*(<\/div>)/, (_, a, b) => a + escHtml(p.title) + b)
+      .replace(/(<div class="isc-price">)[^<]*(<\/div>)/, (_, a, b) => a + fmtNaira(p.price) + b)
+    const first = p.images?.[0]
+    if (first) inner = inner.replace(/<img src="" alt=""/, `<img src="${escAttr(imgUrl(first, 320))}" alt="${escAttr(p.title)}" width="72" height="90"`)
+    return `<a class="inline-shop-card" href="/product?id=${id}">${inner}</a>\n`
+  })
   // Hand-written links in the HTML (homepage panels, guides) use /product?id=;
   // serve them as the clean address so visitors and crawlers skip the redirect.
   html = html.replace(/href="\/product\?id=([^"&]+)"/g, (m, id) => {
@@ -919,7 +976,7 @@ function sendProductPage(res, product, wanted) {
   try {
     let html = getProductPageTemplate()
     if (product) {
-      const title = `${product.title} — PHERAN`
+      const title = `${product.title} — ${fmtNaira(product.price)} — PHERAN`
       const desc = (product.description || `Shop ${product.title} from PHERAN, Nigeria's premium fashion house.`).slice(0, 160)
       const image = product.images?.[0] || 'https://pheran.ng/img-red-gown-front.jpg'
       const url = 'https://pheran.ng' + productPath(product)
@@ -934,6 +991,7 @@ function sendProductPage(res, product, wanted) {
         .replace(/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${escAttr(desc)}">`)
         .replace(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${escAttr(image)}">`)
         .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${escAttr(url)}">`)
+        .replace('<meta property="og:type" content="product">', `<meta property="og:type" content="product">\n  <meta property="product:price:amount" content="${Number(product.price) || 0}">\n  <meta property="product:price:currency" content="NGN">`)
         // The visible content too, not only the meta tags: crawlers that don't run
         // JavaScript (and Google's first pass) used to see "Product Title" and ₦0.
         .replace('<h1 id="p-title">Product Title</h1>', `<h1 id="p-title">${escHtml(product.title)}</h1>`)
@@ -974,6 +1032,15 @@ function sendProductPage(res, product, wanted) {
               handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 2, unitCode: 'DAY' },
               transitTime: { '@type': 'QuantitativeValue', minValue: 3, maxValue: 5, unitCode: 'DAY' },
             },
+          },
+          // As in /policies: ready-to-wear returns within 24 hours of delivery, sent back by courier.
+          hasMerchantReturnPolicy: {
+            '@type': 'MerchantReturnPolicy',
+            applicableCountry: 'NG',
+            returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+            merchantReturnDays: 1,
+            returnMethod: 'https://schema.org/ReturnByMail',
+            merchantReturnLink: 'https://pheran.ng/policies',
           },
         },
       }
@@ -1107,10 +1174,13 @@ app.get('/shop', (req, res) => {
     let html = _shopTemplate
     const keys = Object.keys(req.query || {})
     const category = typeof req.query.category === 'string' ? req.query.category : ''
-    if (keys.every(k => k === 'category')) {
+    const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : ''
+    if (keys.every(k => k === 'category' || k === 'q')) {
       const params = {}
       if (category) params.category = category
-      params.page = 1; params.perPage = 12; params.sort = 'popular'
+      // same order script.js builds its query in, so the preload below is reused
+      params.page = 1; params.perPage = 24; params.sort = 'popular'
+      if (q) params.q = q
       const qs = new URLSearchParams(params).toString()
       const firstPage = sortList(applyFilters(loadData(), params), 'popular').slice(0, 2)
       const hints = [
@@ -1123,7 +1193,7 @@ app.get('/shop', (req, res) => {
       // The first page of products as real cards and links, so crawlers that
       // don't run JavaScript see the catalogue. script.js re-renders the grid
       // (with Quick Add and wishlist) as soon as it loads.
-      const cards = sortList(applyFilters(loadData(), params), 'popular').slice(0, 12).map((p, i) => {
+      const cards = sortList(applyFilters(loadData(), params), 'popular').slice(0, 24).map((p, i) => {
         const u = p.images?.[0], ss = u && imgSrcset(u)
         const img = u ? `<img class="card-img-base" src="${escAttr(imgUrl(u, 640))}"${ss ? ` srcset="${escAttr(ss)}" sizes="${SHOP_CARD_SIZES}"` : ''} alt="${escAttr(p.title)}" loading="${i < 4 ? 'eager' : 'lazy'}"${i < 2 ? ' fetchpriority="high"' : ''} width="800" height="1000">` : ''
         const href = productPath(p)
@@ -1459,12 +1529,14 @@ app.use('/admin', async (req, res, next) => {
   // API / asset request → 401
   res.status(401).json({ ok: false, error: 'Unauthorized — admin access only' })
 })
+app.use('/admin', staticHtml(path.join(__dirname, '..', 'admin')))
 app.use('/admin', express.static(path.join(__dirname, '..', 'admin')))
 
 // serve static assets with caching headers
 // HTML: no-cache so updates deploy immediately; CSS/JS/images: 1 day cache with revalidation
 const _staticOpts = { etag: true, lastModified: true }
 // (cache options are set per-extension in setHeaders below)
+app.use(staticHtml(path.join(__dirname, '..')))
 app.use(express.static(path.join(__dirname, '..'), {
   ..._staticOpts,
   setHeaders(res, filePath) {
@@ -1480,6 +1552,7 @@ app.use(express.static(path.join(__dirname, '..'), {
     }
   }
 }))
+app.use(staticHtml(path.join(__dirname, '../..')))
 app.use(express.static(path.join(__dirname, '../..'), _staticOpts))
 
 // Ensure uploads directory exists and serve it
@@ -1706,6 +1779,15 @@ function applyFilters(list, params){
   if(params.size){ const sizes = params.size.split(','); out = out.filter(p=> toArr(p.sizes).some(s=> sizes.includes(s))) }
   if(params.color){ const cols = params.color.split(','); out = out.filter(p=> toArr(p.colors).some(c=> cols.includes(c))) }
   if(params.fabric){ const fac = params.fabric.split(','); out = out.filter(p=> fac.includes(p.fabric)) }
+  // ?q= search: every word must appear in the title, category, fabric, colours or description.
+  const q = String(params.q || '').toLowerCase().trim().slice(0, 100)
+  if(q){
+    const words = q.split(/\s+/)
+    out = out.filter(p=>{
+      const hay = [p.title, p.category, p.fabric, toArr(p.colors).join(' '), p.description].join(' ').toLowerCase()
+      return words.every(w=> hay.includes(w))
+    })
+  }
   return out
 }
 
