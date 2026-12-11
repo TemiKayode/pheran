@@ -129,3 +129,21 @@ test('product script keeps the server canonical on clean addresses', () => {
   // canonical/og:url are only written when the page was not server-rendered
   assert.match(js, /if\(!document\.body\.dataset\.productId\)\{\s*document\.querySelector\('meta\[property="og:url"\]'\)/)
 })
+
+// The studio is in Ibadan (About, Support, Policies and the Google Business
+// Profile all say so); the homepage markup Google reads has to agree.
+test('homepage business markup gives the Ibadan studio address and hours', async () => {
+  const html = await (await get('/')).text()
+  const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map(m => JSON.parse(m[1]))
+  const org = ld.flatMap(x => x['@graph'] || [x]).find(x => x['@id'] === 'https://pheran.ng/#org')
+  assert.ok(org, 'organisation markup present')
+  assert.equal(org.address.addressLocality, 'Ibadan')
+  assert.equal(org.address.addressRegion, 'Oyo')
+  assert.equal(org.address.postalCode, '200132')
+  assert.match(org.description, /studio in Ibadan/)
+  assert.equal(org.openingHoursSpecification[0].opens, '09:00')
+  assert.doesNotMatch(html, /studio in Lagos/)
+  const about = await (await get('/about')).text()
+  assert.match(about, /<title>About PHERAN: Ibadan Fashion House<\/title>/)
+})
