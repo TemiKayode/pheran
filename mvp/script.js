@@ -27,6 +27,14 @@ function setImg(img,u,sizes,w){
   img.src=imgUrl(u,w||640)
 }
 
+// ─── Product addresses ─────────────────────────────────────────────────────────
+// The server sends each product's clean address (/product/<name>) as p.url.
+// Without it (offline data.json fallback) the old ?id= form still works: the
+// server redirects it to the clean address.
+function productHref(p){
+  return p&&typeof p.url==='string'&&p.url.startsWith('/product/')?p.url:'/product?id='+encodeURIComponent(p?.id||'')
+}
+
 // ─── Data ──────────────────────────────────────────────────────────────────────
 // Fetch from the API first so IDs always match what the server/Supabase returns.
 // Falls back to the local data.json when the server is unreachable.
@@ -39,7 +47,7 @@ async function loadData(){
     throw new Error('Empty API response')
   }catch(e){
     try{
-      const res = await fetch('data.json')
+      const res = await fetch('/data.json')
       const data = await res.json()
       return data.products || []
     }catch(e2){
@@ -260,7 +268,7 @@ function initSearch(products){
         </div>`).join('') +
         `<a class="search-see-all" href="/shop">See all products →</a>`
       resultsEl.querySelectorAll('.search-result-item').forEach(el=>{
-        const go=()=>{closeSearch();window.location.href='/product?id='+el.dataset.id}
+        const go=()=>{closeSearch();window.location.href=productHref(hits.find(h=>h.id===el.dataset.id)||{id:el.dataset.id})}
         el.addEventListener('click',go)
         el.addEventListener('keydown',e=>{if(e.key==='Enter') go()})
       })
@@ -320,7 +328,7 @@ function renderBestsellers(products){
       </div>
       <div class="card-body">
         ${p.category?`<div class="card-eyebrow">${esc(p.category)}</div>`:''}
-        <h3 class="card-title"><a href="/product?id=${encodeURIComponent(p.id)}">${esc(p.title)}</a></h3>
+        <h3 class="card-title"><a href="${esc(productHref(p))}">${esc(p.title)}</a></h3>
         <div class="card-price">${formatCurrency(p.price)}</div>
       </div>`
     card.querySelector('.wishlist-btn').addEventListener('click',e=>{
@@ -330,7 +338,7 @@ function renderBestsellers(products){
       btn.innerHTML = nowSaved?heartFilled:heartOutline
       btn.classList.toggle('active',nowSaved)
     })
-    card.addEventListener('click',()=>{sendSessionEvent([p.id]);window.location.href='/product?id='+p.id})
+    card.addEventListener('click',()=>{sendSessionEvent([p.id]);window.location.href=productHref(p)})
     container.appendChild(card)
   })
 }
@@ -350,7 +358,8 @@ function trackRecentlyViewed(id){
 
 // ─── Product Detail Page ───────────────────────────────────────────────────────
 function renderProductDetail(products){
-  const id = new URLSearchParams(window.location.search).get('id')
+  // Clean addresses carry the id on <body data-product-id>; old ?id= links in the query.
+  const id = new URLSearchParams(window.location.search).get('id') || document.body.dataset.productId || null
   const product = products.find(p=>p.id===id)||(id?null:products[0])
   if(!product) return
 
@@ -418,7 +427,7 @@ function renderProductDetail(products){
     document.querySelector('meta[property="og:image"]')?.setAttribute('content', product.images[0])
     document.querySelector('meta[name="twitter:image"]')?.setAttribute('content', product.images[0])
   }
-  const productUrl = 'https://pheran.ng/product?id=' + encodeURIComponent(product.id)
+  const productUrl = 'https://pheran.ng' + productHref(product)
   document.querySelector('meta[property="og:url"]')?.setAttribute('content', productUrl)
   document.querySelector('link[rel="canonical"]')?.setAttribute('href', productUrl)
   if(title) title.textContent = product.title
@@ -691,11 +700,11 @@ function renderProductDetail(products){
       const card=document.createElement('article');card.className='recommendation-card'
       card.innerHTML=`
         <div class="card-media"><img ${imgAttrs(p.images[0],'(min-width: 1024px) 25vw, 50vw')} alt="${esc(p.title)}" loading="lazy" width="800" height="1000"></div>
-        <h3><a href="/product?id=${encodeURIComponent(p.id)}">${esc(p.title)}</a></h3>
+        <h3><a href="${esc(productHref(p))}">${esc(p.title)}</a></h3>
         <div class="price">${formatCurrency(p.price)}</div>`
       card.addEventListener('click',()=>{
         sendSessionEvent([{id:p.id,type:'recommendation-click',ts:Date.now()}])
-        window.location.href='/product?id='+p.id
+        window.location.href=productHref(p)
       })
       recommendationGrid.appendChild(card)
     })
@@ -863,7 +872,7 @@ function renderCategory(products){
       return`<button type="button" class="recent-item" data-id="${esc(p.id)}"><img ${imgAttrs(p.images[0],'96px',320)} alt="${esc(p.title)}" loading="lazy"><div class="meta"><strong>${esc(p.title)}</strong><div>${formatCurrency(p.price)}</div></div></button>`
     }).join('')
     recentlyViewedWrap.innerHTML=`<h3>Recently viewed</h3><div class="recent-list">${cards}</div>`
-    recentlyViewedWrap.querySelectorAll('.recent-item').forEach(btn=>btn.addEventListener('click',()=>window.location.href='/product?id='+btn.dataset.id))
+    recentlyViewedWrap.querySelectorAll('.recent-item').forEach(btn=>btn.addEventListener('click',()=>window.location.href=productHref(products.find(x=>x.id===btn.dataset.id)||{id:btn.dataset.id})))
   }
 
   function renderGrid(list){
@@ -899,7 +908,7 @@ function renderCategory(products){
           </div>
         </div>
         ${p.category?`<div class="card-eyebrow">${esc(p.category)}</div>`:''}
-        <h3><a href="/product?id=${encodeURIComponent(p.id)}">${esc(p.title)}</a></h3>
+        <h3><a href="${esc(productHref(p))}">${esc(p.title)}</a></h3>
         <div class="card-meta">
           <div class="price">${formatCurrency(p.price)}</div>
         </div>`
@@ -915,7 +924,7 @@ function renderCategory(products){
         const nowSaved=toggleWishlist(p.id)
         btn.textContent=nowSaved?'♥':'♡';btn.classList.toggle('active',nowSaved)
       })
-      card.addEventListener('click',()=>{trackRecentlyViewed(p.id);sendSessionEvent([p.id]);window.location.href='/product?id='+p.id})
+      card.addEventListener('click',()=>{trackRecentlyViewed(p.id);sendSessionEvent([p.id]);window.location.href=productHref(p)})
       grid.appendChild(card)
     })
   }
