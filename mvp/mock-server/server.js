@@ -670,6 +670,28 @@ function siteMerge(raw) {
   }
 }
 function getSite() { return _site || siteMerge({}) }
+
+// Plain text of an HTML fragment, for structured data.
+function htmlText(s) {
+  return String(s).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"')
+    .replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim()
+}
+// A page with an FAQ (support) gets FAQPage markup generated from that same FAQ,
+// so the two can't drift apart — including the delivery answers, which change
+// with the admin's Site content settings.
+function addFaqLd(html) {
+  if (!html.includes('class="faq-q"')) return html
+  const re = /<button[^>]*class="faq-q"[^>]*>([\s\S]*?)<span class="faq-arrow"[\s\S]*?<\/button>\s*<div class="faq-a">([\s\S]*?)<\/div>/g
+  const items = []
+  for (const m of html.matchAll(re)) {
+    const q = htmlText(m[1]), a = htmlText(m[2])
+    if (q && a) items.push({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })
+  }
+  if (!items.length) return html
+  const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items }
+  return html.replace('</head>', `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n</head>`)
+}
+const fmtNaira = n => '₦' + Math.round(Number(n) || 0).toLocaleString('en-US')
 async function refreshSite() {
   try {
     let raw = null
@@ -738,6 +760,7 @@ function renderSitePage(html) {
     return pk ? `<picture data-slot="${key}">${tag}</picture>` : tag
   })
   const pub = { delivery: s.delivery, heroVideo: s.hero.video, heroPoster: s.images['home-hero'] ? imgUrl(s.images['home-hero'].url, 1200) : '' }
+  html = addFaqLd(html)
   return html.replace('</head>', `<script>window.PHERAN_SITE=${JSON.stringify(pub).replace(/</g, '\\u003c')}</script>\n</head>`)
 }
 const _pageTemplates = new Map()
@@ -850,6 +873,14 @@ app.get('/product', (req, res) => {
         .replace(/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${escAttr(desc)}">`)
         .replace(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${escAttr(image)}">`)
         .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${escAttr(url)}">`)
+        // The visible content too, not only the meta tags: crawlers that don't run
+        // JavaScript (and Google's first pass) used to see "Product Title" and ₦0.
+        .replace('<h1 id="p-title">Product Title</h1>', `<h1 id="p-title">${escHtml(product.title)}</h1>`)
+        .replace('<span id="p-price">₦0</span>', `<span id="p-price">${fmtNaira(product.price)}</span>`)
+        .replace('<p id="p-desc">Product description</p>', `<p id="p-desc">${escHtml(product.description || 'Product information is coming soon.')}</p>`)
+        .replace('<span id="product-category" class="product-category"></span>', `<span id="product-category" class="product-category">${escHtml(product.category || '')}</span>`)
+        .replace('<div class="sticky-bar-title" id="sticky-title">Product</div>', `<div class="sticky-bar-title" id="sticky-title">${escHtml(product.title)}</div>`)
+        .replace('<div class="sticky-bar-price" id="sticky-price">₦0</div>', `<div class="sticky-bar-price" id="sticky-price">${fmtNaira(product.price)}</div>`)
       const first = product.images?.[0]
       if (first) {
         const ss = imgSrcset(first)
@@ -872,6 +903,17 @@ app.get('/product', (req, res) => {
           priceCurrency: 'NGN',
           price: product.price,
           availability: product.availability === 'Out of Stock' ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+          // Standard delivery within Nigeria, from the admin's Site content prices.
+          shippingDetails: {
+            '@type': 'OfferShippingDetails',
+            shippingRate: { '@type': 'MonetaryAmount', value: deliveryFeeFor('standard', product.price), currency: 'NGN' },
+            shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'NG' },
+            deliveryTime: {
+              '@type': 'ShippingDeliveryTime',
+              handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 2, unitCode: 'DAY' },
+              transitTime: { '@type': 'QuantitativeValue', minValue: 3, maxValue: 5, unitCode: 'DAY' },
+            },
+          },
         },
       }
       // No aggregateRating: the catalogue rating/count fields are placeholders, not
@@ -1015,6 +1057,18 @@ app.get('/shop', (req, res) => {
           `<link rel="preload" as="image" imagesrcset="${escAttr(imgSrcset(u))}" imagesizes="${SHOP_CARD_SIZES}" fetchpriority="high">`),
       ]
       html = html.replace('<link rel="stylesheet" href="/css/tokens.css', hints.join('\n  ') + '\n  <link rel="stylesheet" href="/css/tokens.css')
+      // The first page of products as real cards and links, so crawlers that
+      // don't run JavaScript see the catalogue. script.js re-renders the grid
+      // (with Quick Add and wishlist) as soon as it loads.
+      const cards = sortList(applyFilters(loadData(), params), 'popular').slice(0, 12).map((p, i) => {
+        const u = p.images?.[0], ss = u && imgSrcset(u)
+        const img = u ? `<img class="card-img-base" src="${escAttr(imgUrl(u, 640))}"${ss ? ` srcset="${escAttr(ss)}" sizes="${SHOP_CARD_SIZES}"` : ''} alt="${escAttr(p.title)}" loading="${i < 4 ? 'eager' : 'lazy'}"${i < 2 ? ' fetchpriority="high"' : ''} width="800" height="1000">` : ''
+        const href = `/product?id=${encodeURIComponent(p.id)}`
+        return `<article class="product-card"><a class="card-media" style="display:block" href="${escAttr(href)}" tabindex="-1" aria-hidden="true">${img}</a>` +
+          (p.category ? `<div class="card-eyebrow">${escHtml(p.category)}</div>` : '') +
+          `<h3><a href="${escAttr(href)}">${escHtml(p.title)}</a></h3><div class="card-meta"><div class="price">${fmtNaira(p.price)}</div></div></article>`
+      }).join('')
+      html = html.replace('<div id="product-grid" class="product-grid"></div>', `<div id="product-grid" class="product-grid">${cards}</div>`)
     }
     res.setHeader('Content-Type', 'text/html; charset=utf-8')
     res.setHeader('Cache-Control', 'no-cache, must-revalidate')
@@ -1044,10 +1098,11 @@ app.get('/sitemap.xml', (_req, res) => {
     const products = loadData()
     const urls = [
       ..._STATIC_ROUTES.map(r => ({ loc: `https://pheran.ng${r.path}`, freq: r.freq, priority: r.priority })),
-      ...products.map(p => ({ loc: `https://pheran.ng/product?id=${encodeURIComponent(p.id)}`, freq: 'weekly', priority: '0.8' })),
+      ...products.map(p => ({ loc: `https://pheran.ng/product?id=${encodeURIComponent(p.id)}`, freq: 'weekly', priority: '0.8',
+        lastmod: (() => { const t = p.updated_at ? Date.parse(p.updated_at) : productTime(p); return t > 0 ? new Date(t).toISOString().slice(0, 10) : null })() })),
     ]
     const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-      urls.map(u => `  <url>\n    <loc>${u.loc}</loc>\n    <changefreq>${u.freq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`).join('\n') +
+      urls.map(u => `  <url>\n    <loc>${escHtml(u.loc)}</loc>${u.lastmod ? `\n    <lastmod>${u.lastmod}</lastmod>` : ''}\n    <changefreq>${u.freq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`).join('\n') +
       `\n</urlset>\n`
     res.setHeader('Content-Type', 'application/xml; charset=utf-8')
     res.send(body)
