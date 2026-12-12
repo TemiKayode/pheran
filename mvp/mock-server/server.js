@@ -841,7 +841,7 @@ function deliveryFeeFor(method, subtotal) {
 // The homepage "In their words" section shows PHERAN's reviews from its Google
 // Business Profile, fetched with the Places API (New) and kept for 6 hours.
 // Needs GOOGLE_PLACES_API_KEY; without it, or until the first fetch works,
-// the section keeps the quotes written in homepage.html.
+// the section shows only links to read and write reviews on Google.
 const GOOGLE_REVIEW_LINK = 'https://g.page/r/CXT4uvIepBYIEBM/review'
 const GOOGLE_PLACE_ID = process.env.GOOGLE_PLACE_ID || 'ChIJfxybVs7tORARdPi68h6kFgg'
 const GOOGLE_PLACES_ENDPOINT = process.env.GOOGLE_PLACES_ENDPOINT || 'https://places.googleapis.com/v1/places/'
@@ -923,7 +923,7 @@ function renderSitePage(html) {
   })
   // Homepage reviews: Google's, once loaded (see refreshGoogleReviews).
   if (_gReviews && _gReviews.reviews.length) {
-    html = html.replace(/<div class="testimonial-grid">[\s\S]*?<\/figure>\s*<\/div>/, () => googleReviewsHtml(_gReviews))
+    html = html.replace(/<div class="g-reviews">[\s\S]*?<\/div>/, () => '<div class="g-reviews">' + googleReviewsHtml(_gReviews) + '\n      </div>')
   }
   const pub = { delivery: s.delivery, heroVideo: s.hero.video, heroPoster: s.images['home-hero'] ? imgUrl(s.images['home-hero'].url, 1200) : '' }
   html = addFaqLd(html)

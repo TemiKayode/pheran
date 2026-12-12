@@ -44,16 +44,18 @@ test('the homepage shows the Google reviews once loaded', async () => {
   assert.match(html, /Google review · 2 weeks ago/)
   assert.match(html, /5\.0 <span aria-hidden="true">★<\/span> on Google · 1 review/)
   assert.ok(html.includes(LINK), 'write-a-review link shown')
-  assert.ok(!html.includes('Adaeze O.'), 'the fixed quotes are replaced')
+  assert.ok(!html.includes('Our clients review us on Google.'), 'the fallback line is replaced')
   assert.equal(seen[0].url, '/v1/places/ChIJfxybVs7tORARdPi68h6kFgg')
   assert.equal(seen[0].key, 'test-key')
   assert.match(seen[0].mask, /reviews/)
 })
 
-test('without an API key the homepage keeps its own quotes', async () => {
+test('without an API key the homepage links to Google reviews and shows no quotes', async () => {
   const html = await (await fetch(noKey.baseUrl + '/')).text()
-  assert.match(html, /class="testimonial-grid"/)
-  assert.ok(!html.includes('on Google · '))
+  assert.match(html, /Our clients review us on Google\./)
+  assert.ok(html.includes(LINK))
+  assert.ok(!html.includes('testimonial-card'), 'no review cards without real reviews')
+  assert.ok(!/Verified purchase|Adaeze O\.|Fatima B\.|Chisom E\./.test(html), 'the made-up quotes are gone')
 })
 
 test('every page footer links to the Google review form', () => {
