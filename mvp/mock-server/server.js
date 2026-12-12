@@ -129,7 +129,7 @@ async function sendOrderEmail(order) {
     <p style="color:#888;font-size:13px;line-height:1.6;margin:0 0 20px">Questions? Email us at <a href="mailto:support@pheran.ng" style="color:#2D1B4E;font-weight:600">support@pheran.ng</a> and quote your order reference.</p>
     <div style="background:#F7F4F0;border-radius:8px;padding:16px 20px;text-align:center">
       <p style="margin:0 0 10px;color:#555;font-size:13px;line-height:1.6">Once your order arrives, we'd love to hear how it went.</p>
-      <a href="https://g.page/r/CXT4uvIepBYIEBI/review" style="color:#2D1B4E;font-weight:700;font-size:13px;text-decoration:none">★ Leave us a Google review →</a>
+      <a href="https://g.page/r/CXT4uvIepBYIEBM/review" style="color:#2D1B4E;font-weight:700;font-size:13px;text-decoration:none">★ Leave us a Google review →</a>
     </div>
   </td></tr>
   <tr><td style="background:#F7F4F0;padding:24px;text-align:center">
@@ -837,6 +837,56 @@ function deliveryFeeFor(method, subtotal) {
   if (method === 'express') return d.express.fee
   return d.freeOver > 0 && subtotal >= d.freeOver ? 0 : d.standard.fee
 }
+// ── Google reviews on the homepage ──────────────────────────────────────
+// The homepage "In their words" section shows PHERAN's reviews from its Google
+// Business Profile, fetched with the Places API (New) and kept for 6 hours.
+// Needs GOOGLE_PLACES_API_KEY; without it, or until the first fetch works,
+// the section keeps the quotes written in homepage.html.
+const GOOGLE_REVIEW_LINK = 'https://g.page/r/CXT4uvIepBYIEBM/review'
+const GOOGLE_PLACE_ID = process.env.GOOGLE_PLACE_ID || 'ChIJfxybVs7tORARdPi68h6kFgg'
+const GOOGLE_PLACES_ENDPOINT = process.env.GOOGLE_PLACES_ENDPOINT || 'https://places.googleapis.com/v1/places/'
+let _gReviews = null // { rating, count, mapsUri, reviews: [...] }
+async function refreshGoogleReviews() {
+  const key = process.env.GOOGLE_PLACES_API_KEY
+  if (!key) return
+  try {
+    const r = await fetch(GOOGLE_PLACES_ENDPOINT + encodeURIComponent(GOOGLE_PLACE_ID), {
+      headers: { 'X-Goog-Api-Key': key, 'X-Goog-FieldMask': 'rating,userRatingCount,reviews,googleMapsUri' },
+      signal: AbortSignal.timeout(10000),
+    })
+    if (!r.ok) { console.warn('[reviews] Google Places ' + r.status + ': ' + (await r.text()).slice(0, 200)); return }
+    const d = await r.json()
+    const reviews = (d.reviews || []).map(v => ({
+      rating: Math.max(0, Math.min(5, Math.round(Number(v.rating) || 0))),
+      text: String(v.originalText?.text || v.text?.text || '').trim().slice(0, 600),
+      name: String(v.authorAttribution?.displayName || 'Google user').slice(0, 80),
+      authorUri: /^https:\/\/(www\.)?google\.com\//.test(v.authorAttribution?.uri || '') ? v.authorAttribution.uri : '',
+      when: String(v.relativePublishTimeDescription || '').slice(0, 40),
+    })).filter(v => v.text && v.rating)
+    const mapsUri = /^https:\/\/(maps\.google\.com|www\.google\.com\/maps)\//.test(d.googleMapsUri || '') ? d.googleMapsUri : ''
+    const changed = JSON.stringify(reviews) !== JSON.stringify(_gReviews?.reviews)
+    _gReviews = { rating: Number(d.rating) || 0, count: Number(d.userRatingCount) || 0, mapsUri, reviews }
+    if (changed) console.log('[reviews] ' + reviews.length + ' Google reviews loaded')
+  } catch (e) { console.warn('[reviews] Google Places failed:', e.message) }
+}
+setTimeout(() => { refreshGoogleReviews() }, 1500).unref()
+setInterval(() => { refreshGoogleReviews() }, 6 * 60 * 60 * 1000).unref()
+function googleReviewsHtml(g) {
+  const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n)
+  const cards = g.reviews.slice(0, 3).map(v => {
+    const name = v.authorUri ? `<a href="${escAttr(v.authorUri)}" target="_blank" rel="noopener nofollow">${escHtml(v.name)}</a>` : escHtml(v.name)
+    return `
+        <figure class="testimonial-card reveal">
+          <div class="t-stars" aria-label="${v.rating} out of 5 stars">${stars(v.rating)}</div>
+          <blockquote class="t-body">“${escHtml(v.text)}”</blockquote>
+          <figcaption class="t-author"><span class="t-avatar" aria-hidden="true">${escHtml(v.name.trim().charAt(0).toUpperCase() || 'G')}</span><div><div class="t-name">${name}</div><div class="t-meta">Google review${v.when ? ' · ' + escHtml(v.when) : ''}</div></div></figcaption>
+        </figure>`
+  }).join('')
+  const all = g.mapsUri ? ` · <a href="${escAttr(g.mapsUri)}" target="_blank" rel="noopener">Read all on Google</a>` : ''
+  return `<p class="g-rating">${g.rating.toFixed(1)} <span aria-hidden="true">★</span> on Google · ${g.count} review${g.count === 1 ? '' : 's'}${all} · <a href="${GOOGLE_REVIEW_LINK}" target="_blank" rel="noopener">Write a review</a></p>
+      <div class="testimonial-grid">${cards}
+      </div>`
+}
 function renderSitePage(html) {
   const s = getSite(), t = siteTexts(s.delivery)
   // Product cards in the guides: title, price and photo come from the live
@@ -871,6 +921,10 @@ function renderSitePage(html) {
     tag = tag.replace(/^<img\b/, `<img src="${escAttr(imgUrl(o.url, 800))}"` + (set ? ` srcset="${escAttr(set)}" sizes="${SITE_SLOTS[key].sizes}"` : ''))
     return pk ? `<picture data-slot="${key}">${tag}</picture>` : tag
   })
+  // Homepage reviews: Google's, once loaded (see refreshGoogleReviews).
+  if (_gReviews && _gReviews.reviews.length) {
+    html = html.replace(/<div class="testimonial-grid">[\s\S]*?<\/figure>\s*<\/div>/, () => googleReviewsHtml(_gReviews))
+  }
   const pub = { delivery: s.delivery, heroVideo: s.hero.video, heroPoster: s.images['home-hero'] ? imgUrl(s.images['home-hero'].url, 1200) : '' }
   html = addFaqLd(html)
   return html.replace('</head>', `<script>window.PHERAN_SITE=${JSON.stringify(pub).replace(/</g, '\\u003c')}</script>\n</head>`)
